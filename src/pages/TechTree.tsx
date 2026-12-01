@@ -38,12 +38,12 @@ export function TechTree() {
   return (
     <div className="page">
       <div className="page__inner">
-        <div className="page__head">
+        <div className="page__head page__head--compact">
           <div>
             <div className="eyebrow">TECH TREE · {CURRENT_ERA.name}</div>
             <h1 className="page__title">科技树</h1>
             <p className="page__sub">
-              四条学科链收束到两个协同节点。点亮 {CURRENT_ERA.nodeTarget} 个即可推进时代。
+              四条学科链收束到两个协同节点，点亮 {CURRENT_ERA.nodeTarget} 个即可推进时代。
             </p>
           </div>
           <span className="chip chip--seal">
@@ -51,42 +51,33 @@ export function TechTree() {
           </span>
         </div>
 
-        <div className="civ-toolbar">
-          <span className="civ-toolbar__item">
-            可点亮 <strong>{available.length}</strong>
-          </span>
-          <span className="civ-toolbar__item">
-            时代目标 <strong>{CURRENT_ERA.nodeTarget}</strong>
-          </span>
-          <span className="civ-toolbar__item">
-            知识 <strong>{formatRate(production.total.k)}</strong> / 秒
-          </span>
-          <button
-            type="button"
-            className="btn btn--gold btn--small tech-toolbar__action"
-            onClick={locateAvailable}
-          >
-            定位可点亮
-          </button>
-        </div>
-
-        <section className="tech-bonus">
-          <div className="tech-bonus__head">
-            <span className="eyebrow">当前生效加成</span>
-            <span className="mono">
-              {litNodes.length} 个节点已并入产出
+        <div className="tech-status">
+          <div className="tech-status__stats">
+            <span className="tech-status__item">
+              可点亮 <strong>{available.length}</strong>
+            </span>
+            <span className="tech-status__item">
+              已点亮 <strong>{save.litNodes.length}</strong>
+            </span>
+            <span className="tech-status__item">
+              目标 <strong>{CURRENT_ERA.nodeTarget}</strong>
+            </span>
+            <span className="tech-status__item">
+              知识 <strong>{formatRate(production.total.k)}</strong>/s
             </span>
           </div>
-          <div className="tech-bonus__body">
+
+          <span className="tech-status__sep" aria-hidden="true" />
+
+          <div className="tech-status__bonuses">
+            <span className="tech-status__bonus-label">加成</span>
             {(['k', 'm', 'i'] as const).map((key) => (
-              <span className="tech-bonus__rate" key={key}>
-                {RESOURCE_META[key].name}{' '}
-                <strong>+{Math.round(bonus[key] * 100)}%</strong>
+              <span className="tech-status__rate" key={key}>
+                {RESOURCE_META[key].name}+{Math.round(bonus[key] * 100)}%
               </span>
             ))}
-            <span className="tech-bonus__divider" aria-hidden="true" />
             {litNodes.length === 0 ? (
-              <span className="tech-bonus__empty">尚未点亮节点</span>
+              <span className="tech-status__empty">尚未点亮</span>
             ) : (
               litNodes.map((node) => (
                 <span className="chip chip--gold" key={node.id}>
@@ -96,7 +87,15 @@ export function TechTree() {
               ))
             )}
           </div>
-        </section>
+
+          <button
+            type="button"
+            className="btn btn--gold btn--small tech-status__action"
+            onClick={locateAvailable}
+          >
+            定位可点亮
+          </button>
+        </div>
 
         {message ? <p className="error-text">{message}</p> : null}
 

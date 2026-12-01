@@ -1632,7 +1632,7 @@ a {
 .tech__canvas {
   display: block;
   width: 100%;
-  min-width: 780px;
+  min-width: 1040px;
   height: auto;
 }
 
@@ -1732,14 +1732,14 @@ a {
 .tech-node__sub {
   fill: var(--text-soft);
   font-family: var(--font-mono);
-  font-size: 8.2px;
+  font-size: 8.8px;
   text-anchor: middle;
 }
 
 .tech-node__effect {
   fill: var(--text-faint);
   font-family: var(--font-mono);
-  font-size: 8.2px;
+  font-size: 8.8px;
   letter-spacing: 0.02em;
   text-anchor: middle;
 }
@@ -1832,6 +1832,89 @@ a {
 
 .tech-toolbar__action {
   margin-left: auto;
+}
+
+/* 紧凑状态条 */
+.page__head--compact {
+  margin-bottom: 10px;
+}
+
+.page__head--compact .page__title {
+  font-size: 28px;
+}
+
+.tech-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  background: rgba(255, 244, 220, 0.025);
+  overflow: hidden;
+}
+
+.tech-status__stats {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.tech-status__item strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tech-status__sep {
+  width: 1px;
+  height: 18px;
+  flex-shrink: 0;
+  background: var(--border);
+}
+
+.tech-status__bonuses {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.tech-status__bonuses::-webkit-scrollbar {
+  display: none;
+}
+
+.tech-status__bonus-label {
+  flex-shrink: 0;
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.tech-status__rate {
+  flex-shrink: 0;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.tech-status__empty {
+  color: var(--text-faint);
+  font-size: 9px;
+}
+
+.tech-status__action {
+  flex-shrink: 0;
 }
 
 .tech-legend {
@@ -2603,7 +2686,26 @@ a {
 
   .tech__canvas {
     display: block;
-    min-width: 780px;
+    min-width: 1040px;
+  }
+
+  .page__head--compact .page__title {
+    font-size: 24px;
+  }
+
+  .tech-status {
+    flex-wrap: wrap;
+    gap: 7px 10px;
+  }
+
+  .tech-status__bonuses {
+    order: 3;
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .tech-status__action {
+    margin-left: auto;
   }
 
   .tech-mobile {

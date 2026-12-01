@@ -4,10 +4,10 @@ import { getNodeStatus } from '../../game/techTree';
 import { useGameStore } from '../../game/store';
 
 const LANE_Y: Record<Category, number> = {
-  science: 88,
-  engineering: 176,
-  humanities: 264,
-  philosophy: 352,
+  science: 70,
+  engineering: 160,
+  humanities: 250,
+  philosophy: 340,
 };
 
 const STATUS_TEXT: Record<string, string> = {
@@ -24,18 +24,37 @@ const EFFECT_LABEL: Record<string, string> = {
   i: '望',
 };
 
-const ROOT_X = 236;
-const SECOND_X = 524;
-const CROSS_X = 806;
+const ROOT_X = 300;
+const SECOND_X = 640;
+const CROSS_X = 1000;
 
 function nodePosition(node: TechNode): { x: number; y: number } {
-  const crossY = node.id === 'n1_09' ? 132 : 308;
+  const crossY = node.id === 'n1_09' ? 115 : 295;
   if (node.lane === 'cross') {
     return { x: CROSS_X, y: crossY };
   }
 
   const tier = node.requires.nodes?.length ? SECOND_X : ROOT_X;
   return { x: tier, y: LANE_Y[node.lane] };
+}
+
+function linkPath(a: { x: number; y: number }, b: { x: number; y: number }) {
+  const startX = a.x + 38;
+  const endX = b.x - 40;
+  if (a.y === b.y) {
+    return `M${startX} ${a.y} H${endX}`;
+  }
+
+  const busX = b.x - 92;
+  const dir = b.y > a.y ? 1 : -1;
+  return [
+    `M${startX} ${a.y}`,
+    `H${busX - 10}`,
+    `Q${busX} ${a.y} ${busX} ${a.y + dir * 10}`,
+    `V${b.y - dir * 10}`,
+    `Q${busX} ${b.y} ${busX + 10} ${b.y}`,
+    `H${endX}`,
+  ].join(' ');
 }
 
 export function TechTreeCanvas({
@@ -54,36 +73,36 @@ export function TechTreeCanvas({
     <div className="tech__canvas-wrap">
       <svg
         className="tech__canvas"
-        viewBox="0 0 1000 420"
+        viewBox="0 0 1200 390"
         role="img"
         aria-label="蒙昧时代科技树，10 个节点"
       >
-        <text x={ROOT_X} y="26" className="tech-tier-label" textAnchor="middle">
+        <text x={ROOT_X} y="24" className="tech-tier-label" textAnchor="middle">
           根基
         </text>
-        <text x={SECOND_X} y="26" className="tech-tier-label" textAnchor="middle">
+        <text x={SECOND_X} y="24" className="tech-tier-label" textAnchor="middle">
           发展
         </text>
-        <text x={CROSS_X} y="26" className="tech-tier-label" textAnchor="middle">
+        <text x={CROSS_X} y="24" className="tech-tier-label" textAnchor="middle">
           协同
         </text>
 
-        <line x1="372" y1="38" x2="372" y2="398" className="tech-tier-rule" />
-        <line x1="656" y1="38" x2="656" y2="398" className="tech-tier-rule" />
+        <line x1="470" y1="36" x2="470" y2="382" className="tech-tier-rule" />
+        <line x1="820" y1="36" x2="820" y2="382" className="tech-tier-rule" />
 
         {(Object.keys(LANE_Y) as Category[]).map((lane) => (
           <g key={lane}>
             <rect
-              x="150"
+              x="170"
               y={LANE_Y[lane] - 38}
-              width="810"
+              width="1010"
               height="76"
               className="tech-lane-band"
             />
             <line
-              x1="150"
+              x1="170"
               y1={LANE_Y[lane]}
-              x2="960"
+              x2="1180"
               y2={LANE_Y[lane]}
               className="tech-lane-rule"
             />
@@ -107,7 +126,7 @@ export function TechTreeCanvas({
           return (
             <path
               key={`${link.from}-${link.to}`}
-              d={`M${a.x + 36} ${a.y} C${a.x + 126} ${a.y} ${b.x - 126} ${b.y} ${b.x - 38} ${b.y}`}
+              d={linkPath(a, b)}
               className={`tech-link${bothLit ? ' is-lit' : ''}${
                 ready ? ' is-ready' : ''
               }`}
@@ -138,14 +157,14 @@ export function TechTreeCanvas({
               aria-label={`${node.name}，${STATUS_TEXT[status]}，${effect}`}
             >
               <circle className="tech-node__ring" r="38" />
-              <circle className="tech-node__seal" r="32" />
-              <text className="tech-node__label" y="-6">
+              <circle className="tech-node__seal" r="33" />
+              <text className="tech-node__label" y="-7">
                 {node.name}
               </text>
-              <text className="tech-node__sub" y="8">
+              <text className="tech-node__sub" y="9">
                 {STATUS_TEXT[status]}
               </text>
-              <text className="tech-node__effect" y="22">
+              <text className="tech-node__effect" y="24">
                 {effect}
               </text>
             </g>
