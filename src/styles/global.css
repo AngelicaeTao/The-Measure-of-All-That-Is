@@ -3075,6 +3075,233 @@ a {
   transform: rotate(24deg);
 }
 
+.reveal__ceremony {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  text-align: center;
+  animation: reveal-up 0.6s var(--ease-heavy) both;
+}
+
+.reveal--ceremony .reveal__ledger {
+  width: min(100% - 24px, 900px);
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.reveal--ceremony .reveal__ledger::before {
+  display: none;
+}
+
+.reveal--ceremony .reveal__stage {
+  min-height: 0;
+  margin-top: 10px;
+}
+
+.reveal--ceremony .reveal__rays {
+  width: min(124vw, 860px);
+  height: min(124vw, 860px);
+}
+
+.reveal__rays {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: min(96vw, 560px);
+  height: min(96vw, 560px);
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(217, 189, 130, 0.17) 0deg 2deg,
+    transparent 2deg 16deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.4) 46%, transparent 70%);
+  animation: relic-spin 26s linear infinite;
+  pointer-events: none;
+}
+
+.reveal__ceremony.is-legendary .reveal__rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(200, 90, 60, 0.2) 0deg 2deg,
+    transparent 2deg 16deg
+  );
+}
+
+.reveal__ceremony-seal {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 118px;
+  height: 118px;
+  place-items: center;
+  border: 2px solid rgba(217, 189, 130, 0.72);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, rgba(176, 138, 74, 0.55), rgba(30, 23, 15, 0.92) 70%);
+  box-shadow:
+    0 0 0 6px rgba(176, 138, 74, 0.12),
+    0 0 60px rgba(217, 189, 130, 0.34),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+  color: #f6e6c6;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 700;
+  animation: ceremony-seal 1.8s ease-in-out infinite;
+}
+
+.reveal__ceremony.is-legendary .reveal__ceremony-seal {
+  border-color: rgba(200, 90, 60, 0.82);
+  background: radial-gradient(circle at 35% 28%, rgba(166, 55, 31, 0.62), rgba(28, 14, 10, 0.94) 70%);
+  box-shadow:
+    0 0 0 6px rgba(166, 55, 31, 0.16),
+    0 0 60px rgba(166, 55, 31, 0.4),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.reveal__ceremony-kicker {
+  position: relative;
+  z-index: 1;
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+}
+
+.reveal__ceremony-name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  letter-spacing: 0.16em;
+}
+
+.reveal__pacing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.reveal__pace {
+  padding: 4px 12px;
+  border: 1px solid rgba(217, 189, 130, 0.36);
+  background: rgba(217, 189, 130, 0.06);
+  color: rgba(230, 214, 180, 0.86);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.reveal__pace:hover:not(:disabled) {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+}
+
+.reveal__pace:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reveal__pace-hint {
+  color: rgba(230, 214, 180, 0.45);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.relic-moment {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: radial-gradient(circle at 50% 46%, rgba(70, 50, 26, 0.6), rgba(8, 6, 4, 0.95) 72%);
+  text-align: center;
+  animation: relic-in 0.42s ease both;
+}
+
+.relic-moment__rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(118vw, 720px);
+  height: min(118vw, 720px);
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(217, 189, 130, 0.16) 0deg 2deg,
+    transparent 2deg 15deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  animation: relic-spin 22s linear infinite;
+  pointer-events: none;
+}
+
+.relic-moment.is-legendary .relic-moment__rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(200, 90, 60, 0.2) 0deg 2deg,
+    transparent 2deg 15deg
+  );
+}
+
+.relic-moment__seal {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 128px;
+  height: 128px;
+  place-items: center;
+  border: 2px solid rgba(217, 189, 130, 0.75);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, rgba(176, 138, 74, 0.6), rgba(26, 20, 13, 0.95) 70%);
+  box-shadow:
+    0 0 0 7px rgba(176, 138, 74, 0.13),
+    0 0 70px rgba(217, 189, 130, 0.38);
+  color: #f8e9c9;
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-weight: 700;
+  animation: ceremony-seal 1.7s ease-in-out infinite;
+}
+
+.relic-moment.is-legendary .relic-moment__seal {
+  border-color: rgba(200, 90, 60, 0.85);
+  background: radial-gradient(circle at 35% 28%, rgba(166, 55, 31, 0.66), rgba(26, 13, 9, 0.96) 70%);
+  box-shadow:
+    0 0 0 7px rgba(166, 55, 31, 0.17),
+    0 0 70px rgba(166, 55, 31, 0.44);
+}
+
+.relic-moment__kicker {
+  position: relative;
+  z-index: 1;
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+}
+
+.relic-moment__name {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 6vw, 46px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
 .reveal__cards {
   display: grid;
   width: 100%;
@@ -3369,7 +3596,7 @@ a {
   position: absolute;
   top: 16px;
   right: 16px;
-  z-index: 3;
+  z-index: 10;
   padding: 5px 10px;
   border: 1px solid rgba(217, 189, 130, 0.4);
   background: rgba(20, 16, 11, 0.6);
@@ -3432,6 +3659,21 @@ a {
   0% { opacity: 0; transform: scale(0.7); }
   35% { opacity: 0.9; }
   100% { opacity: 0; transform: scale(1.35); }
+}
+
+@keyframes ceremony-seal {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.045); filter: brightness(1.18); }
+}
+
+@keyframes relic-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes relic-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
 }
 
 @keyframes dust-float {
@@ -3681,6 +3923,39 @@ a {
 
   .gacha-action {
     height: 32px;
+  }
+
+  .reveal__ledger {
+    width: 94vw;
+    padding: 16px 12px;
+  }
+
+  .reveal__headline {
+    font-size: 18px;
+  }
+
+  .reveal__ceremony-seal {
+    width: 96px;
+    height: 96px;
+    font-size: 32px;
+  }
+
+  .reveal__ceremony-name {
+    font-size: 23px;
+  }
+
+  .relic-moment__seal {
+    width: 104px;
+    height: 104px;
+    font-size: 36px;
+  }
+
+  .relic-moment__name {
+    letter-spacing: 0.12em;
+  }
+
+  .reveal__pace-hint {
+    display: none;
   }
 
   .gacha-filmstrip {

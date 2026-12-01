@@ -91,6 +91,33 @@ export function playStamp() {
   noiseBurst(0.08, 1800, 0.05, 'highpass');
 }
 
+function tone(frequency: number, duration: number, gainValue: number) {
+  const ctx = getContext();
+  if (!ctx || muted) return;
+
+  const oscillator = ctx.createOscillator();
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(gainValue, ctx.currentTime + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
+  oscillator.start();
+  oscillator.stop(ctx.currentTime + duration);
+}
+
+export function playCeremony() {
+  thud(62, 1.9, 0.2);
+  thud(96, 1.1, 0.08);
+  tone(523.25, 1.6, 0.045);
+  tone(1046.5, 1.25, 0.025);
+  noiseBurst(1.4, 1100, 0.05, 'bandpass');
+}
+
 export function isSfxMuted(): boolean {
   return muted;
 }

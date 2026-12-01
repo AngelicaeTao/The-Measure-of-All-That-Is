@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CARD_MAP } from '../../content/cards';
 import { RARITY_META, type PullResult, type Rarity } from '../../game/types';
-import { playPaper, playSealCrack, playStamp } from '../../lib/sfx';
+import {
+  playCeremony,
+  playPaper,
+  playSealCrack,
+  playStamp,
+} from '../../lib/sfx';
 import { CardFrame } from '../Card/CardFrame';
 
-type Phase = 'sealed' | 'breaking' | 'revealing' | 'summary';
+type Phase = 'sealed' | 'breaking' | 'ceremony' | 'revealing' | 'summary';
+
+type Moment = {
+  rarity: Rarity;
+  name: string;
+};
 
 type Props = {
   results: PullResult[];
@@ -21,6 +31,9 @@ const REVEAL_MS: Record<Rarity, number> = {
   foundational: 3300,
 };
 
+const CEREMONY_MS = 2100;
+const TEN_PACE_MS = 480;
+
 const PHASE_COPY: Record<Phase, { title: string; sub: string }> = {
   sealed: {
     title: '档案匣已封存',
@@ -29,6 +42,10 @@ const PHASE_COPY: Record<Phase, { title: string; sub: string }> = {
   breaking: {
     title: '火漆正在开裂',
     sub: '封泥碎开的声音很轻，但人类为此走了很久。',
+  },
+  ceremony: {
+    title: '传世档案现世',
+    sub: '有些发现不属于一个时代，它把时代往前推了一段。',
   },
   revealing: {
     title: '知识正在显影',
@@ -47,9 +64,15 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+function isHighRarity(rarity: Rarity): boolean {
+  return rarity === 'legendary' || rarity === 'foundational';
+}
+
 export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
   const [phase, setPhase] = useState<Phase>('sealed');
   const [opened, setOpened] = useState<boolean[]>([]);
+  const [moment, setMoment] = useState<Moment | null>(null);
+  const [autoRun, setAutoRun] = useState(false);
   const timers = useRef<number[]>([]);
 
   const allResults = gift ? [...results, gift] : results;
@@ -74,8 +97,20 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
   };
 
   useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (results.length === 0) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [results.length]);
+
+  useEffect(() => {
     clearTimers();
     setOpened(Array(allResults.length).fill(false));
+    setMoment(null);
+    setAutoRun(false);
     if (results.length === 0) return;
 
     if (prefersReducedMotion()) {
@@ -89,18 +124,38 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
         playSealCrack();
         setPhase('breaking');
       }, 900),
-      window.setTimeout(() => {
-        playPaper();
-        setPhase('revealing');
-      }, 1550),
     ];
-    if (!tenMode) {
+
+    if (!tenMode && isHighRarity(highestRarity)) {
       nextTimers.push(
+        window.setTimeout(() => {
+          playCeremony();
+          setPhase('ceremony');
+        }, 1550),
+        window.setTimeout(() => {
+          playPaper();
+          setPhase('revealing');
+        }, 1550 + CEREMONY_MS),
         window.setTimeout(() => {
           playStamp();
           setPhase('summary');
-        }, 1550 + revealMs),
+        }, 1550 + CEREMONY_MS + revealMs),
       );
+    } else {
+      nextTimers.push(
+        window.setTimeout(() => {
+          playPaper();
+          setPhase('revealing');
+        }, 1550),
+      );
+      if (!tenMode) {
+        nextTimers.push(
+          window.setTimeout(() => {
+            playStamp();
+            setPhase('summary');
+          }, 1550 + revealMs),
+        );
+      }
     }
     timers.current.push(...nextTimers);
 
@@ -109,7 +164,13 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
   }, [results, gift]);
 
   useEffect(() => {
-    if (!tenMode || phase !== 'revealing') return;
+    if (!moment) return;
+    const timer = window.setTimeout(() => setMoment(null), CEREMONY_MS);
+    return () => window.clearTimeout(timer);
+  }, [moment]);
+
+  useEffect(() => {
+    if (!tenMode || phase !== 'revealing' || moment) return;
     if (opened.length !== allResults.length) return;
     if (!opened.every(Boolean)) return;
     const timer = window.setTimeout(() => {
@@ -118,32 +179,67 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
     }, 650);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, phase, tenMode, allResults.length]);
+  }, [opened, phase, tenMode, moment, allResults.length]);
+
+  useEffect(() => {
+    if (!autoRun || !tenMode || phase !== 'revealing' || moment) return;
+    if (opened.length !== allResults.length) return;
+    const nextIndex = opened.findIndex((value) => !value);
+    if (nextIndex === -1) {
+      setAutoRun(false);
+      return;
+    }
+    const timer = window.setTimeout(() => openCard(nextIndex), TEN_PACE_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRun, opened, phase, tenMode, moment, allResults.length]);
 
   if (results.length === 0) return null;
 
   const openedCount = tenMode
     ? opened.filter(Boolean).length
-    : phase === 'revealing'
+    : phase === 'revealing' || phase === 'summary'
       ? 1
       : 0;
 
-  const openCard = (index: number) => {
-    if (!tenMode) return;
+  function openCard(index: number) {
+    if (!tenMode || moment) return;
+    if (opened[index]) return;
+    const result = allResults[index];
+    if (!result) return;
+    const card = CARD_MAP.get(result.cardId);
     setOpened((current) => {
       if (current[index]) return current;
       const next = [...current];
       next[index] = true;
-      playPaper();
       return next;
     });
-  };
+    playPaper();
+    if (isHighRarity(result.rarity)) {
+      setAutoRun(false);
+      setMoment({ rarity: result.rarity, name: card?.name ?? '' });
+      playCeremony();
+    }
+  }
 
   const skip = () => {
     clearTimers();
+    setAutoRun(false);
+    setMoment(null);
     playStamp();
     setPhase('summary');
   };
+
+  const headline =
+    phase === 'ceremony'
+      ? `${RARITY_META[highestRarity].name}档案现世`
+      : PHASE_COPY[phase].title;
+  const sub =
+    phase === 'ceremony' && highestCard
+      ? highestCard.revealLine ?? PHASE_COPY.ceremony.sub
+      : phase === 'revealing' && tenMode
+        ? '点击档案逐格开封，或按「连续开封」自动推进。'
+        : PHASE_COPY[phase].sub;
 
   return (
     <div
@@ -178,12 +274,8 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
 
       <div className="reveal__ledger" aria-live="polite">
         <div className="reveal__eyebrow">大档案馆 · 开封仪式</div>
-        <h2 className="reveal__headline">{PHASE_COPY[phase].title}</h2>
-        <p className="reveal__sub">
-          {phase === 'revealing' && tenMode
-            ? '点击档案逐格开封，全部打开后自动登记。'
-            : PHASE_COPY[phase].sub}
-        </p>
+        <h2 className="reveal__headline">{headline}</h2>
+        <p className="reveal__sub">{sub}</p>
 
         <div className="reveal__stage">
           {phase === 'sealed' || phase === 'breaking' ? (
@@ -193,6 +285,21 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
                 发现的重量，不在于它有多亮，而在于它让后来的人少走了多少弯路。
               </p>
             </>
+          ) : null}
+
+          {phase === 'ceremony' ? (
+            <div className={`reveal__ceremony is-${highestRarity}`}>
+              <div className="reveal__rays" aria-hidden="true" />
+              <div className="reveal__ceremony-seal">
+                {highestRarity === 'foundational' ? '基' : '传'}
+              </div>
+              <div className="reveal__ceremony-kicker">
+                {RARITY_META[highestRarity].name} · 现世
+              </div>
+              {highestCard ? (
+                <div className="reveal__ceremony-name">{highestCard.name}</div>
+              ) : null}
+            </div>
           ) : null}
 
           {phase === 'revealing' ? (
@@ -264,6 +371,24 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
                   ? `点击档案逐格开封 · ${openedCount} / ${allResults.length}`
                   : `逐格显影 · ${openedCount} / ${allResults.length}`}
               </p>
+
+              {tenMode ? (
+                <div className="reveal__pacing">
+                  <button
+                    type="button"
+                    className="reveal__pace"
+                    onClick={() => setAutoRun((value) => !value)}
+                    disabled={openedCount === allResults.length}
+                  >
+                    {autoRun ? '停止连续开封' : '连续开封'}
+                  </button>
+                  <span className="reveal__pace-hint">
+                    {autoRun
+                      ? '每一份都要看清'
+                      : '手点一张一张，或让它自己走'}
+                  </span>
+                </div>
+              ) : null}
             </div>
           ) : null}
 
@@ -325,6 +450,23 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
           ) : null}
         </div>
       </div>
+
+      {moment ? (
+        <div
+          className={`relic-moment is-${moment.rarity}`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="relic-moment__rays" aria-hidden="true" />
+          <div className="relic-moment__seal">
+            {moment.rarity === 'foundational' ? '基' : '传'}
+          </div>
+          <div className="relic-moment__kicker">
+            {RARITY_META[moment.rarity].name} · 现世
+          </div>
+          <div className="relic-moment__name">{moment.name}</div>
+        </div>
+      ) : null}
     </div>
   );
 }
