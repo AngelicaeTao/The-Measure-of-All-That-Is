@@ -104,7 +104,7 @@ export function Home() {
             </div>
 
             {objectives.map((objective, index) => (
-              <div className="objective" key={objective.title}>
+              <div className="objective" key={`${index}-${objective.title}`}>
                 <span className="objective__no">{index + 1}</span>
                 <div style={{ flex: 1 }}>
                   <div className="objective__title">{objective.title}</div>

@@ -3166,9 +3166,32 @@ a {
 .reveal__flipper {
   position: absolute;
   inset: 0;
+  transform: rotateY(0deg);
   transform-style: preserve-3d;
+  transition: transform 0.85s var(--ease-heavy);
+}
+
+.reveal__card--auto .reveal__flipper {
   animation: card-flip 0.95s var(--ease-heavy) both;
   animation-delay: var(--delay, 0ms);
+}
+
+.reveal__card.is-open .reveal__flipper {
+  transform: rotateY(180deg);
+}
+
+.reveal__card--tap {
+  cursor: pointer;
+}
+
+.reveal__card--tap:not(.is-open):hover .reveal__face--back {
+  border-color: rgba(217, 189, 130, 0.85);
+  box-shadow: 0 0 22px rgba(217, 189, 130, 0.28);
+}
+
+.reveal__card--tap:focus-visible {
+  outline: 1px solid var(--gold-light);
+  outline-offset: 2px;
 }
 
 .reveal__face {

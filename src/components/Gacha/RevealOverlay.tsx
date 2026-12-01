@@ -49,7 +49,7 @@ function prefersReducedMotion(): boolean {
 
 export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
   const [phase, setPhase] = useState<Phase>('sealed');
-  const [revealedCount, setRevealedCount] = useState(0);
+  const [opened, setOpened] = useState<boolean[]>([]);
   const timers = useRef<number[]>([]);
 
   const allResults = gift ? [...results, gift] : results;
@@ -61,8 +61,9 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
   }, null);
   const highestRarity: Rarity = highest?.rarity ?? 'common';
   const isSingle = results.length === 1 && !gift;
+  const tenMode = !isSingle && allResults.length > 1;
   const highestCard = highest ? CARD_MAP.get(highest.cardId) : undefined;
-  const stagger = isSingle ? 0 : 160;
+  const stagger = isSingle ? 0 : 80;
   const revealMs = isSingle
     ? REVEAL_MS[highestRarity]
     : stagger * (allResults.length - 1) + 950 + 500;
@@ -74,6 +75,7 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
 
   useEffect(() => {
     clearTimers();
+    setOpened(Array(allResults.length).fill(false));
     if (results.length === 0) return;
 
     if (prefersReducedMotion()) {
@@ -82,7 +84,7 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
     }
 
     setPhase('sealed');
-    timers.current.push(
+    const nextTimers = [
       window.setTimeout(() => {
         playSealCrack();
         setPhase('breaking');
@@ -91,29 +93,51 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
         playPaper();
         setPhase('revealing');
       }, 1550),
-      window.setTimeout(() => {
-        playStamp();
-        setPhase('summary');
-      }, 1550 + revealMs),
-    );
+    ];
+    if (!tenMode) {
+      nextTimers.push(
+        window.setTimeout(() => {
+          playStamp();
+          setPhase('summary');
+        }, 1550 + revealMs),
+      );
+    }
+    timers.current.push(...nextTimers);
 
     return clearTimers;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results, gift]);
 
   useEffect(() => {
-    if (phase !== 'revealing') {
-      setRevealedCount(0);
-      return;
-    }
-    const timers = allResults.map((_, index) =>
-      window.setTimeout(() => setRevealedCount(index + 1), 700 + stagger * index),
-    );
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    if (!tenMode || phase !== 'revealing') return;
+    if (opened.length !== allResults.length) return;
+    if (!opened.every(Boolean)) return;
+    const timer = window.setTimeout(() => {
+      playStamp();
+      setPhase('summary');
+    }, 650);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, allResults.length, stagger]);
+  }, [opened, phase, tenMode, allResults.length]);
 
   if (results.length === 0) return null;
+
+  const openedCount = tenMode
+    ? opened.filter(Boolean).length
+    : phase === 'revealing'
+      ? 1
+      : 0;
+
+  const openCard = (index: number) => {
+    if (!tenMode) return;
+    setOpened((current) => {
+      if (current[index]) return current;
+      const next = [...current];
+      next[index] = true;
+      playPaper();
+      return next;
+    });
+  };
 
   const skip = () => {
     clearTimers();
@@ -155,7 +179,11 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
       <div className="reveal__ledger" aria-live="polite">
         <div className="reveal__eyebrow">大档案馆 · 开封仪式</div>
         <h2 className="reveal__headline">{PHASE_COPY[phase].title}</h2>
-        <p className="reveal__sub">{PHASE_COPY[phase].sub}</p>
+        <p className="reveal__sub">
+          {phase === 'revealing' && tenMode
+            ? '点击档案逐格开封，全部打开后自动登记。'
+            : PHASE_COPY[phase].sub}
+        </p>
 
         <div className="reveal__stage">
           {phase === 'sealed' || phase === 'breaking' ? (
@@ -175,14 +203,34 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
                 {allResults.map((result, index) => {
                   const card = CARD_MAP.get(result.cardId);
                   if (!card) return null;
+                  const isOpen = tenMode ? Boolean(opened[index]) : true;
                   return (
                     <div
-                      className="reveal__card"
+                      className={`reveal__card${isOpen ? ' is-open' : ''}${
+                        tenMode ? ' reveal__card--tap' : ' reveal__card--auto'
+                      }`}
                       key={`${result.cardId}-${index}`}
                       data-rarity={result.rarity}
                       style={
                         { '--delay': `${index * stagger}ms` } as CSSProperties
                       }
+                      role={tenMode ? 'button' : undefined}
+                      tabIndex={tenMode ? 0 : undefined}
+                      aria-label={
+                        tenMode
+                          ? isOpen
+                            ? card.name
+                            : `第 ${index + 1} 份档案，点击开封`
+                          : undefined
+                      }
+                      onClick={() => openCard(index)}
+                      onKeyDown={(event) => {
+                        if (!tenMode) return;
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          openCard(index);
+                        }
+                      }}
                     >
                       <div className="reveal__flipper">
                         <div className="reveal__face reveal__face--back">
@@ -204,7 +252,7 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
                 {allResults.map((result, index) => (
                   <span
                     className={`reveal__rail-seg${
-                      index < revealedCount ? ' is-filled' : ''
+                      index < openedCount ? ' is-filled' : ''
                     }`}
                     data-rarity={result.rarity}
                     key={`${result.cardId}-${index}`}
@@ -212,7 +260,9 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
                 ))}
               </div>
               <p className="reveal__counter" aria-live="polite">
-                逐格显影 · {revealedCount} / {allResults.length}
+                {tenMode
+                  ? `点击档案逐格开封 · ${openedCount} / ${allResults.length}`
+                  : `逐格显影 · ${openedCount} / ${allResults.length}`}
               </p>
             </div>
           ) : null}
