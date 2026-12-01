@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from 'react';
+import { useEffect, useState } from 'react';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { PORTRAITS } from '../content/portraits';
 import {
@@ -33,8 +28,6 @@ import {
   toggleSfxMuted,
 } from '../lib/sfx';
 
-const HOLD_MS = 1200;
-
 export function Gacha() {
   const save = useGameStore((state) => state.save);
   const pull = useGameStore((state) => state.pull);
@@ -48,12 +41,7 @@ export function Gacha() {
   const [recent, setRecent] = useState<PullResult[]>([]);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [portraitIndex, setPortraitIndex] = useState(0);
-  const [holdProgress, setHoldProgress] = useState(0);
   const [muted, setMuted] = useState(() => isSfxMuted());
-
-  const holdActive = useRef(false);
-  const holdStart = useRef(0);
-  const holdFrame = useRef(0);
 
   const ownedCount = Object.keys(save.cards).length;
   const portrait = PORTRAITS[portraitIndex % PORTRAITS.length];
@@ -102,14 +90,6 @@ export function Gacha() {
     return () => window.clearInterval(timer);
   }, []);
 
-  useEffect(
-    () => () => {
-      holdActive.current = false;
-      window.cancelAnimationFrame(holdFrame.current);
-    },
-    [],
-  );
-
   const pullSingle = () => {
     if (save.tickets < 1) {
       setMessage('求知券不足。推进时代或完成目标会补充求知券。');
@@ -118,50 +98,6 @@ export function Gacha() {
     setMessage('');
     playSealCrack();
     pull(1);
-  };
-
-  const finishHold = () => {
-    if (!holdActive.current) return;
-    holdActive.current = false;
-    window.cancelAnimationFrame(holdFrame.current);
-    setHoldProgress(0);
-    if (typeof navigator !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(28);
-    }
-    pullSingle();
-  };
-
-  const startHold = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (save.tickets < 1) {
-      setMessage('求知券不足。推进时代或完成目标会补充求知券。');
-      return;
-    }
-    event.preventDefault();
-    holdActive.current = true;
-    holdStart.current = performance.now();
-    setMessage('');
-
-    const tick = () => {
-      if (!holdActive.current) return;
-      const progress = Math.min(
-        1,
-        (performance.now() - holdStart.current) / HOLD_MS,
-      );
-      setHoldProgress(progress);
-      if (progress >= 1) {
-        finishHold();
-      } else {
-        holdFrame.current = window.requestAnimationFrame(tick);
-      }
-    };
-    holdFrame.current = window.requestAnimationFrame(tick);
-  };
-
-  const cancelHold = () => {
-    if (!holdActive.current) return;
-    holdActive.current = false;
-    window.cancelAnimationFrame(holdFrame.current);
-    setHoldProgress(0);
   };
 
   const handleTen = () => {
@@ -196,33 +132,32 @@ export function Gacha() {
             <p className="gacha-room__sub">
               每一份档案都曾被时间压住。开封之后，才轮到你来决定它的位置。
             </p>
-          </div>
-          <div className="gacha-room__head-right">
-            <span className="chip chip--gold">
-              馆藏 {ownedCount} / {ALL_CARDS.length}
-            </span>
-            <button
-              type="button"
-              className="gacha-sound"
-              onClick={toggleSound}
-              aria-pressed={!muted}
-            >
-              音效 {muted ? '关' : '开'}
-            </button>
+            <div className="gacha-room__meta">
+              <span className="chip chip--gold">
+                馆藏 {ownedCount} / {ALL_CARDS.length}
+              </span>
+              <button
+                type="button"
+                className="gacha-sound"
+                onClick={toggleSound}
+                aria-pressed={!muted}
+              >
+                音效 {muted ? '关' : '开'}
+              </button>
+            </div>
           </div>
         </header>
 
         <div className="gacha-stage">
-          <div className="gacha-stage__lede">
-            <span className="gacha-stage__kicker mono">M2 · ERA 01 · 此刻的注视</span>
-            <div className="gacha-stage__name">{portrait.name}</div>
-            <div className="gacha-stage__meta">
+          <div className="gacha-portrait-info">
+            <div className="gacha-portrait-info__name">{portrait.name}</div>
+            <div className="gacha-portrait-info__meta">
               {portrait.years} · {portrait.field}
             </div>
-            <p className="gacha-stage__line">「{portrait.line}」</p>
+            <p className="gacha-portrait-info__line">「{portrait.line}」</p>
             <button
               type="button"
-              className="gacha-stage__credit"
+              className="gacha-portrait-info__credit"
               onClick={() => setShowCredits(true)}
             >
               画像出处
@@ -237,31 +172,11 @@ export function Gacha() {
 
             <button
               type="button"
-              className={`gacha-action gacha-action--one${
-                holdProgress > 0 ? ' is-holding' : ''
-              }`}
-              onPointerDown={startHold}
-              onPointerUp={cancelHold}
-              onPointerLeave={cancelHold}
-              onPointerCancel={cancelHold}
-              onContextMenu={(event) => event.preventDefault()}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  pullSingle();
-                }
-              }}
-              aria-label="长按调阅一次档案"
+              className="gacha-action gacha-action--one"
+              onClick={pullSingle}
             >
-              <span
-                className="gacha-action__fill"
-                style={{ width: `${holdProgress * 100}%` }}
-                aria-hidden="true"
-              />
               <span className="gacha-action__label">调阅一次</span>
-              <span className="gacha-action__cost">
-                {holdProgress > 0 ? '继续按住' : '1 券 · 长按开封'}
-              </span>
+              <span className="gacha-action__cost">1 券</span>
             </button>
 
             <button
@@ -274,20 +189,20 @@ export function Gacha() {
               <span className="gacha-action__cost">10 券 · 必含珍稀</span>
             </button>
 
+            <button
+              type="button"
+              className="gacha-pity-btn"
+              onClick={() => setShowRates(true)}
+            >
+              <span className="gacha-pity-btn__label">保底与概率</span>
+              <span className="gacha-pity-btn__meta">
+                距传世 {untilLegendary} 抽
+              </span>
+            </button>
+
             {message ? <p className="error-text">{message}</p> : null}
           </div>
         </div>
-
-        <button
-          type="button"
-          className="gacha-pity-btn"
-          onClick={() => setShowRates(true)}
-        >
-          <span className="gacha-pity-btn__label">保底与概率</span>
-          <span className="gacha-pity-btn__meta">
-            距传世 {untilLegendary} 抽
-          </span>
-        </button>
       </div>
 
       <div className="gacha-filmstrip">
