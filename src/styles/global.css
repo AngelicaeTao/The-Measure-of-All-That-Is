@@ -1632,11 +1632,49 @@ a {
 .tech__canvas {
   display: block;
   width: 100%;
-  min-width: 680px;
+  min-width: 780px;
   height: auto;
 }
 
+.tech-canvas__title {
+  fill: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.tech-canvas__sub {
+  fill: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.tech-tier-label {
+  fill: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.tech-tier-rule {
+  stroke: rgba(217, 189, 130, 0.1);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+}
+
+.tech-lane-band {
+  fill: rgba(255, 244, 220, 0.016);
+}
+
+.tech-lane-rule {
+  stroke: rgba(217, 189, 130, 0.1);
+  stroke-width: 1;
+}
+
 .tech-lane-label {
+  fill: var(--text);
   font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 700;
@@ -1646,7 +1684,7 @@ a {
 .tech-lane-sub {
   font-family: var(--font-mono);
   font-size: 9px;
-  fill: var(--ink-soft);
+  fill: var(--text-soft);
 }
 
 .tech-link {
@@ -1659,6 +1697,11 @@ a {
 .tech-link.is-lit {
   stroke: var(--gold);
   stroke-dasharray: none;
+}
+
+.tech-link.is-ready {
+  stroke: rgba(217, 189, 130, 0.55);
+  stroke-dasharray: 4 4;
 }
 
 .tech-node {
@@ -1681,16 +1724,32 @@ a {
 .tech-node__label {
   fill: var(--ink);
   font-family: var(--font-serif);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   text-anchor: middle;
 }
 
 .tech-node__sub {
-  fill: var(--ink-soft);
+  fill: var(--text-soft);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 8.2px;
   text-anchor: middle;
+}
+
+.tech-node__effect {
+  fill: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+}
+
+.tech-node.is-available .tech-node__effect {
+  fill: var(--gold-light);
+}
+
+.tech-node.is-lit .tech-node__effect {
+  fill: #f0d9a8;
 }
 
 .tech-node.is-available .tech-node__seal {
@@ -1713,7 +1772,116 @@ a {
 }
 
 .tech-node.is-locked {
-  opacity: 0.55;
+  opacity: 0.42;
+}
+
+.tech-node.is-missing-cards,
+.tech-node.is-insufficient {
+  opacity: 0.62;
+}
+
+/* 科技树加成与图例 */
+.tech-bonus {
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, rgba(26, 22, 17, 0.82), rgba(14, 12, 9, 0.72));
+}
+
+.tech-bonus__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.tech-bonus__head .mono {
+  color: var(--text-faint);
+  font-size: 9px;
+}
+
+.tech-bonus__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.tech-bonus__rate {
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.tech-bonus__rate strong {
+  color: var(--gold-light);
+  font-size: 13px;
+}
+
+.tech-bonus__divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+}
+
+.tech-bonus__empty {
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+.tech-toolbar__action {
+  margin-left: auto;
+}
+
+.tech-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 16px;
+  margin-top: 10px;
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+.tech-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tech-legend__dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.tech-legend__dot.is-lit {
+  border-color: var(--seal);
+  background: var(--seal);
+}
+
+.tech-legend__dot.is-available {
+  border-color: var(--gold);
+  background: rgba(176, 138, 74, 0.35);
+}
+
+.tech-legend__dot.is-locked {
+  opacity: 0.4;
+}
+
+.tech-legend__hint {
+  margin-left: auto;
+  color: var(--gold-light);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 721px) {
+  .tech-legend__hint {
+    display: none;
+  }
 }
 
 .tech-mobile {
@@ -2434,7 +2602,8 @@ a {
   }
 
   .tech__canvas {
-    display: none;
+    display: block;
+    min-width: 780px;
   }
 
   .tech-mobile {

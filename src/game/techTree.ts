@@ -1,33 +1,53 @@
 import type { SaveV1, TechNode } from './types';
 import { TECH_NODES } from '../content/nodes';
 
-export type NodeStatus = 'lit' | 'available' | 'missing-cards' | 'insufficient';
+export type NodeStatus =
+  | 'lit'
+  | 'available'
+  | 'locked'
+  | 'missing-cards'
+  | 'insufficient';
 
 export type NodeCheck = {
   status: NodeStatus;
   hasCards: boolean;
+  hasNodes: boolean;
   hasResources: boolean;
   missingCards: string[];
+  missingNodes: string[];
 };
 
 export function getNodeStatus(node: TechNode, save: SaveV1): NodeCheck {
   const lit = save.litNodes.includes(node.id);
   const required = node.requires.cardIds ?? [];
   const optional = node.requires.anyOf ?? [];
+  const requiredNodes = node.requires.nodes ?? [];
   const missingCards = required.filter((id) => !save.cards[id]);
+  const missingNodes = requiredNodes.filter(
+    (id) => !save.litNodes.includes(id),
+  );
   const hasRequired = missingCards.length === 0;
   const hasAny = optional.length === 0 || optional.some((id) => save.cards[id]);
   const hasCards = hasRequired && hasAny;
+  const hasNodes = missingNodes.length === 0;
   const hasResources =
     save.resources.k >= node.requires.k && save.resources.m >= node.requires.m;
 
   let status: NodeStatus;
   if (lit) status = 'lit';
+  else if (!hasNodes) status = 'locked';
   else if (!hasCards) status = 'missing-cards';
   else if (!hasResources) status = 'insufficient';
   else status = 'available';
 
-  return { status, hasCards, hasResources, missingCards };
+  return {
+    status,
+    hasCards,
+    hasNodes,
+    hasResources,
+    missingCards,
+    missingNodes,
+  };
 }
 
 export function canLightNode(node: TechNode, save: SaveV1): boolean {

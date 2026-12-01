@@ -19,8 +19,8 @@ describe('content integrity', () => {
     }
   });
 
-  it('ships 6 nodes and 14 scene props', () => {
-    expect(TECH_NODES).toHaveLength(6);
+  it('ships 10 nodes and 14 scene props', () => {
+    expect(TECH_NODES).toHaveLength(10);
     expect(SCENE_PROPS).toHaveLength(14);
   });
 

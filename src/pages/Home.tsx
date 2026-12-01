@@ -54,7 +54,7 @@ export function Home() {
   } else {
     objectives.push({
       title: '推进文明度',
-      desc: `当前 ${Math.round(score.percent)}%，已点亮 ${score.litNodes} / ${CURRENT_ERA.nodeTarget} 个节点。`,
+      desc: `当前 ${Math.round(score.percent)}%，已点亮 ${score.litNodes} / 10 个节点（目标 ${CURRENT_ERA.nodeTarget}）。`,
       target: score.litNodes >= CURRENT_ERA.nodeTarget ? 'gacha' : 'tech',
     });
   }

@@ -16,6 +16,14 @@ const KIND_LABEL = {
   synergy: '协同节点',
 } as const;
 
+const STATUS_LABEL = {
+  lit: '已点亮',
+  available: '可点亮',
+  locked: '前置未启',
+  'missing-cards': '缺少档案',
+  insufficient: '资源不足',
+} as const;
+
 export function NodeDrawer({
   nodeId,
   onClose,
@@ -45,6 +53,14 @@ export function NodeDrawer({
     name: CARD_MAP.get(id)?.name ?? id,
     owned: Boolean(save.cards[id]),
   }));
+  const requiredNodes = (node.requires.nodes ?? []).map((id) => {
+    const required = getNodeById(id);
+    return {
+      id,
+      name: required?.name ?? id,
+      lit: save.litNodes.includes(id),
+    };
+  });
   const laneLabel =
     node.lane === 'cross'
       ? (node.crossLanes ?? [])
@@ -60,7 +76,11 @@ export function NodeDrawer({
     if (ok) {
       onClose();
     } else {
-      setError('条件尚未满足：请先获得指定档案，并准备足够的资源。');
+      setError(
+        check.status === 'locked'
+          ? '前置节点尚未点亮，先沿科技树向上推进。'
+          : '条件尚未满足：请先获得指定档案，并准备足够的资源。',
+      );
     }
   };
 
@@ -86,19 +106,22 @@ export function NodeDrawer({
             {laneLabel} · {KIND_LABEL[node.kind]}
           </span>
           <span className={`chip ${check.status === 'available' ? 'chip--gold' : ''}`}>
-            {check.status === 'lit'
-              ? '已点亮'
-              : check.status === 'available'
-                ? '可点亮'
-                : check.status === 'missing-cards'
-                  ? '缺少档案'
-                  : '资源不足'}
+            {STATUS_LABEL[check.status]}
           </span>
         </div>
 
         <p className="node-drawer__desc">{node.desc}</p>
 
         <div className="node-drawer__req">
+          {requiredNodes.map((required) => (
+            <div
+              key={required.id}
+              className={`node-drawer__row ${required.lit ? 'is-ok' : 'is-bad'}`}
+            >
+              <span>前置 · {required.name}</span>
+              <span>{required.lit ? '已点亮' : '未点亮'}</span>
+            </div>
+          ))}
           {requiredCards.map((card) => (
             <div
               key={card.id}
@@ -133,6 +156,7 @@ export function NodeDrawer({
           <div className="node-drawer__row">
             <span>效果</span>
             <span>
+              {check.status === 'lit' ? '已生效 · ' : '点亮后 · '}
               {RESOURCE_META[node.effect.resource].name} +
               {Math.round(node.effect.pct * 100)}%
             </span>

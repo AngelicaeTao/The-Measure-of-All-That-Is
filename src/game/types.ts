@@ -174,6 +174,7 @@ export type TechNode = {
   requires: {
     cardIds?: string[];
     anyOf?: string[];
+    nodes?: string[];
     k: number;
     m: number;
   };

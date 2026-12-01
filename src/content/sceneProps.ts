@@ -13,6 +13,7 @@ export const SCENE_PROPS: SceneProp[] = [
     y: 395,
     scale: 1.15,
     sourceCards: ['hum_caveart'],
+    upgradeByNode: 'n1_06',
     artId: 'cavePainting',
   },
   {
@@ -23,6 +24,7 @@ export const SCENE_PROPS: SceneProp[] = [
     y: 445,
     scale: 1,
     sourceCards: ['sci_moon', 'phi_seasons'],
+    upgradeByNode: 'n1_02',
     artId: 'moonStones',
   },
   {
@@ -44,6 +46,7 @@ export const SCENE_PROPS: SceneProp[] = [
     y: 660,
     scale: 1,
     sourceCards: ['hum_burial'],
+    upgradeByNode: 'n1_08',
     artId: 'burialMound',
   },
   {
@@ -76,6 +79,7 @@ export const SCENE_PROPS: SceneProp[] = [
     y: 770,
     scale: 1,
     sourceCards: ['eng_canoe'],
+    upgradeByNode: 'n1_04',
     artId: 'canoe',
   },
   {

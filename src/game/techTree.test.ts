@@ -46,9 +46,12 @@ describe('tech tree', () => {
     const save = createNewSave(1_000);
     save.cards.sci_fire = owned();
     save.resources = { k: 5150, m: 1290, i: 0 };
-    expect(getNodeStatus(node('n1_09'), save).status).toBe('missing-cards');
+    expect(getNodeStatus(node('n1_09'), save).status).toBe('locked');
 
     save.cards.hum_language = owned();
+    expect(getNodeStatus(node('n1_09'), save).status).toBe('locked');
+
+    save.litNodes = ['n1_01', 'n1_05'];
     expect(getNodeStatus(node('n1_09'), save).status).toBe('available');
   });
 
@@ -56,8 +59,23 @@ describe('tech tree', () => {
     const save = createNewSave(1_000);
     save.cards.eng_stone = owned();
     save.resources = { k: 8250, m: 2060, i: 0 };
-    expect(getNodeStatus(node('n1_10'), save).status).toBe('missing-cards');
+    expect(getNodeStatus(node('n1_10'), save).status).toBe('locked');
     save.cards.phi_animism = owned();
+    expect(getNodeStatus(node('n1_10'), save).status).toBe('locked');
+
+    save.litNodes = ['n1_03', 'n1_07'];
     expect(getNodeStatus(node('n1_10'), save).status).toBe('available');
+  });
+
+  it('locks tier-two nodes behind their prerequisite', () => {
+    const save = createNewSave(1_000);
+    save.cards.sci_moon = owned();
+    save.resources = { k: 190, m: 50, i: 0 };
+    const check = getNodeStatus(node('n1_02'), save);
+    expect(check.status).toBe('locked');
+    expect(check.missingNodes).toEqual(['n1_01']);
+
+    save.litNodes = ['n1_01'];
+    expect(getNodeStatus(node('n1_02'), save).status).toBe('available');
   });
 });

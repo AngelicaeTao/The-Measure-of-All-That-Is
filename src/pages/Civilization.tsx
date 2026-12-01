@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { ALL_CARDS } from '../content/cards';
+import { TECH_NODES } from '../content/nodes';
 import {
   CATEGORIES,
   CATEGORY_META,
@@ -64,7 +65,7 @@ export function Civilization() {
             已采用 <strong>{score.adoptedCount}</strong> / {ALL_CARDS.length}
           </span>
           <span className="civ-toolbar__item">
-            已点亮 <strong>{score.litNodes}</strong> / 6
+            已点亮 <strong>{score.litNodes}</strong> / {TECH_NODES.length}
           </span>
           <span className="civ-toolbar__item">
             知识产出 <strong>{formatRate(knowledgeRate)}</strong> / 秒

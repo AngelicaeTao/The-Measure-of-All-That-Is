@@ -1,36 +1,42 @@
 import { CATEGORY_META, type Category, type TechNode } from '../../game/types';
-import { CURRENT_ERA } from '../../content/eras';
 import { TECH_NODES } from '../../content/nodes';
 import { getNodeStatus } from '../../game/techTree';
 import { useGameStore } from '../../game/store';
 
 const LANE_Y: Record<Category, number> = {
-  science: 84,
-  engineering: 184,
-  humanities: 284,
-  philosophy: 384,
+  science: 88,
+  engineering: 176,
+  humanities: 264,
+  philosophy: 352,
 };
 
 const STATUS_TEXT: Record<string, string> = {
   lit: '已点亮',
   available: '可点亮',
-  'missing-cards': '缺卡',
+  locked: '前置未启',
+  'missing-cards': '缺档案',
   insufficient: '资源不足',
 };
 
-function nodePosition(node: TechNode): { x: number; y: number } {
-  if (node.lane !== 'cross') {
-    return { x: 310, y: LANE_Y[node.lane] };
-  }
-  return node.id === 'n1_09' ? { x: 640, y: 134 } : { x: 640, y: 334 };
-}
+const EFFECT_LABEL: Record<string, string> = {
+  k: '知',
+  m: '材',
+  i: '望',
+};
 
-const LINKS: Array<{ from: string; to: string }> = [
-  { from: 'n1_01', to: 'n1_09' },
-  { from: 'n1_05', to: 'n1_09' },
-  { from: 'n1_03', to: 'n1_10' },
-  { from: 'n1_07', to: 'n1_10' },
-];
+const ROOT_X = 236;
+const SECOND_X = 524;
+const CROSS_X = 806;
+
+function nodePosition(node: TechNode): { x: number; y: number } {
+  const crossY = node.id === 'n1_09' ? 132 : 308;
+  if (node.lane === 'cross') {
+    return { x: CROSS_X, y: crossY };
+  }
+
+  const tier = node.requires.nodes?.length ? SECOND_X : ROOT_X;
+  return { x: tier, y: LANE_Y[node.lane] };
+}
 
 export function TechTreeCanvas({
   onSelectNode,
@@ -40,43 +46,71 @@ export function TechTreeCanvas({
   const save = useGameStore((state) => state.save);
   const lit = new Set(save.litNodes);
 
+  const links = TECH_NODES.flatMap((node) =>
+    (node.requires.nodes ?? []).map((fromId) => ({ from: fromId, to: node.id })),
+  );
+
   return (
     <div className="tech__canvas-wrap">
-      <svg className="tech__canvas" viewBox="0 0 1000 470" role="img" aria-label="蒙昧时代科技树">
-        <text x="28" y="26" className="eyebrow">
-          {CURRENT_ERA.name} · {lit.size} / {CURRENT_ERA.nodeTarget} 已点亮
+      <svg
+        className="tech__canvas"
+        viewBox="0 0 1000 420"
+        role="img"
+        aria-label="蒙昧时代科技树，10 个节点"
+      >
+        <text x={ROOT_X} y="26" className="tech-tier-label" textAnchor="middle">
+          根基
         </text>
+        <text x={SECOND_X} y="26" className="tech-tier-label" textAnchor="middle">
+          发展
+        </text>
+        <text x={CROSS_X} y="26" className="tech-tier-label" textAnchor="middle">
+          协同
+        </text>
+
+        <line x1="372" y1="38" x2="372" y2="398" className="tech-tier-rule" />
+        <line x1="656" y1="38" x2="656" y2="398" className="tech-tier-rule" />
 
         {(Object.keys(LANE_Y) as Category[]).map((lane) => (
           <g key={lane}>
+            <rect
+              x="150"
+              y={LANE_Y[lane] - 38}
+              width="810"
+              height="76"
+              className="tech-lane-band"
+            />
             <line
               x1="150"
               y1={LANE_Y[lane]}
-              x2="940"
+              x2="960"
               y2={LANE_Y[lane]}
-              stroke="rgba(58,50,42,0.18)"
-              strokeWidth="1"
+              className="tech-lane-rule"
             />
-            <text x="28" y={LANE_Y[lane] + 2} className="tech-lane-label">
+            <text x="24" y={LANE_Y[lane] + 1} className="tech-lane-label">
               {CATEGORY_META[lane].glyph} {CATEGORY_META[lane].name}
             </text>
-            <text x="28" y={LANE_Y[lane] + 20} className="tech-lane-sub">
+            <text x="24" y={LANE_Y[lane] + 18} className="tech-lane-sub">
               {CATEGORY_META[lane].hall}
             </text>
           </g>
         ))}
 
-        {LINKS.map((link) => {
+        {links.map((link) => {
           const from = TECH_NODES.find((node) => node.id === link.from);
           const to = TECH_NODES.find((node) => node.id === link.to);
           if (!from || !to) return null;
           const a = nodePosition(from);
           const b = nodePosition(to);
+          const bothLit = lit.has(from.id) && lit.has(to.id);
+          const ready = lit.has(from.id) && !lit.has(to.id);
           return (
             <path
               key={`${link.from}-${link.to}`}
-              d={`M${a.x + 38} ${a.y} C${a.x + 150} ${a.y} ${b.x - 150} ${b.y} ${b.x - 40} ${b.y}`}
-              className={`tech-link${lit.has(from.id) && lit.has(to.id) ? ' is-lit' : ''}`}
+              d={`M${a.x + 36} ${a.y} C${a.x + 126} ${a.y} ${b.x - 126} ${b.y} ${b.x - 38} ${b.y}`}
+              className={`tech-link${bothLit ? ' is-lit' : ''}${
+                ready ? ' is-ready' : ''
+              }`}
             />
           );
         })}
@@ -84,6 +118,9 @@ export function TechTreeCanvas({
         {TECH_NODES.map((node) => {
           const position = nodePosition(node);
           const status = getNodeStatus(node, save).status;
+          const effect = `${EFFECT_LABEL[node.effect.resource]}+${Math.round(
+            node.effect.pct * 100,
+          )}%`;
           return (
             <g
               key={node.id}
@@ -98,15 +135,18 @@ export function TechTreeCanvas({
               }}
               tabIndex={0}
               role="button"
-              aria-label={`${node.name}，${STATUS_TEXT[status]}`}
+              aria-label={`${node.name}，${STATUS_TEXT[status]}，${effect}`}
             >
-              <circle className="tech-node__ring" r="45" />
-              <circle className="tech-node__seal" r="37" />
-              <text className="tech-node__label" y="-2">
+              <circle className="tech-node__ring" r="38" />
+              <circle className="tech-node__seal" r="32" />
+              <text className="tech-node__label" y="-6">
                 {node.name}
               </text>
-              <text className="tech-node__sub" y="17">
+              <text className="tech-node__sub" y="8">
                 {STATUS_TEXT[status]}
+              </text>
+              <text className="tech-node__effect" y="22">
+                {effect}
               </text>
             </g>
           );

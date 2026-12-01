@@ -91,7 +91,7 @@ export function SceneViewport({ onSelectCard }: Props) {
           </div>
           <div className="civ-meter__sub">
             已采用 {score.adoptedCount} / {ALL_CARDS.length} · 已点亮{' '}
-            {score.litNodes} / {CURRENT_ERA.nodeTarget} · 下一时代：{NEXT_ERA_NAME}
+            {Math.min(score.litNodes, CURRENT_ERA.nodeTarget)} / {CURRENT_ERA.nodeTarget} · 下一时代：{NEXT_ERA_NAME}
             {' · '}+{formatAmount(production.total.k)} 知识/秒
           </div>
         </div>

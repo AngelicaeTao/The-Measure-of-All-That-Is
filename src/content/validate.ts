@@ -43,7 +43,9 @@ export function validateContent(): string[] {
       errors.push(`节点 id 重复：${node.id}`);
     }
     nodeIds.add(node.id);
+  }
 
+  for (const node of TECH_NODES) {
     for (const cardId of [
       ...(node.requires.cardIds ?? []),
       ...(node.requires.anyOf ?? []),
@@ -53,10 +55,38 @@ export function validateContent(): string[] {
       }
     }
 
+    for (const nodeId of node.requires.nodes ?? []) {
+      if (!nodeIds.has(nodeId)) {
+        errors.push(`节点 ${node.id} 引用了不存在的前置节点：${nodeId}`);
+      }
+      if (nodeId === node.id) {
+        errors.push(`节点 ${node.id} 不能以自身为前置`);
+      }
+    }
+
     if (node.unlocksProp && !propIds.has(node.unlocksProp)) {
       errors.push(`节点 ${node.id} 引用了不存在的场景道具：${node.unlocksProp}`);
     }
   }
+
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+  const walk = (id: string) => {
+    if (visited.has(id)) return;
+    if (visiting.has(id)) {
+      errors.push(`科技树存在循环前置：${id}`);
+      return;
+    }
+    const node = TECH_NODES.find((item) => item.id === id);
+    if (!node) return;
+    visiting.add(id);
+    for (const required of node.requires.nodes ?? []) {
+      walk(required);
+    }
+    visiting.delete(id);
+    visited.add(id);
+  };
+  for (const node of TECH_NODES) walk(node.id);
 
   for (const prop of SCENE_PROPS) {
     if (prop.sourceCards.length === 0) {

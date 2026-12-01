@@ -2,9 +2,13 @@ import type { TechNode } from '../game/types';
 
 export const M2_NODE_IDS = [
   'n1_01',
+  'n1_02',
   'n1_03',
+  'n1_04',
   'n1_05',
+  'n1_06',
   'n1_07',
+  'n1_08',
   'n1_09',
   'n1_10',
 ];
@@ -26,6 +30,22 @@ export const TECH_NODES: TechNode[] = [
     desc: '保存火种、控制燃烧，让夜晚与寒冷不再完全支配人类。',
   },
   {
+    id: 'n1_02',
+    name: '月相与季节',
+    era: 1,
+    lane: 'science',
+    kind: 'base',
+    requires: {
+      cardIds: ['sci_moon'],
+      nodes: ['n1_01'],
+      k: 190,
+      m: 50,
+    },
+    effect: { resource: 'k', pct: 0.05 },
+    unlocksProp: 'moonStones',
+    desc: '把月相与寒暑记成节律，时间第一次成为可以预期的东西。',
+  },
+  {
     id: 'n1_03',
     name: '石器工艺',
     era: 1,
@@ -39,6 +59,22 @@ export const TECH_NODES: TechNode[] = [
     effect: { resource: 'm', pct: 0.08 },
     unlocksProp: 'stoneTools',
     desc: '从拣选石料走向有计划的打制，工具开始被稳定地复制。',
+  },
+  {
+    id: 'n1_04',
+    name: '舟与缝纫',
+    era: 1,
+    lane: 'engineering',
+    kind: 'base',
+    requires: {
+      anyOf: ['eng_needle', 'eng_canoe'],
+      nodes: ['n1_03'],
+      k: 490,
+      m: 120,
+    },
+    effect: { resource: 'm', pct: 0.08 },
+    unlocksProp: 'canoe',
+    desc: '骨针把兽皮缝成衣，独木舟把河流变成道路。',
   },
   {
     id: 'n1_05',
@@ -56,6 +92,22 @@ export const TECH_NODES: TechNode[] = [
     desc: '语言让经验可以离开个体，知识第一次能跨代累积。',
   },
   {
+    id: 'n1_06',
+    name: '洞穴艺术',
+    era: 1,
+    lane: 'humanities',
+    kind: 'base',
+    requires: {
+      cardIds: ['hum_caveart'],
+      nodes: ['n1_05'],
+      k: 1260,
+      m: 310,
+    },
+    effect: { resource: 'i', pct: 0.08 },
+    unlocksProp: 'cavePainting',
+    desc: '把动物与猎人画在岩壁上，图像开始替记忆说话。',
+  },
+  {
     id: 'n1_07',
     name: '万物有灵',
     era: 1,
@@ -71,6 +123,22 @@ export const TECH_NODES: TechNode[] = [
     desc: '把灵魂赋予山川与动物，世界从此成为需要被理解的整体。',
   },
   {
+    id: 'n1_08',
+    name: '仪式与生死',
+    era: 1,
+    lane: 'philosophy',
+    kind: 'base',
+    requires: {
+      cardIds: ['hum_burial'],
+      nodes: ['n1_07'],
+      k: 3220,
+      m: 810,
+    },
+    effect: { resource: 'i', pct: 0.1 },
+    unlocksProp: 'burialMound',
+    desc: '安葬死者、举行仪式，人类开始追问活着之外的意义。',
+  },
+  {
     id: 'n1_09',
     name: '围炉叙事',
     era: 1,
@@ -79,6 +147,7 @@ export const TECH_NODES: TechNode[] = [
     kind: 'synergy',
     requires: {
       cardIds: ['sci_fire', 'hum_language'],
+      nodes: ['n1_01', 'n1_05'],
       k: 5150,
       m: 1290,
     },
@@ -94,6 +163,7 @@ export const TECH_NODES: TechNode[] = [
     kind: 'synergy',
     requires: {
       cardIds: ['eng_stone', 'phi_animism'],
+      nodes: ['n1_03', 'n1_07'],
       k: 8250,
       m: 2060,
     },
