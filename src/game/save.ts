@@ -1,0 +1,257 @@
+import type {
+  Category,
+  Halls,
+  OfflineReport,
+  OwnedCard,
+  PityState,
+  Resources,
+  SaveV1,
+} from './types';
+import {
+  CATEGORIES,
+  HALL_SLOTS,
+  MAX_OFFLINE_SECONDS,
+  OFFLINE_EFFICIENCY,
+  emptyResources,
+} from './types';
+import { addResources, scaleResources, type Production } from './economy';
+import { CARD_MAP } from '../content/cards';
+import { TECH_NODES } from '../content/nodes';
+
+export const SAVE_KEY = 'wanshu:save:v1';
+export const SAVE_BACKUP_KEY = 'wanshu:save:backup';
+
+export type StorageLike = {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+};
+
+export function createNewSave(now: number = Date.now()): SaveV1 {
+  const halls = CATEGORIES.reduce((acc, category) => {
+    acc[category] = { level: 1 };
+    return acc;
+  }, {} as Halls);
+
+  return {
+    version: 1,
+    savedAt: now,
+    createdAt: now,
+    resources: emptyResources(),
+    tickets: 30,
+    shards: 0,
+    cards: {},
+    litNodes: [],
+    halls,
+    pity: {
+      sinceEpic: 0,
+      sinceLegendary: 0,
+      sinceFoundational: 0,
+      totalPulls: 0,
+      newbieTenUsed: false,
+      fireGiftUsed: false,
+    },
+    lastSeenAt: now,
+    settings: {
+      reducedMotion: 'auto',
+    },
+  };
+}
+
+function safeNumber(value: unknown, fallback: number, min = 0, max = Number.MAX_SAFE_INTEGER): number {
+  const num = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function sanitizeResources(raw: unknown): Resources {
+  const obj = (raw ?? {}) as Partial<Resources>;
+  return {
+    k: safeNumber(obj.k, 0),
+    m: safeNumber(obj.m, 0),
+    i: safeNumber(obj.i, 0),
+  };
+}
+
+function sanitizeCards(raw: unknown): Record<string, OwnedCard> {
+  if (!raw || typeof raw !== 'object') return {};
+  const result: Record<string, OwnedCard> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!CARD_MAP.has(id) || !value || typeof value !== 'object') continue;
+    const obj = value as Record<string, unknown>;
+    const count = Math.floor(safeNumber(obj.count, 0));
+    if (count <= 0) continue;
+    result[id] = {
+      count,
+      level: Math.floor(safeNumber(obj.level, 1, 1, 5)),
+      adopted: Boolean(obj.adopted),
+    };
+  }
+  return result;
+}
+
+function sanitizeHalls(raw: unknown): Halls {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  return CATEGORIES.reduce((acc, category) => {
+    const value = obj[category];
+    const level =
+      value && typeof value === 'object'
+        ? safeNumber((value as { level?: unknown }).level, 1, 1, 5)
+        : 1;
+    acc[category] = { level: Math.floor(level) };
+    return acc;
+  }, {} as Halls);
+}
+
+function sanitizePity(raw: unknown): PityState {
+  const obj = (raw ?? {}) as Partial<PityState>;
+  return {
+    sinceEpic: Math.floor(safeNumber(obj.sinceEpic, 0)),
+    sinceLegendary: Math.floor(safeNumber(obj.sinceLegendary, 0)),
+    sinceFoundational: Math.floor(safeNumber(obj.sinceFoundational, 0)),
+    totalPulls: Math.floor(safeNumber(obj.totalPulls, 0)),
+    newbieTenUsed: Boolean(obj.newbieTenUsed),
+    fireGiftUsed: Boolean(obj.fireGiftUsed),
+  };
+}
+
+export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
+  const base = createNewSave(now);
+  if (!raw || typeof raw !== 'object') return base;
+  const obj = raw as Record<string, unknown>;
+  const settings = (obj.settings ?? {}) as Record<string, unknown>;
+  const reducedMotion =
+    settings.reducedMotion === 'on' || settings.reducedMotion === 'off'
+      ? settings.reducedMotion
+      : 'auto';
+
+  const knownNodeIds = new Set(TECH_NODES.map((node) => node.id));
+  const litNodes = Array.isArray(obj.litNodes)
+    ? [...new Set(obj.litNodes.filter((id): id is string => typeof id === 'string' && knownNodeIds.has(id)))]
+    : [];
+
+  return {
+    ...base,
+    version: 1,
+    savedAt: safeNumber(obj.savedAt, base.savedAt),
+    createdAt: safeNumber(obj.createdAt, base.createdAt),
+    resources: sanitizeResources(obj.resources),
+    tickets: Math.floor(safeNumber(obj.tickets, base.tickets)),
+    shards: Math.floor(safeNumber(obj.shards, 0)),
+    cards: sanitizeCards(obj.cards),
+    litNodes,
+    halls: sanitizeHalls(obj.halls),
+    pity: sanitizePity(obj.pity),
+    lastSeenAt: safeNumber(obj.lastSeenAt, base.lastSeenAt),
+    settings: { reducedMotion },
+  };
+}
+
+export function migrateSave(raw: unknown, now: number = Date.now()): SaveV1 {
+  if (!raw || typeof raw !== 'object') return createNewSave(now);
+  const version = (raw as { version?: unknown }).version;
+  switch (version) {
+    case 1:
+      return sanitizeSave(raw, now);
+    case 0:
+    case undefined:
+      // 兼容早期无版本号的存档。
+      return sanitizeSave({ ...(raw as object), version: 1 }, now);
+    default:
+      return sanitizeSave({ ...(raw as object), version: 1 }, now);
+  }
+}
+
+export function serializeSave(save: SaveV1): string {
+  return JSON.stringify(save);
+}
+
+export function deserializeSave(raw: string | null, now: number = Date.now()): SaveV1 {
+  if (!raw) return createNewSave(now);
+  try {
+    return migrateSave(JSON.parse(raw), now);
+  } catch {
+    return createNewSave(now);
+  }
+}
+
+function safeStorage(): StorageLike | null {
+  try {
+    if (typeof localStorage !== 'undefined') return localStorage;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function loadSave(storage: StorageLike | null = safeStorage()): SaveV1 {
+  if (!storage) return createNewSave();
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(SAVE_KEY);
+  } catch {
+    return createNewSave();
+  }
+  if (!raw) return createNewSave();
+
+  try {
+    const parsed = JSON.parse(raw);
+    return migrateSave(parsed);
+  } catch {
+    try {
+      storage.setItem(SAVE_BACKUP_KEY, raw);
+    } catch {
+      // 忽略备份失败，保证游戏仍可启动。
+    }
+    return createNewSave();
+  }
+}
+
+export function saveToStorage(
+  save: SaveV1,
+  storage: StorageLike | null = safeStorage(),
+): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(SAVE_KEY, serializeSave(save));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSave(storage: StorageLike | null = safeStorage()): void {
+  if (!storage) return;
+  try {
+    storage.removeItem(SAVE_KEY);
+  } catch {
+    // 忽略。
+  }
+}
+
+export function settleOffline(
+  save: SaveV1,
+  now: number,
+  production: Production,
+): { save: SaveV1; report: OfflineReport | null } {
+  const elapsedMs = now - save.lastSeenAt;
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) {
+    return { save: { ...save, lastSeenAt: now }, report: null };
+  }
+
+  const capped = elapsedMs > MAX_OFFLINE_SECONDS * 1000;
+  const seconds = Math.min(elapsedMs / 1000, MAX_OFFLINE_SECONDS);
+  const gained = scaleResources(production.total, seconds * OFFLINE_EFFICIENCY);
+  const next: SaveV1 = {
+    ...save,
+    resources: addResources(save.resources, gained),
+    lastSeenAt: now,
+    savedAt: now,
+  };
+  const report: OfflineReport | null =
+    seconds >= 60 ? { seconds, resources: gained, capped } : null;
+  return { save: next, report };
+}
+
+export function getHallSlotCount(save: SaveV1, category: Category): number {
+  return HALL_SLOTS + (save.halls[category].level - 1);
+}
