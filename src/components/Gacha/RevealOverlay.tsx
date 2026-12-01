@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CARD_MAP } from '../../content/cards';
 import { RARITY_META, type PullResult, type Rarity } from '../../game/types';
+import { playPaper, playSealCrack, playStamp } from '../../lib/sfx';
 import { CardFrame } from '../Card/CardFrame';
 
 type Phase = 'sealed' | 'breaking' | 'revealing' | 'summary';
@@ -76,12 +77,18 @@ export function RevealOverlay({ results, gift, onClose }: Props) {
 
     setPhase('sealed');
     timers.current.push(
-      window.setTimeout(() => setPhase('breaking'), 900),
-      window.setTimeout(() => setPhase('revealing'), 1550),
-      window.setTimeout(
-        () => setPhase('summary'),
-        1550 + (isSingle ? REVEAL_MS[highestRarity] : 2500),
-      ),
+      window.setTimeout(() => {
+        playSealCrack();
+        setPhase('breaking');
+      }, 900),
+      window.setTimeout(() => {
+        playPaper();
+        setPhase('revealing');
+      }, 1550),
+      window.setTimeout(() => {
+        playStamp();
+        setPhase('summary');
+      }, 1550 + (isSingle ? REVEAL_MS[highestRarity] : 2500)),
     );
 
     return clearTimers;
@@ -92,6 +99,7 @@ export function RevealOverlay({ results, gift, onClose }: Props) {
 
   const skip = () => {
     clearTimers();
+    playStamp();
     setPhase('summary');
   };
 
