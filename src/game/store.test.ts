@@ -63,7 +63,7 @@ describe('store', () => {
     const after = useGameStore.getState().save;
     expect(after.resources.k).toBe(0);
     expect(after.resources.m).toBe(0);
-    expect(after.litNodes).toEqual(['n1_01']);
+    expect(after.litNodesByEra['1']).toEqual(['n1_01']);
     expect(useGameStore.getState().lightNode('n1_01')).toBe(false);
   });
 
@@ -132,6 +132,54 @@ describe('store', () => {
     const results = useGameStore.getState().pull(1, mulberry32(3));
     expect(results).toHaveLength(1);
     expect(useGameStore.getState().save.tickets).toBe(0);
+  });
+
+  it('claims a completed objective exactly once', () => {
+    const save = createNewSave(1_000);
+    save.tickets = 0;
+    save.pity.totalPulls = 1;
+    setSave(save);
+
+    expect(useGameStore.getState().claimObjective('era1_first_pull')).toBe(true);
+    expect(useGameStore.getState().save.tickets).toBe(5);
+    expect(useGameStore.getState().save.claimedObjectives).toEqual([
+      'era1_first_pull',
+    ]);
+    expect(useGameStore.getState().claimObjective('era1_first_pull')).toBe(false);
+    expect(useGameStore.getState().save.tickets).toBe(5);
+    expect(useGameStore.getState().claimObjective('era1_adopt_two')).toBe(false);
+    expect(useGameStore.getState().save.tickets).toBe(5);
+  });
+
+  it('advances at six nodes and preserves collection and archived technologies', () => {
+    const save = createNewSave(1_000);
+    save.litNodesByEra['1'] = ['n1_01', 'n1_03', 'n1_05'];
+    save.cards.sci_fire = { count: 2, level: 3, adopted: true };
+    save.shards = 75;
+    save.tickets = 9;
+    save.resources = { k: 300, m: 120, i: 20 };
+    setSave(save);
+    expect(useGameStore.getState().advanceEra()).toBe(false);
+
+    useGameStore.setState((state) => ({
+      save: {
+        ...state.save,
+        litNodesByEra: {
+          '1': ['n1_01', 'n1_03', 'n1_05', 'n1_07', 'n1_09', 'n1_10'],
+        },
+      },
+    }));
+    expect(useGameStore.getState().advanceEra()).toBe(true);
+    const after = useGameStore.getState().save;
+    expect(after.eraId).toBe(2);
+    expect(after.litNodesByEra['1']).toHaveLength(6);
+    expect(after.litNodesByEra['2']).toEqual([]);
+    expect(after.cards).toEqual(save.cards);
+    expect(after.shards).toBe(75);
+    expect(after.tickets).toBe(9);
+    expect(after.resources).toEqual({ k: 300, m: 120, i: 20 });
+    expect(useGameStore.getState().advanceEra()).toBe(false);
+    expect(useGameStore.getState().lightNode('n1_02')).toBe(false);
   });
 
   it('ticks resources once hydrated', () => {

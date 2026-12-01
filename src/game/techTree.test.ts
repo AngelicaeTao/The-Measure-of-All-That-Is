@@ -37,7 +37,7 @@ describe('tech tree', () => {
     const save = createNewSave(1_000);
     save.cards.sci_fire = owned();
     save.resources = { k: 120, m: 30, i: 0 };
-    save.litNodes = ['n1_01'];
+    save.litNodesByEra['1'] = ['n1_01'];
     expect(getNodeStatus(node('n1_01'), save).status).toBe('lit');
     expect(canLightNode(node('n1_01'), save)).toBe(false);
   });
@@ -51,7 +51,7 @@ describe('tech tree', () => {
     save.cards.hum_language = owned();
     expect(getNodeStatus(node('n1_09'), save).status).toBe('locked');
 
-    save.litNodes = ['n1_01', 'n1_05'];
+    save.litNodesByEra['1'] = ['n1_01', 'n1_05'];
     expect(getNodeStatus(node('n1_09'), save).status).toBe('available');
   });
 
@@ -63,7 +63,7 @@ describe('tech tree', () => {
     save.cards.phi_animism = owned();
     expect(getNodeStatus(node('n1_10'), save).status).toBe('locked');
 
-    save.litNodes = ['n1_03', 'n1_07'];
+    save.litNodesByEra['1'] = ['n1_03', 'n1_07'];
     expect(getNodeStatus(node('n1_10'), save).status).toBe('available');
   });
 
@@ -75,7 +75,15 @@ describe('tech tree', () => {
     expect(check.status).toBe('locked');
     expect(check.missingNodes).toEqual(['n1_01']);
 
-    save.litNodes = ['n1_01'];
+    save.litNodesByEra['1'] = ['n1_01'];
     expect(getNodeStatus(node('n1_02'), save).status).toBe('available');
+  });
+
+  it('does not treat archived era-one nodes as current era-two progress', () => {
+    const save = createNewSave(1_000);
+    save.eraId = 2;
+    save.litNodesByEra = { '1': ['n1_01'], '2': [] };
+    expect(getNodeStatus(node('n1_01'), save).status).toBe('locked');
+    expect(getAvailableNodes(save)).toEqual([]);
   });
 });

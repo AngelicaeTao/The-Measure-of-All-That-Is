@@ -15,8 +15,9 @@ import {
   emptyResources,
 } from './types';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
-import { CURRENT_ERA } from '../content/eras';
+import { getEraById } from '../content/eras';
 import { TECH_NODES } from '../content/nodes';
+import { getLitNodes } from './techTree';
 
 export type Production = {
   total: Resources;
@@ -58,9 +59,9 @@ export function getAdoptedCardIds(save: SaveV1): Set<string> {
 
 export function getNodeBonus(save: SaveV1): Resources {
   const bonus = emptyResources();
-  const lit = new Set(save.litNodes);
+  const lit = new Set(getLitNodes(save));
   for (const node of TECH_NODES) {
-    if (!lit.has(node.id)) continue;
+    if (node.era !== save.eraId || !lit.has(node.id)) continue;
     bonus[node.effect.resource] += node.effect.pct;
   }
   return bonus;
@@ -130,10 +131,11 @@ export function getProduction(save: SaveV1): Production {
   }
 
   const bonus = getNodeBonus(save);
+  const era = getEraById(save.eraId);
   const base: Resources = {
-    k: CURRENT_ERA.baseProduction.k * (1 + bonus.k),
-    m: CURRENT_ERA.baseProduction.m * (1 + bonus.m),
-    i: CURRENT_ERA.baseProduction.i * (1 + bonus.i),
+    k: era.baseProduction.k * (1 + bonus.k),
+    m: era.baseProduction.m * (1 + bonus.m),
+    i: era.baseProduction.i * (1 + bonus.i),
   };
 
   total.k += base.k;
@@ -170,10 +172,12 @@ export function getCivilizationScore(save: SaveV1): {
   completion: number;
 } {
   const adoptedCount = getAdoptedCardIds(save).size;
-  const litNodes = save.litNodes.length;
-  const completion = Math.min(1, litNodes / CURRENT_ERA.nodeTarget);
+  const era = getEraById(save.eraId);
+  const litNodes = getLitNodes(save).length;
+  const completion =
+    era.nodeTarget > 0 ? Math.min(1, litNodes / era.nodeTarget) : 1;
   const score = adoptedCount + litNodes * 3 + completion * 20;
-  const max = ALL_CARDS.length + CURRENT_ERA.nodeTarget * 3 + 20;
+  const max = ALL_CARDS.length + era.nodeTarget * 3 + 20;
   const percent = max > 0 ? Math.min(100, (score / max) * 100) : 0;
   return { score, max, percent, adoptedCount, litNodes, completion };
 }
@@ -207,10 +211,11 @@ function scoreAdoption(save: SaveV1, adopted: Set<string>): number {
     value += produced.k + produced.m + produced.i;
   }
   const bonus = getNodeBonus(save);
+  const era = getEraById(save.eraId);
   value +=
-    CURRENT_ERA.baseProduction.k * (1 + bonus.k) +
-    CURRENT_ERA.baseProduction.m * (1 + bonus.m) +
-    CURRENT_ERA.baseProduction.i * (1 + bonus.i);
+    era.baseProduction.k * (1 + bonus.k) +
+    era.baseProduction.m * (1 + bonus.m) +
+    era.baseProduction.i * (1 + bonus.i);
   return value;
 }
 

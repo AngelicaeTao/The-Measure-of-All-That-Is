@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { CURRENT_ERA } from '../content/eras';
-import { TECH_NODES } from '../content/nodes';
-import { getAvailableNodes } from '../game/techTree';
+import { ERA1, getEraById } from '../content/eras';
+import { getAvailableNodes, getEraNodes, getLitNodes } from '../game/techTree';
 import { getNodeBonus, getProduction } from '../game/economy';
 import { RESOURCE_META, formatRate } from '../game/types';
 import { useGameStore } from '../game/store';
+import { navigate } from '../hooks/useHashRoute';
 import { TechTreeCanvas } from '../components/TechTree/TechTreeCanvas';
 import { NodeDrawer } from '../components/TechTree/NodeDrawer';
 
@@ -21,10 +21,12 @@ export function TechTree() {
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
+  const era = getEraById(save.eraId);
+  const nodes = getEraNodes(save.eraId);
   const available = getAvailableNodes(save);
   const bonus = getNodeBonus(save);
   const production = getProduction(save);
-  const litNodes = TECH_NODES.filter((node) => save.litNodes.includes(node.id));
+  const litNodes = nodes.filter((node) => getLitNodes(save).includes(node.id));
 
   const locateAvailable = () => {
     if (available.length === 0) {
@@ -40,85 +42,113 @@ export function TechTree() {
       <div className="page__inner">
         <div className="page__head page__head--compact">
           <div>
-            <div className="eyebrow">TECH TREE · {CURRENT_ERA.name}</div>
+            <div className="eyebrow">TECH TREE · {era.name}</div>
             <h1 className="page__title">科技树</h1>
             <p className="page__sub">
-              四条学科链收束到两个协同节点，点亮 {CURRENT_ERA.nodeTarget} 个即可推进时代。
+              {nodes.length > 0
+                ? `四条学科链收束到两个协同节点，点亮 ${era.nodeTarget} 个即可推进时代。`
+                : era.intro}
             </p>
           </div>
           <span className="chip chip--seal">
-            {save.litNodes.length} / {TECH_NODES.length} 已点亮
+            {nodes.length > 0
+              ? `${litNodes.length} / ${nodes.length} 已点亮`
+              : '当前阶段已完成'}
           </span>
         </div>
 
-        <div className="tech-status">
-          <div className="tech-status__stats">
-            <span className="tech-status__item">
-              可点亮 <strong>{available.length}</strong>
-            </span>
-            <span className="tech-status__item">
-              已点亮 <strong>{save.litNodes.length}</strong>
-            </span>
-            <span className="tech-status__item">
-              目标 <strong>{CURRENT_ERA.nodeTarget}</strong>
-            </span>
-            <span className="tech-status__item">
-              知识 <strong>{formatRate(production.total.k)}</strong>/s
-            </span>
-          </div>
-
-          <span className="tech-status__sep" aria-hidden="true" />
-
-          <div className="tech-status__bonuses">
-            <span className="tech-status__bonus-label">加成</span>
-            {(['k', 'm', 'i'] as const).map((key) => (
-              <span className="tech-status__rate" key={key}>
-                {RESOURCE_META[key].name}+{Math.round(bonus[key] * 100)}%
-              </span>
-            ))}
-            {litNodes.length === 0 ? (
-              <span className="tech-status__empty">尚未点亮</span>
-            ) : (
-              litNodes.map((node) => (
-                <span className="chip chip--gold" key={node.id}>
-                  {node.name} · {RESOURCE_META[node.effect.resource].name}+
-                  {Math.round(node.effect.pct * 100)}%
+        {nodes.length > 0 ? (
+          <>
+            <div className="tech-status">
+              <div className="tech-status__stats">
+                <span className="tech-status__item">
+                  可点亮 <strong>{available.length}</strong>
                 </span>
-              ))
-            )}
-          </div>
+                <span className="tech-status__item">
+                  已点亮 <strong>{litNodes.length}</strong>
+                </span>
+                <span className="tech-status__item">
+                  目标 <strong>{era.nodeTarget}</strong>
+                </span>
+                <span className="tech-status__item">
+                  知识 <strong>{formatRate(production.total.k)}</strong>/s
+                </span>
+              </div>
 
-          <button
-            type="button"
-            className="btn btn--gold btn--small tech-status__action"
-            onClick={locateAvailable}
-          >
-            定位可点亮
-          </button>
-        </div>
+              <span className="tech-status__sep" aria-hidden="true" />
 
-        {message ? <p className="error-text">{message}</p> : null}
+              <div className="tech-status__bonuses">
+                <span className="tech-status__bonus-label">加成</span>
+                {(['k', 'm', 'i'] as const).map((key) => (
+                  <span className="tech-status__rate" key={key}>
+                    {RESOURCE_META[key].name}+{Math.round(bonus[key] * 100)}%
+                  </span>
+                ))}
+                {litNodes.length === 0 ? (
+                  <span className="tech-status__empty">尚未点亮</span>
+                ) : (
+                  litNodes.map((node) => (
+                    <span className="chip chip--gold" key={node.id}>
+                      {node.name} · {RESOURCE_META[node.effect.resource].name}+
+                      {Math.round(node.effect.pct * 100)}%
+                    </span>
+                  ))
+                )}
+              </div>
 
-        <TechTreeCanvas onSelectNode={setSelectedNode} />
+              <button
+                type="button"
+                className="btn btn--gold btn--small tech-status__action"
+                onClick={locateAvailable}
+              >
+                定位可点亮
+              </button>
+            </div>
 
-        <div className="tech-legend">
-          {(['lit', 'available', 'locked', 'missing-cards', 'insufficient'] as const).map(
-            (status) => (
-              <span className="tech-legend__item" key={status}>
-                <span
-                  className={`tech-legend__dot is-${status}`}
-                  aria-hidden="true"
-                />
-                {STATUS_LABEL[status]}
-              </span>
-            ),
-          )}
-          <span className="tech-legend__hint">移动端可横向滑动查看完整树</span>
-        </div>
+            {message ? <p className="error-text">{message}</p> : null}
 
-        <p className="hint-text">
-          已点亮节点会立即改变产出；协同节点需要两张指定档案，且两个前置节点都已点亮。
-        </p>
+            <TechTreeCanvas onSelectNode={setSelectedNode} />
+
+            <div className="tech-legend">
+              {(['lit', 'available', 'locked', 'missing-cards', 'insufficient'] as const).map(
+                (status) => (
+                  <span className="tech-legend__item" key={status}>
+                    <span
+                      className={`tech-legend__dot is-${status}`}
+                      aria-hidden="true"
+                    />
+                    {STATUS_LABEL[status]}
+                  </span>
+                ),
+              )}
+              <span className="tech-legend__hint">移动端可横向滑动查看完整树</span>
+            </div>
+
+            <p className="hint-text">
+              已点亮节点会立即改变产出；协同节点需要两张指定档案，且两个前置节点都已点亮。
+            </p>
+          </>
+        ) : (
+          <section className="tech-era-complete">
+            <span className="eyebrow">ERA {String(era.id).padStart(2, '0')} · 阶段完成</span>
+            <h2>{era.name}已经开启</h2>
+            <p>{era.intro}</p>
+            <div className="tech-era-complete__archive">
+              <span>蒙昧科技封存</span>
+              <strong>{getLitNodes(save, ERA1.id).length} / {getEraNodes(ERA1.id).length}</strong>
+            </div>
+            <p>
+              青铜卡池与科技树将在后续阶段展开。当前没有可继续点亮的空节点，馆藏、碎片与既有科技记录均已保留。
+            </p>
+            <button
+              type="button"
+              className="btn btn--gold"
+              onClick={() => navigate('home')}
+            >
+              返回文明视窗
+            </button>
+          </section>
+        )}
       </div>
 
       <NodeDrawer

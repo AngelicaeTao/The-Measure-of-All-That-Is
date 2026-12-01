@@ -120,16 +120,49 @@ export function SceneLayers({ era }: { era: Era }) {
         opacity="0.28"
       />
 
-      <path
-        d="M92 690 C70 540 118 402 236 362 C354 322 470 392 456 540 C450 596 452 650 462 690 Z"
-        fill="#33291F"
-        opacity="0.9"
-      />
-      <path
-        d="M150 688 C138 570 176 462 260 432 C346 402 412 462 402 570 C398 614 402 662 410 688 Z"
-        fill="#211A14"
-        opacity="0.95"
-      />
+      {era.id === 1 ? (
+        <>
+          <path
+            d="M92 690 C70 540 118 402 236 362 C354 322 470 392 456 540 C450 596 452 650 462 690 Z"
+            fill="#33291F"
+            opacity="0.9"
+          />
+          <path
+            d="M150 688 C138 570 176 462 260 432 C346 402 412 462 402 570 C398 614 402 662 410 688 Z"
+            fill="#211A14"
+            opacity="0.95"
+          />
+        </>
+      ) : (
+        <g>
+          <path
+            d="M70 690 V620 H150 V565 H235 V510 H320 V565 H405 V620 H485 V690 Z"
+            fill="#1B302D"
+            opacity="0.96"
+          />
+          <path
+            d="M70 620 H150 V565 H235 V510 H320 V565 H405 V620 H485"
+            fill="none"
+            stroke={era.palette.accent}
+            strokeWidth="2"
+            opacity="0.3"
+          />
+          <path
+            d="M250 690 V610 H305 V690 M178 690 V642 H218 V690 M338 690 V642 H378 V690"
+            fill="#101F1E"
+            stroke={era.palette.accent}
+            strokeWidth="1.5"
+            opacity="0.8"
+          />
+          <path
+            d="M520 690 V570 H545 V690 M565 690 V540 H590 V690 M610 690 V590 H635 V690"
+            fill="#1B302D"
+            stroke={era.palette.accent}
+            strokeWidth="1.5"
+            opacity="0.76"
+          />
+        </g>
+      )}
 
       <path
         d="M1000 900 C1052 812 1136 776 1260 752 C1390 726 1500 704 1600 662 L1600 900 Z"

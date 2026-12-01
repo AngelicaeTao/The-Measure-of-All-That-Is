@@ -55,7 +55,7 @@ describe('economy', () => {
 
   it('applies node bonuses to cards and base production', () => {
     const save = withCards({ sci_fire: owned(true) });
-    save.litNodes = ['n1_01'];
+    save.litNodesByEra['1'] = ['n1_01'];
     const production = getProduction(save);
     expect(production.perCard.sci_fire.k).toBeCloseTo(52.5, 5);
     expect(production.total.k).toBeCloseTo(54.6, 5);
@@ -66,7 +66,7 @@ describe('economy', () => {
     for (const card of ALL_CARDS) {
       save.cards[card.id] = owned(true);
     }
-    save.litNodes = ['n1_01', 'n1_03', 'n1_05', 'n1_07', 'n1_09', 'n1_10'];
+    save.litNodesByEra['1'] = ['n1_01', 'n1_03', 'n1_05', 'n1_07', 'n1_09', 'n1_10'];
     const score = getCivilizationScore(save);
     expect(score.adoptedCount).toBe(16);
     expect(score.score).toBeCloseTo(54, 5);
@@ -88,6 +88,18 @@ describe('economy', () => {
       ).length;
       expect(count).toBeLessThanOrEqual(getHallSlots(save, category));
     }
+  });
+
+  it('uses current-era base production without leaking archived node bonuses', () => {
+    const save = withCards({ sci_fire: owned(true) });
+    save.eraId = 2;
+    save.litNodesByEra = { '1': ['n1_01'], '2': [] };
+    const production = getProduction(save);
+    expect(production.base).toEqual({ k: 3, m: 2, i: 1 });
+    expect(production.perCard.sci_fire.k).toBeCloseTo(50, 5);
+    expect(production.total.k).toBeCloseTo(53, 5);
+    expect(production.total.m).toBeCloseTo(2, 5);
+    expect(production.total.i).toBeCloseTo(1, 5);
   });
 
   it('matches the single-card formula', () => {

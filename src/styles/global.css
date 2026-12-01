@@ -1139,6 +1139,229 @@ a {
   line-height: 1.55;
 }
 
+.objective__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.objective .btn {
+  align-self: center;
+  flex-shrink: 0;
+  padding-right: 8px;
+  padding-left: 8px;
+  font-size: 10.5px;
+}
+
+.objective.is-claimed {
+  opacity: 0.56;
+}
+
+.objective.is-claimable .objective__no {
+  border-color: var(--gold);
+  background: rgba(199, 154, 82, 0.14);
+  box-shadow: 0 0 12px rgba(199, 154, 82, 0.16);
+}
+
+.objective__claimed {
+  align-self: center;
+  flex-shrink: 0;
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.era-preview-note {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(131, 180, 156, 0.32);
+  background: rgba(64, 105, 91, 0.12);
+}
+
+.era-preview-note strong {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.era-preview-note p {
+  color: var(--text-soft);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.era-advance {
+  position: absolute;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 102px);
+  left: 50%;
+  z-index: 20;
+  display: grid;
+  min-width: 258px;
+  padding: 9px 15px 10px;
+  border: 1px solid rgba(217, 189, 130, 0.76);
+  background: linear-gradient(145deg, rgba(49, 38, 23, 0.96), rgba(20, 17, 12, 0.96));
+  color: var(--gold-light);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 28px rgba(199, 154, 82, 0.14);
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: era-advance-in 0.5s var(--ease-heavy) both;
+}
+
+.era-advance > span:first-child {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+.era-advance strong {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  letter-spacing: 0.12em;
+}
+
+.era-advance__arrow {
+  align-self: center;
+  margin-left: 18px;
+  font-size: 20px;
+}
+
+.era-advance:hover:not(:disabled) {
+  border-color: var(--gold-light);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55), 0 0 34px rgba(199, 154, 82, 0.24);
+}
+
+.era-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.era-transition__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(80, 62, 36, 0.22), transparent 46%),
+    #090907;
+  opacity: 0;
+}
+
+.era-transition__inscription {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  width: min(580px, calc(100% - 40px));
+  justify-items: center;
+  color: var(--paper-3);
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.era-transition__kicker {
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+}
+
+.era-transition__rule {
+  width: 82px;
+  height: 1px;
+  margin: 19px 0;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+.era-transition__inscription h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(42px, 7vw, 76px);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.5);
+}
+
+.era-transition__inscription p {
+  margin-top: 8px;
+  color: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 0.24em;
+}
+
+.era-transition__date {
+  margin-top: 24px;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+}
+
+.era-transition__from {
+  margin-top: 8px;
+  color: var(--text-faint);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.era-transition.is-darken .era-transition__shade {
+  animation: era-darken 0.65s ease-in-out both;
+}
+
+.era-transition.is-reveal .era-transition__shade {
+  animation: era-reveal 1.95s var(--ease-heavy) both;
+}
+
+.era-transition.is-reveal .era-transition__inscription {
+  animation: era-inscription 1.9s ease-in-out both;
+}
+
+@keyframes era-advance-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes era-darken {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes era-reveal {
+  0%, 54% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; transform: translateY(-100%); }
+}
+
+@keyframes era-inscription {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); }
+  18%, 62% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 8px)); }
+}
+
+@media (max-width: 720px) {
+  .era-advance {
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 91px);
+    width: min(330px, calc(100% - 32px));
+    min-width: 0;
+  }
+
+  .era-transition__inscription h2 {
+    font-size: 40px;
+  }
+
+  .era-transition__inscription p {
+    font-size: 13px;
+  }
+}
+
 .library-foot {
   display: flex;
   width: 100%;
@@ -1634,6 +1857,54 @@ a {
   width: 100%;
   min-width: 1040px;
   height: auto;
+}
+
+.tech-era-complete {
+  display: grid;
+  max-width: 720px;
+  gap: 14px;
+  margin: 28px auto;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--border-strong);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(80, 125, 109, 0.18), transparent 46%),
+    linear-gradient(155deg, rgba(26, 22, 17, 0.96), rgba(14, 12, 9, 0.96));
+  box-shadow: var(--shadow-deep);
+}
+
+.tech-era-complete h2 {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 4vw, 38px);
+  letter-spacing: 0.1em;
+}
+
+.tech-era-complete p {
+  max-width: 580px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.tech-era-complete__archive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.tech-era-complete__archive strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.tech-era-complete .btn {
+  justify-self: start;
 }
 
 .tech-canvas__title {

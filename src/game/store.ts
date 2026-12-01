@@ -17,7 +17,9 @@ import {
   getProduction,
   scaleResources,
 } from './economy';
-import { canLightNode, getNodeById } from './techTree';
+import { canLightNode, getLitNodes, getNodeById } from './techTree';
+import { getNextEra } from '../content/eras';
+import { canAdvanceEra, getObjective } from './progression';
 import {
   clearSave,
   createNewSave,
@@ -41,6 +43,8 @@ export type GameStore = {
   toggleAdopt: (cardId: string) => boolean;
   adoptOptimal: () => void;
   lightNode: (nodeId: string) => boolean;
+  claimObjective: (objectiveId: string) => boolean;
+  advanceEra: () => boolean;
   reset: () => void;
   dismissOffline: () => void;
   clearPull: () => void;
@@ -266,12 +270,62 @@ export const useGameStore = create<GameStore>((set, get) => ({
         k: state.save.resources.k - node.requires.k,
         m: state.save.resources.m - node.requires.m,
       },
-      litNodes: [...state.save.litNodes, node.id],
+      litNodesByEra: {
+        ...state.save.litNodesByEra,
+        [String(node.era)]: [...getLitNodes(state.save, node.era), node.id],
+      },
       savedAt: now,
       lastSeenAt: now,
     };
     saveToStorage(save);
     set({ save, lastPersistAt: now });
+    return true;
+  },
+
+  claimObjective: (objectiveId) => {
+    const state = get();
+    const objective = getObjective(objectiveId);
+    if (
+      !state.hydrated ||
+      !objective ||
+      state.save.claimedObjectives.includes(objectiveId) ||
+      !objective.isComplete(state.save)
+    ) {
+      return false;
+    }
+
+    const now = Date.now();
+    const save: SaveV1 = {
+      ...state.save,
+      tickets: state.save.tickets + objective.reward,
+      claimedObjectives: [...state.save.claimedObjectives, objectiveId],
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return true;
+  },
+
+  advanceEra: () => {
+    const state = get();
+    if (!state.hydrated || !canAdvanceEra(state.save)) return false;
+    const nextEra = getNextEra(state.save.eraId);
+    if (!nextEra) return false;
+
+    const now = Date.now();
+    const save: SaveV1 = {
+      ...state.save,
+      eraId: nextEra.id,
+      litNodesByEra: {
+        ...state.save.litNodesByEra,
+        [String(nextEra.id)]: getLitNodes(state.save, nextEra.id),
+      },
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    saveToStorage(save);
+    set({ save, lastTickAt: now, lastPersistAt: now });
     return true;
   },
 

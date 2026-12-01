@@ -45,14 +45,23 @@ describe('save', () => {
     expect(save.halls.science.level).toBe(1);
     expect(save.pity.newbieTenUsed).toBe(false);
     expect(save.cards).toEqual({});
+    expect(save.eraId).toBe(1);
+    expect(save.litNodesByEra).toEqual({ '1': [] });
+    expect(save.claimedObjectives).toEqual([]);
   });
 
   it('round-trips a save', () => {
     const save = createNewSave(1_000);
     save.tickets = 7;
+    save.eraId = 2;
+    save.litNodesByEra = { '1': ['n1_01'], '2': [] };
+    save.claimedObjectives = ['era1_first_light'];
     save.cards.sci_fire = { count: 2, level: 3, adopted: true };
     const loaded = deserializeSave(serializeSave(save), 2_000);
     expect(loaded.tickets).toBe(7);
+    expect(loaded.eraId).toBe(2);
+    expect(loaded.litNodesByEra).toEqual({ '1': ['n1_01'], '2': [] });
+    expect(loaded.claimedObjectives).toEqual(['era1_first_light']);
     expect(loaded.cards.sci_fire).toEqual({
       count: 2,
       level: 3,
@@ -73,7 +82,8 @@ describe('save', () => {
     });
     expect(sanitized.cards.unknown_card).toBeUndefined();
     expect(sanitized.cards.sci_fire.level).toBe(5);
-    expect(sanitized.litNodes).toEqual(['n1_01']);
+    expect(sanitized.litNodesByEra['1']).toEqual(['n1_01']);
+    expect(sanitized.litNodesByEra['2']).toEqual([]);
     expect(sanitized.halls.science.level).toBe(5);
     expect(sanitized.tickets).toBe(5);
   });
@@ -90,6 +100,23 @@ describe('save', () => {
     expect(migrated.version).toBe(1);
     expect(migrated.tickets).toBe(9);
     expect(migrated.cards.sci_fire.count).toBe(1);
+  });
+
+  it('keeps legacy nodes in era one and filters them from era two', () => {
+    const migrated = migrateSave(
+      {
+        version: 1,
+        eraId: 2,
+        litNodes: ['n1_01'],
+        litNodesByEra: { '2': ['n1_01', 'not_a_node'] },
+        claimedObjectives: ['era1_first_light', 'era1_first_light'],
+      },
+      1_000,
+    );
+    expect(migrated.eraId).toBe(2);
+    expect(migrated.litNodesByEra['1']).toEqual(['n1_01']);
+    expect(migrated.litNodesByEra['2']).toEqual([]);
+    expect(migrated.claimedObjectives).toEqual(['era1_first_light']);
   });
 
   it('settles two hours of offline production at 50%', () => {

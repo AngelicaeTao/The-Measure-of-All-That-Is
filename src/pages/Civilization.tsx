@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { ALL_CARDS } from '../content/cards';
-import { TECH_NODES } from '../content/nodes';
+import { getEraNodes } from '../game/techTree';
 import {
   CATEGORIES,
   CATEGORY_META,
@@ -27,6 +27,7 @@ export function Civilization() {
   const [notice, setNotice] = useState('');
 
   const score = getCivilizationScore(save);
+  const eraNodes = getEraNodes(save.eraId);
   const knowledgeRate = getProduction(save).total.k;
 
   const handleOptimal = () => {
@@ -64,9 +65,15 @@ export function Civilization() {
           <span className="civ-toolbar__item">
             已采用 <strong>{score.adoptedCount}</strong> / {ALL_CARDS.length}
           </span>
-          <span className="civ-toolbar__item">
-            已点亮 <strong>{score.litNodes}</strong> / {TECH_NODES.length}
-          </span>
+          {eraNodes.length > 0 ? (
+            <span className="civ-toolbar__item">
+              已点亮 <strong>{score.litNodes}</strong> / {eraNodes.length}
+            </span>
+          ) : (
+            <span className="civ-toolbar__item">
+              时代阶段 <strong>已开启</strong>
+            </span>
+          )}
           <span className="civ-toolbar__item">
             知识产出 <strong>{formatRate(knowledgeRate)}</strong> / 秒
           </span>

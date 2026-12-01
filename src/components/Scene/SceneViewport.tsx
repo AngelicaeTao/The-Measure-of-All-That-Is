@@ -1,7 +1,8 @@
-import { CURRENT_ERA, NEXT_ERA_NAME } from '../../content/eras';
+import { getEraById, getNextEra } from '../../content/eras';
 import { ALL_CARDS } from '../../content/cards';
 import { getVisibleSceneProps } from '../../content/sceneProps';
 import { getCivilizationScore } from '../../game/economy';
+import { getLitNodes, getNodeById } from '../../game/techTree';
 import { useGameStore } from '../../game/store';
 import { useProduction } from '../../hooks/useProduction';
 import { formatAmount } from '../../game/types';
@@ -27,6 +28,8 @@ export function SceneViewport({ onSelectCard }: Props) {
   );
   const score = getCivilizationScore(save);
   const percent = Math.round(score.percent);
+  const era = getEraById(save.eraId);
+  const nextEra = getNextEra(era.id);
 
   return (
     <section className="scene" aria-label="文明视窗">
@@ -36,16 +39,19 @@ export function SceneViewport({ onSelectCard }: Props) {
           viewBox="0 0 1600 900"
           preserveAspectRatio="xMidYMid slice"
           role="img"
-          aria-label={`${CURRENT_ERA.name}文明场景，文明度 ${percent}%`}
+          aria-label={`${era.name}文明场景，文明度 ${percent}%`}
         >
-          <SceneLayers era={CURRENT_ERA} />
+          <SceneLayers era={era} />
 
           {visibleProps.map((prop) => {
             const cardId = prop.sourceCards.find((id) => adoptedIds.has(id));
             const Art = SCENE_ART[prop.artId];
             if (!cardId || !Art) return null;
-            const upgraded = prop.upgradeByNode
-              ? save.litNodes.includes(prop.upgradeByNode)
+            const upgradeNode = prop.upgradeByNode
+              ? getNodeById(prop.upgradeByNode)
+              : undefined;
+            const upgraded = upgradeNode
+              ? getLitNodes(save, upgradeNode.era).includes(upgradeNode.id)
               : false;
 
             return (
@@ -82,7 +88,7 @@ export function SceneViewport({ onSelectCard }: Props) {
         <div className="civ-meter">
           <div className="civ-meter__top">
             <span className="civ-meter__title">
-              {CURRENT_ERA.name} · 文明度
+              {era.name} · 文明度
             </span>
             <span className="civ-meter__value">{percent}%</span>
           </div>
@@ -90,8 +96,12 @@ export function SceneViewport({ onSelectCard }: Props) {
             <div className="progress__bar" style={{ width: `${percent}%` }} />
           </div>
           <div className="civ-meter__sub">
-            已采用 {score.adoptedCount} / {ALL_CARDS.length} · 已点亮{' '}
-            {Math.min(score.litNodes, CURRENT_ERA.nodeTarget)} / {CURRENT_ERA.nodeTarget} · 下一时代：{NEXT_ERA_NAME}
+            已采用 {score.adoptedCount} / {ALL_CARDS.length} ·{' '}
+            {era.nodeTarget > 0
+              ? `已点亮 ${Math.min(score.litNodes, era.nodeTarget)} / ${era.nodeTarget}`
+              : '青铜阶段已开启'}
+            {' · '}
+            {nextEra ? `下一时代：${nextEra.name}` : '当前阶段已完成'}
             {' · '}+{formatAmount(production.total.k)} 知识/秒
           </div>
         </div>

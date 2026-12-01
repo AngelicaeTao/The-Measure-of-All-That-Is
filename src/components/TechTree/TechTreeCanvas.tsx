@@ -1,6 +1,5 @@
 import { CATEGORY_META, type Category, type TechNode } from '../../game/types';
-import { TECH_NODES } from '../../content/nodes';
-import { getNodeStatus } from '../../game/techTree';
+import { getEraNodes, getLitNodes, getNodeStatus } from '../../game/techTree';
 import { useGameStore } from '../../game/store';
 
 const LANE_Y: Record<Category, number> = {
@@ -63,9 +62,10 @@ export function TechTreeCanvas({
   onSelectNode: (nodeId: string) => void;
 }) {
   const save = useGameStore((state) => state.save);
-  const lit = new Set(save.litNodes);
+  const nodes = getEraNodes(save.eraId);
+  const lit = new Set(getLitNodes(save));
 
-  const links = TECH_NODES.flatMap((node) =>
+  const links = nodes.flatMap((node) =>
     (node.requires.nodes ?? []).map((fromId) => ({ from: fromId, to: node.id })),
   );
 
@@ -116,8 +116,8 @@ export function TechTreeCanvas({
         ))}
 
         {links.map((link) => {
-          const from = TECH_NODES.find((node) => node.id === link.from);
-          const to = TECH_NODES.find((node) => node.id === link.to);
+          const from = nodes.find((node) => node.id === link.from);
+          const to = nodes.find((node) => node.id === link.to);
           if (!from || !to) return null;
           const a = nodePosition(from);
           const b = nodePosition(to);
@@ -134,7 +134,7 @@ export function TechTreeCanvas({
           );
         })}
 
-        {TECH_NODES.map((node) => {
+        {nodes.map((node) => {
           const position = nodePosition(node);
           const status = getNodeStatus(node, save).status;
           const effect = `${EFFECT_LABEL[node.effect.resource]}+${Math.round(

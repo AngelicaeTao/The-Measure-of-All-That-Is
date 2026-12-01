@@ -16,6 +16,7 @@ import {
 } from './types';
 import { addResources, scaleResources, type Production } from './economy';
 import { CARD_MAP } from '../content/cards';
+import { ERAS } from '../content/eras';
 import { TECH_NODES } from '../content/nodes';
 
 export const SAVE_KEY = 'wanshu:save:v1';
@@ -41,7 +42,9 @@ export function createNewSave(now: number = Date.now()): SaveV1 {
     tickets: 30,
     shards: 0,
     cards: {},
-    litNodes: [],
+    eraId: 1,
+    litNodesByEra: { '1': [] },
+    claimedObjectives: [],
     halls,
     pity: {
       sinceEpic: 0,
@@ -114,6 +117,34 @@ function sanitizePity(raw: unknown): PityState {
   };
 }
 
+function sanitizeLitNodesByEra(raw: unknown, legacy: unknown): Record<string, string[]> {
+  const source = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const legacyNodes = Array.isArray(legacy) ? legacy : [];
+
+  return ERAS.reduce((acc, era) => {
+    const stored = source[String(era.id)];
+    const values = [
+      ...(era.id === 1 ? legacyNodes : []),
+      ...(Array.isArray(stored) ? stored : []),
+    ];
+    acc[String(era.id)] = [
+      ...new Set(
+        values.filter(
+          (id): id is string =>
+            typeof id === 'string' &&
+            TECH_NODES.some((node) => node.id === id && node.era === era.id),
+        ),
+      ),
+    ];
+    return acc;
+  }, {} as Record<string, string[]>);
+}
+
+function sanitizeClaimedObjectives(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((id): id is string => typeof id === 'string'))];
+}
+
 export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
   const base = createNewSave(now);
   if (!raw || typeof raw !== 'object') return base;
@@ -124,10 +155,12 @@ export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
       ? settings.reducedMotion
       : 'auto';
 
-  const knownNodeIds = new Set(TECH_NODES.map((node) => node.id));
-  const litNodes = Array.isArray(obj.litNodes)
-    ? [...new Set(obj.litNodes.filter((id): id is string => typeof id === 'string' && knownNodeIds.has(id)))]
-    : [];
+  const requestedEraId = Math.floor(
+    safeNumber(obj.eraId, 1, 1, ERAS[ERAS.length - 1].id),
+  );
+  const eraId = ERAS.some((era) => era.id === requestedEraId) ? requestedEraId : 1;
+  const litNodesByEra = sanitizeLitNodesByEra(obj.litNodesByEra, obj.litNodes);
+  const claimedObjectives = sanitizeClaimedObjectives(obj.claimedObjectives);
 
   return {
     ...base,
@@ -138,7 +171,9 @@ export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
     tickets: Math.floor(safeNumber(obj.tickets, base.tickets)),
     shards: Math.floor(safeNumber(obj.shards, 0)),
     cards: sanitizeCards(obj.cards),
-    litNodes,
+    eraId,
+    litNodesByEra,
+    claimedObjectives,
     halls: sanitizeHalls(obj.halls),
     pity: sanitizePity(obj.pity),
     lastSeenAt: safeNumber(obj.lastSeenAt, base.lastSeenAt),

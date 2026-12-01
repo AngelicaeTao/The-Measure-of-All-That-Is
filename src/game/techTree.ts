@@ -17,15 +17,22 @@ export type NodeCheck = {
   missingNodes: string[];
 };
 
+export function getLitNodes(save: SaveV1, eraId = save.eraId): string[] {
+  return save.litNodesByEra[String(eraId)] ?? [];
+}
+
+export function getEraNodes(eraId: number): TechNode[] {
+  return TECH_NODES.filter((node) => node.era === eraId);
+}
+
 export function getNodeStatus(node: TechNode, save: SaveV1): NodeCheck {
-  const lit = save.litNodes.includes(node.id);
+  const litNodes = getLitNodes(save, node.era);
+  const lit = litNodes.includes(node.id);
   const required = node.requires.cardIds ?? [];
   const optional = node.requires.anyOf ?? [];
   const requiredNodes = node.requires.nodes ?? [];
   const missingCards = required.filter((id) => !save.cards[id]);
-  const missingNodes = requiredNodes.filter(
-    (id) => !save.litNodes.includes(id),
-  );
+  const missingNodes = requiredNodes.filter((id) => !litNodes.includes(id));
   const hasRequired = missingCards.length === 0;
   const hasAny = optional.length === 0 || optional.some((id) => save.cards[id]);
   const hasCards = hasRequired && hasAny;
@@ -34,7 +41,8 @@ export function getNodeStatus(node: TechNode, save: SaveV1): NodeCheck {
     save.resources.k >= node.requires.k && save.resources.m >= node.requires.m;
 
   let status: NodeStatus;
-  if (lit) status = 'lit';
+  if (node.era !== save.eraId) status = 'locked';
+  else if (lit) status = 'lit';
   else if (!hasNodes) status = 'locked';
   else if (!hasCards) status = 'missing-cards';
   else if (!hasResources) status = 'insufficient';
@@ -55,7 +63,7 @@ export function canLightNode(node: TechNode, save: SaveV1): boolean {
 }
 
 export function getAvailableNodes(save: SaveV1): TechNode[] {
-  return TECH_NODES.filter((node) => canLightNode(node, save));
+  return getEraNodes(save.eraId).filter((node) => canLightNode(node, save));
 }
 
 export function getNodeById(id: string): TechNode | undefined {

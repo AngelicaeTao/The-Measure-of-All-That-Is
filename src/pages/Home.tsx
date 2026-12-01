@@ -1,9 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
-import { CURRENT_ERA } from '../content/eras';
-import { getCivilizationScore } from '../game/economy';
-import { getAvailableNodes } from '../game/techTree';
-import { formatAmount } from '../game/types';
+import { getEraById, getNextEra } from '../content/eras';
+import { OBJECTIVES, canAdvanceEra } from '../game/progression';
+import { formatAmount, type Era } from '../game/types';
 import { useGameStore } from '../game/store';
 import { navigate } from '../hooks/useHashRoute';
 import { SceneViewport } from '../components/Scene/SceneViewport';
@@ -11,53 +10,42 @@ import { CardDetailModal } from '../components/Card/CardDetailModal';
 import { CardFrame } from '../components/Card/CardFrame';
 import { Modal } from '../components/common/Modal';
 
-type Objective = {
-  title: string;
-  desc: string;
-  target: 'gacha' | 'civilization' | 'tech';
+type EraTransition = {
+  from: Era;
+  to: Era;
+  phase: 'darken' | 'reveal';
 };
 
 export function Home() {
   const save = useGameStore((state) => state.save);
   const reset = useGameStore((state) => state.reset);
-  const score = getCivilizationScore(save);
-  const available = getAvailableNodes(save);
+  const claimObjective = useGameStore((state) => state.claimObjective);
+  const advanceEra = useGameStore((state) => state.advanceEra);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
+  const [transition, setTransition] = useState<EraTransition | null>(null);
+  const transitionTimers = useRef<number[]>([]);
   const [tasksOpen, setTasksOpen] = useState(
     () => !window.matchMedia('(max-width: 900px)').matches,
   );
 
-  const objectives: Objective[] = [];
-  if (score.adoptedCount < 2) {
-    objectives.push({
-      title: '采用 2 张新技术',
-      desc: '在「文明」页打开采用开关，让档案进入殿堂与场景。',
-      target: 'civilization',
-    });
-  } else {
-    objectives.push({
-      title: available[0] ? `点亮「${available[0].name}」` : '补齐下一节点的档案',
-      desc: available[0]
-        ? '档案与资源已经齐备，去科技树点亮它。'
-        : '继续抽卡，或调整采用组合以提升产出。',
-      target: available[0] ? 'tech' : 'gacha',
-    });
-  }
+  const era = getEraById(save.eraId);
+  const nextEra = getNextEra(era.id);
+  const canAdvance = canAdvanceEra(save);
+  const claimedCount = OBJECTIVES.filter((objective) =>
+    save.claimedObjectives.includes(objective.id),
+  ).length;
+  const claimableCount = OBJECTIVES.filter(
+    (objective) =>
+      !save.claimedObjectives.includes(objective.id) && objective.isComplete(save),
+  ).length;
 
-  if (score.litNodes === 0) {
-    objectives.push({
-      title: '点亮「火种控制」',
-      desc: '采用「火的使用」后，在科技树点亮第一个节点。',
-      target: 'tech',
-    });
-  } else {
-    objectives.push({
-      title: '推进文明度',
-      desc: `当前 ${Math.round(score.percent)}%，已点亮 ${score.litNodes} / 10 个节点（目标 ${CURRENT_ERA.nodeTarget}）。`,
-      target: score.litNodes >= CURRENT_ERA.nodeTarget ? 'gacha' : 'tech',
-    });
-  }
+  useEffect(
+    () => () => {
+      transitionTimers.current.forEach((timer) => window.clearTimeout(timer));
+    },
+    [],
+  );
 
   const ownedCards = Object.keys(save.cards).flatMap((id) => {
     const card = CARD_MAP.get(id);
@@ -69,6 +57,29 @@ export function Home() {
       reset();
       setShowLibrary(false);
     }
+  };
+
+  const handleAdvance = () => {
+    if (!nextEra || !canAdvance || transition) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nextTransition = { from: era, to: nextEra };
+    setTransition({ ...nextTransition, phase: 'darken' });
+
+    const advanceTimer = window.setTimeout(
+      () => {
+        if (advanceEra()) {
+          setTransition({ ...nextTransition, phase: 'reveal' });
+        } else {
+          setTransition(null);
+        }
+      },
+      reducedMotion ? 0 : 650,
+    );
+    const finishTimer = window.setTimeout(
+      () => setTransition(null),
+      reducedMotion ? 900 : 2600,
+    );
+    transitionTimers.current = [advanceTimer, finishTimer];
   };
 
   return (
@@ -87,7 +98,11 @@ export function Home() {
         >
           <span>当前目标</span>
           <span className="task-scroll__tab-right">
-            <span className="mono">{objectives.length}</span>
+            <span className="mono">
+              {claimableCount > 0
+                ? `${claimableCount} 可领`
+                : `${claimedCount}/${OBJECTIVES.length}`}
+            </span>
             <span className="task-scroll__chev" aria-hidden="true" />
           </span>
         </button>
@@ -96,29 +111,57 @@ export function Home() {
           <div className="task-scroll__body" id="home-objectives">
             <div className="task-scroll__head">
               <span className="eyebrow">
-                ERA 01 · {CURRENT_ERA.name}
+                ERA {String(era.id).padStart(2, '0')} · {era.name}
               </span>
               <span className="task-scroll__count">
-                {score.adoptedCount} / {ALL_CARDS.length} 已采用
+                {claimedCount} / {OBJECTIVES.length} 已领取
               </span>
             </div>
 
-            {objectives.map((objective, index) => (
-              <div className="objective" key={`${index}-${objective.title}`}>
-                <span className="objective__no">{index + 1}</span>
-                <div style={{ flex: 1 }}>
-                  <div className="objective__title">{objective.title}</div>
-                  <div className="objective__desc">{objective.desc}</div>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--small"
-                  onClick={() => navigate(objective.target)}
+            {OBJECTIVES.map((objective, index) => {
+              const claimed = save.claimedObjectives.includes(objective.id);
+              const complete = objective.isComplete(save);
+              return (
+                <div
+                  className={`objective${claimed ? ' is-claimed' : ''}${
+                    complete && !claimed ? ' is-claimable' : ''
+                  }`}
+                  key={objective.id}
                 >
-                  前往
-                </button>
+                  <span className="objective__no">{claimed ? '✓' : index + 1}</span>
+                  <div className="objective__copy">
+                    <div className="objective__title">{objective.title}</div>
+                    <div className="objective__desc">
+                      {objective.desc} · 奖励 {objective.reward} 求知券
+                    </div>
+                  </div>
+                  {claimed ? (
+                    <span className="objective__claimed">已领取</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`btn btn--small ${
+                        complete ? 'btn--gold' : 'btn--ghost'
+                      }`}
+                      onClick={() => {
+                        if (complete) claimObjective(objective.id);
+                        else navigate(objective.target);
+                      }}
+                    >
+                      {complete ? `领 ${objective.reward} 券` : '前往'}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+
+            {era.isPreview ? (
+              <div className="era-preview-note">
+                <span className="eyebrow">阶段完成</span>
+                <strong>{era.name}已经开启</strong>
+                <p>青铜卡池与科技树将在后续阶段展开，馆藏、碎片和蒙昧科技记录均已保留。</p>
               </div>
-            ))}
+            ) : null}
 
             <div className="task-scroll__foot">
               <button
@@ -133,6 +176,44 @@ export function Home() {
           </div>
         ) : null}
       </aside>
+
+      {canAdvance && nextEra ? (
+        <button
+          type="button"
+          className="era-advance"
+          onClick={handleAdvance}
+          disabled={Boolean(transition)}
+        >
+          <span>时代目标已达成</span>
+          <strong>迈入{nextEra.name}</strong>
+          <span className="era-advance__arrow" aria-hidden="true">→</span>
+        </button>
+      ) : null}
+
+      {transition ? (
+        <div
+          className={`era-transition is-${transition.phase}`}
+          role="status"
+          aria-live="polite"
+          aria-label={`从${transition.from.name}迈入${transition.to.name}`}
+        >
+          <div className="era-transition__shade" />
+          <div className="era-transition__inscription">
+            <span className="era-transition__kicker">
+              文明更迭 · ERA {String(transition.to.id).padStart(2, '0')}
+            </span>
+            <span className="era-transition__rule" aria-hidden="true" />
+            <h2>{transition.to.name}</h2>
+            <p>{transition.to.subtitle}</p>
+            <span className="era-transition__date">
+              {transition.to.id === 2 ? '约公元前 3300 年' : ''}
+            </span>
+            <span className="era-transition__from">
+              {transition.from.name}的星火，将在此延续
+            </span>
+          </div>
+        </div>
+      ) : null}
 
       <CardDetailModal
         cardId={selectedCard}

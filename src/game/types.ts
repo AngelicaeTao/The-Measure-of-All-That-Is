@@ -199,6 +199,7 @@ export type Era = {
   };
   baseProduction: Resources;
   nodeTarget: number;
+  isPreview?: boolean;
 };
 
 export type SceneLayer = 'far' | 'mid' | 'near' | 'fore';
@@ -244,7 +245,9 @@ export type SaveV1 = {
   tickets: number;
   shards: number;
   cards: Record<string, OwnedCard>;
-  litNodes: string[];
+  eraId: number;
+  litNodesByEra: Record<string, string[]>;
+  claimedObjectives: string[];
   halls: Halls;
   pity: PityState;
   lastSeenAt: number;

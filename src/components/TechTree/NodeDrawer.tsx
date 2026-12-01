@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CARD_MAP } from '../../content/cards';
 import { SCENE_PROP_MAP } from '../../content/sceneProps';
-import { getNodeById, getNodeStatus } from '../../game/techTree';
+import { getLitNodes, getNodeById, getNodeStatus } from '../../game/techTree';
 import { useGameStore } from '../../game/store';
 import {
   CATEGORY_META,
@@ -58,7 +58,7 @@ export function NodeDrawer({
     return {
       id,
       name: required?.name ?? id,
-      lit: save.litNodes.includes(id),
+      lit: getLitNodes(save, node.era).includes(id),
     };
   });
   const laneLabel =
