@@ -10,6 +10,7 @@ type Props = {
   results: PullResult[];
   gift: PullResult | null;
   onClose: () => void;
+  onInspect?: (cardId: string) => void;
 };
 
 const REVEAL_MS: Record<Rarity, number> = {
@@ -46,8 +47,9 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-export function RevealOverlay({ results, gift, onClose }: Props) {
+export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
   const [phase, setPhase] = useState<Phase>('sealed');
+  const [revealedCount, setRevealedCount] = useState(0);
   const timers = useRef<number[]>([]);
 
   const allResults = gift ? [...results, gift] : results;
@@ -60,6 +62,10 @@ export function RevealOverlay({ results, gift, onClose }: Props) {
   const highestRarity: Rarity = highest?.rarity ?? 'common';
   const isSingle = results.length === 1 && !gift;
   const highestCard = highest ? CARD_MAP.get(highest.cardId) : undefined;
+  const stagger = isSingle ? 0 : 160;
+  const revealMs = isSingle
+    ? REVEAL_MS[highestRarity]
+    : stagger * (allResults.length - 1) + 950 + 500;
 
   const clearTimers = () => {
     timers.current.forEach((timer) => window.clearTimeout(timer));
@@ -88,12 +94,24 @@ export function RevealOverlay({ results, gift, onClose }: Props) {
       window.setTimeout(() => {
         playStamp();
         setPhase('summary');
-      }, 1550 + (isSingle ? REVEAL_MS[highestRarity] : 2500)),
+      }, 1550 + revealMs),
     );
 
     return clearTimers;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [results, gift]);
+
+  useEffect(() => {
+    if (phase !== 'revealing') {
+      setRevealedCount(0);
+      return;
+    }
+    const timers = allResults.map((_, index) =>
+      window.setTimeout(() => setRevealedCount(index + 1), 700 + stagger * index),
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, allResults.length, stagger]);
 
   if (results.length === 0) return null;
 
@@ -150,48 +168,82 @@ export function RevealOverlay({ results, gift, onClose }: Props) {
           ) : null}
 
           {phase === 'revealing' ? (
-            <div
-              className={`reveal__cards${isSingle ? ' reveal__cards--single' : ''}`}
-            >
-              {allResults.map((result, index) => {
-                const card = CARD_MAP.get(result.cardId);
-                if (!card) return null;
-                return (
-                  <div
-                    className="reveal__card"
-                    key={`${result.cardId}-${index}`}
-                    style={{ '--delay': `${index * 90}ms` } as CSSProperties}
-                  >
-                    <div className="reveal__flipper">
-                      <div className="reveal__face reveal__face--back">档</div>
-                      <div className="reveal__face reveal__face--front">
-                        <CardFrame card={card} mini={!isSingle} />
+            <div className="reveal__reveal">
+              <div
+                className={`reveal__cards${isSingle ? ' reveal__cards--single' : ''}`}
+              >
+                {allResults.map((result, index) => {
+                  const card = CARD_MAP.get(result.cardId);
+                  if (!card) return null;
+                  return (
+                    <div
+                      className="reveal__card"
+                      key={`${result.cardId}-${index}`}
+                      data-rarity={result.rarity}
+                      style={
+                        { '--delay': `${index * stagger}ms` } as CSSProperties
+                      }
+                    >
+                      <div className="reveal__flipper">
+                        <div className="reveal__face reveal__face--back">
+                          <span className="reveal__drawer-no mono">
+                            NO.{String(index + 1).padStart(2, '0')}
+                          </span>
+                          <span className="reveal__drawer-mark">档</span>
+                        </div>
+                        <div className="reveal__face reveal__face--front">
+                          <CardFrame card={card} mini={!isSingle} />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+
+              <div className="reveal__rail" aria-hidden="true">
+                {allResults.map((result, index) => (
+                  <span
+                    className={`reveal__rail-seg${
+                      index < revealedCount ? ' is-filled' : ''
+                    }`}
+                    data-rarity={result.rarity}
+                    key={`${result.cardId}-${index}`}
+                  />
+                ))}
+              </div>
+              <p className="reveal__counter" aria-live="polite">
+                逐格显影 · {revealedCount} / {allResults.length}
+              </p>
             </div>
           ) : null}
 
           {phase === 'summary' ? (
             <div className="reveal__summary">
               <div className="reveal__summary-title">馆藏登记 · 共 {allResults.length} 份</div>
+              {onInspect ? (
+                <p className="reveal__summary-hint">点击条目查看档案详情</p>
+              ) : null}
               <div className="reveal__list">
                 {allResults.map((result, index) => {
                   const card = CARD_MAP.get(result.cardId);
                   if (!card) return null;
                   const isGift = Boolean(gift && index === allResults.length - 1);
                   return (
-                    <div
-                      className="reveal__row"
+                    <button
+                      type="button"
+                      className={`reveal__row${onInspect ? ' reveal__row--action' : ''}`}
                       key={`${result.cardId}-${index}`}
+                      onClick={() => onInspect?.(result.cardId)}
+                      disabled={!onInspect}
                     >
                       <span
                         className="reveal__row-rarity"
                         style={{ background: RARITY_META[result.rarity].color }}
                       />
                       <span className="reveal__row-name">{card.name}</span>
+                      <span className="reveal__row-rarity-name">
+                        {RARITY_META[result.rarity].name}
+                      </span>
                       <span className="reveal__row-tag">
                         {isGift
                           ? '新手补赠'
@@ -199,7 +251,7 @@ export function RevealOverlay({ results, gift, onClose }: Props) {
                             ? '新收录'
                             : `重复 +${result.shards} 碎片`}
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>

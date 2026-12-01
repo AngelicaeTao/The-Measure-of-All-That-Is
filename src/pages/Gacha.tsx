@@ -14,6 +14,9 @@ import {
   type PullResult,
 } from '../game/types';
 import {
+  EPIC_PITY,
+  FOUNDATIONAL_HARD_PITY,
+  LEGENDARY_HARD_PITY,
   pullsUntilEpic,
   pullsUntilFoundational,
   pullsUntilLegendary,
@@ -31,7 +34,6 @@ import {
 } from '../lib/sfx';
 
 const HOLD_MS = 1200;
-const RING_LENGTH = 2 * Math.PI * 54;
 
 export function Gacha() {
   const save = useGameStore((state) => state.save);
@@ -55,6 +57,33 @@ export function Gacha() {
 
   const ownedCount = Object.keys(save.cards).length;
   const portrait = PORTRAITS[portraitIndex % PORTRAITS.length];
+
+  const untilEpic = pullsUntilEpic(save.pity);
+  const untilLegendary = pullsUntilLegendary(save.pity);
+  const untilFoundational = pullsUntilFoundational(save.pity);
+  const pityBars = [
+    {
+      key: 'epic',
+      label: '珍稀保底',
+      remain: untilEpic,
+      pct: Math.min(100, (save.pity.sinceEpic / EPIC_PITY) * 100),
+    },
+    {
+      key: 'legendary',
+      label: '传世保底',
+      remain: untilLegendary,
+      pct: Math.min(100, (save.pity.sinceLegendary / LEGENDARY_HARD_PITY) * 100),
+    },
+    {
+      key: 'foundational',
+      label: '奠基保底',
+      remain: untilFoundational,
+      pct: Math.min(
+        100,
+        (save.pity.sinceFoundational / FOUNDATIONAL_HARD_PITY) * 100,
+      ),
+    },
+  ];
 
   useEffect(() => {
     if (lastPull.length > 0) {
@@ -96,6 +125,9 @@ export function Gacha() {
     holdActive.current = false;
     window.cancelAnimationFrame(holdFrame.current);
     setHoldProgress(0);
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(28);
+    }
     pullSingle();
   };
 
@@ -180,22 +212,34 @@ export function Gacha() {
           </div>
         </header>
 
-        <div className="gacha-room__body">
-          <section className="archive-table">
-            <div className="archive-table__folio">
-              <div className="archive-table__folio-head">
-                <span>万</span>
-                <span className="mono">M2 · ERA 01</span>
-              </div>
-              <div className="archive-table__folio-title">散落的知识档案</div>
-              <p className="archive-table__folio-line">
-                火漆未破之前，没有人知道里面是哪一段人类经验。
-              </p>
+        <div className="gacha-stage">
+          <div className="gacha-stage__lede">
+            <span className="gacha-stage__kicker mono">M2 · ERA 01 · 此刻的注视</span>
+            <div className="gacha-stage__name">{portrait.name}</div>
+            <div className="gacha-stage__meta">
+              {portrait.years} · {portrait.field}
+            </div>
+            <p className="gacha-stage__line">「{portrait.line}」</p>
+            <button
+              type="button"
+              className="gacha-stage__credit"
+              onClick={() => setShowCredits(true)}
+            >
+              画像出处
+            </button>
+          </div>
+
+          <div className="gacha-dock">
+            <div className="gacha-dock__tickets">
+              <span>求知券</span>
+              <strong>{save.tickets}</strong>
             </div>
 
             <button
               type="button"
-              className={`wax-seal${holdProgress > 0 ? ' is-holding' : ''}`}
+              className={`gacha-action gacha-action--one${
+                holdProgress > 0 ? ' is-holding' : ''
+              }`}
               onPointerDown={startHold}
               onPointerUp={cancelHold}
               onPointerLeave={cancelHold}
@@ -207,98 +251,43 @@ export function Gacha() {
                   pullSingle();
                 }
               }}
-              aria-label="长按火漆，开封一张档案"
+              aria-label="长按调阅一次档案"
             >
-              <svg className="wax-seal__ring" viewBox="0 0 120 120" aria-hidden="true">
-                <circle className="wax-seal__track" cx="60" cy="60" r="54" />
-                <circle
-                  className="wax-seal__progress"
-                  cx="60"
-                  cy="60"
-                  r="54"
-                  strokeDasharray={RING_LENGTH}
-                  strokeDashoffset={RING_LENGTH * (1 - holdProgress)}
-                />
-              </svg>
-              <span className="wax-seal__core">藏</span>
-              <span className="wax-seal__crack wax-seal__crack--a" aria-hidden="true" />
-              <span className="wax-seal__crack wax-seal__crack--b" aria-hidden="true" />
-              <span className="wax-seal__crack wax-seal__crack--c" aria-hidden="true" />
-              <span className="wax-seal__hint">
-                {holdProgress > 0 ? '继续按住' : '长按开封'}
+              <span
+                className="gacha-action__fill"
+                style={{ width: `${holdProgress * 100}%` }}
+                aria-hidden="true"
+              />
+              <span className="gacha-action__label">调阅一次</span>
+              <span className="gacha-action__cost">
+                {holdProgress > 0 ? '继续按住' : '1 券 · 长按开封'}
               </span>
             </button>
 
-            <div className="archive-table__copy">
-              <div className="archive-table__cost">单抽 · 消耗 1 张求知券</div>
-              <p>
-                按住火漆约 1.2 秒，蜡封开裂后档案才会显影。稀有度越高，仪式越长。
-              </p>
-              {message ? <p className="error-text">{message}</p> : null}
-            </div>
-          </section>
-
-          <aside className="gacha-side">
-            <div className="gacha-side__tickets">
-              <span className="gacha-side__tickets-label">求知券</span>
-              <strong>{save.tickets}</strong>
-            </div>
-
-            <div className="gacha-side__pity">
-              <span className="chip chip--seal">
-                距传世 {pullsUntilLegendary(save.pity)} 抽
-              </span>
-              <span className="chip chip--gold">
-                距奠基 {pullsUntilFoundational(save.pity)} 抽
-              </span>
-              <span className="chip">距珍稀 {pullsUntilEpic(save.pity)} 抽</span>
-              <span className="chip">累计 {save.pity.totalPulls} 抽</span>
-            </div>
-
             <button
               type="button"
-              className="gacha-side__ten"
+              className="gacha-action gacha-action--ten"
               onClick={handleTen}
               disabled={save.tickets < 10}
             >
-              <span className="gacha-side__ten-main">拉开档案柜</span>
-              <span className="gacha-side__ten-sub">
-                十连 · 10 张求知券 · 必含珍稀及以上
-              </span>
+              <span className="gacha-action__label">调阅十次</span>
+              <span className="gacha-action__cost">10 券 · 必含珍稀</span>
             </button>
 
-            <button
-              type="button"
-              className="btn btn--ghost btn--small"
-              onClick={() => setShowRates(true)}
-            >
-              概率与保底说明
-            </button>
-
-            <p className="gacha-side__hint">
-              新手首个十连必含传世或以上；若仍未获得「火的使用」，补赠一次。
-            </p>
-            <p className="gacha-side__shards">
-              共鸣碎片 <span className="mono">{formatAmount(save.shards)}</span>
-            </p>
-          </aside>
-        </div>
-
-        <div className="gacha-portrait">
-          <div className="gacha-portrait__caption">
-            <span className="gacha-portrait__name">{portrait.name}</span>
-            <span className="gacha-portrait__years">{portrait.years}</span>
-            <span className="gacha-portrait__field">{portrait.field}</span>
+            {message ? <p className="error-text">{message}</p> : null}
           </div>
-          <p className="gacha-portrait__line">「{portrait.line}」</p>
-          <button
-            type="button"
-            className="gacha-portrait__credit"
-            onClick={() => setShowCredits(true)}
-          >
-            画像出处
-          </button>
         </div>
+
+        <button
+          type="button"
+          className="gacha-pity-btn"
+          onClick={() => setShowRates(true)}
+        >
+          <span className="gacha-pity-btn__label">保底与概率</span>
+          <span className="gacha-pity-btn__meta">
+            距传世 {untilLegendary} 抽
+          </span>
+        </button>
       </div>
 
       <div className="gacha-filmstrip">
@@ -310,7 +299,7 @@ export function Gacha() {
         </div>
         {recent.length === 0 ? (
           <p className="gacha-filmstrip__empty">
-            还没有本次会话的记录。长按火漆或拉开档案柜后，档案会在这里排成一列。
+            调阅之后，档案会在这里排成一列。
           </p>
         ) : (
           <div className="gacha-filmstrip__track">
@@ -332,7 +321,12 @@ export function Gacha() {
         )}
       </div>
 
-      <RevealOverlay results={lastPull} gift={lastGift} onClose={clearPull} />
+      <RevealOverlay
+        results={lastPull}
+        gift={lastGift}
+        onClose={clearPull}
+        onInspect={setSelectedCard}
+      />
 
       <CardDetailModal
         cardId={selectedCard}
@@ -353,6 +347,27 @@ export function Gacha() {
           </button>
         }
       >
+        <div className="gacha-pity">
+          {pityBars.map((bar) => (
+            <div className="gacha-pity__row" key={bar.key}>
+              <div className="gacha-pity__head">
+                <span>{bar.label}</span>
+                <span className="mono">距 {bar.remain} 抽</span>
+              </div>
+              <div className="gacha-pity__track">
+                <i
+                  className={`gacha-pity__fill is-${bar.key}`}
+                  style={{ width: `${bar.pct}%` }}
+                />
+              </div>
+            </div>
+          ))}
+          <span className="gacha-pity__total">
+            累计 {save.pity.totalPulls} 抽 · 调阅十次必含珍稀及以上 · 共鸣碎片{' '}
+            {formatAmount(save.shards)}
+          </span>
+        </div>
+        <div className="ornament-line" />
         <div className="rates-table">
           {RARITIES.map((rarity) => (
             <div className="node-drawer__row" key={rarity}>
