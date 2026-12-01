@@ -118,6 +118,13 @@ export function playCeremony() {
   noiseBurst(1.4, 1100, 0.05, 'bandpass');
 }
 
+export function buzz(pattern: number | number[]) {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+    return;
+  }
+  navigator.vibrate(pattern);
+}
+
 export function isSfxMuted(): boolean {
   return muted;
 }

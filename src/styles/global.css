@@ -2342,7 +2342,8 @@ a {
 }
 
 .gacha-action:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.994);
+  filter: brightness(1.08);
 }
 
 .gacha-action:disabled {
@@ -2398,20 +2399,42 @@ a {
 }
 
 .gacha-pity-btn {
+  position: relative;
   display: flex;
   width: fit-content;
   align-items: baseline;
   gap: 6px;
-  padding: 2px 0;
+  padding: 2px 0 5px;
   border: 0;
   background: none;
   color: var(--text-faint);
   cursor: pointer;
-  transition: color 0.18s ease;
+  transition: color 0.18s ease, transform 0.12s var(--ease-heavy);
+}
+
+.gacha-pity-btn:active {
+  transform: translateY(1px);
 }
 
 .gacha-pity-btn:hover {
   color: var(--gold-light);
+}
+
+.gacha-pity-btn__bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: rgba(176, 138, 74, 0.16);
+  pointer-events: none;
+}
+
+.gacha-pity-btn__bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass-dim), var(--seal));
+  transition: width 0.3s ease;
 }
 
 .gacha-pity-btn__label {
@@ -3928,6 +3951,15 @@ a {
   .reveal__ledger {
     width: 94vw;
     padding: 16px 12px;
+  }
+
+  .reveal__cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .reveal__cards--single {
+    grid-template-columns: minmax(0, 190px);
   }
 
   .reveal__headline {

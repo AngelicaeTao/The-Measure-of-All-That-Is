@@ -22,6 +22,7 @@ import { CardFrame } from '../components/Card/CardFrame';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
 import { Modal } from '../components/common/Modal';
 import {
+  buzz,
   isSfxMuted,
   playPaper,
   playSealCrack,
@@ -96,6 +97,7 @@ export function Gacha() {
       return;
     }
     setMessage('');
+    buzz(10);
     playSealCrack();
     pull(1);
   };
@@ -106,6 +108,7 @@ export function Gacha() {
       return;
     }
     setMessage('');
+    buzz([8, 24, 8]);
     playPaper();
     pull(10);
   };
@@ -200,6 +203,9 @@ export function Gacha() {
               <span className="gacha-pity-btn__label">保底与概率</span>
               <span className="gacha-pity-btn__meta">
                 距传世 {untilLegendary} 抽
+              </span>
+              <span className="gacha-pity-btn__bar" aria-hidden="true">
+                <i style={{ width: `${pityBars[1].pct}%` }} />
               </span>
             </button>
 

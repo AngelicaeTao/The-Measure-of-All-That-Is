@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CARD_MAP } from '../../content/cards';
 import { RARITY_META, type PullResult, type Rarity } from '../../game/types';
 import {
+  buzz,
   playCeremony,
   playPaper,
   playSealCrack,
@@ -129,6 +130,7 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
     if (!tenMode && isHighRarity(highestRarity)) {
       nextTimers.push(
         window.setTimeout(() => {
+          buzz([0, 26, 34, 60]);
           playCeremony();
           setPhase('ceremony');
         }, 1550),
@@ -218,7 +220,10 @@ export function RevealOverlay({ results, gift, onClose, onInspect }: Props) {
     if (isHighRarity(result.rarity)) {
       setAutoRun(false);
       setMoment({ rarity: result.rarity, name: card?.name ?? '' });
+      buzz([0, 26, 34, 60]);
       playCeremony();
+    } else {
+      buzz(6);
     }
   }
 
