@@ -350,8 +350,8 @@
 /* 响应式补充 */
 @media (max-width: 720px) {
   .resource-pill {
-    min-width: 66px;
-    padding: 4px 6px;
+    min-width: 0;
+    padding: 3px 6px 3px 4px;
     gap: 5px;
   }
 
@@ -393,4 +393,211 @@
   .home__footer {
     font-size: 9.5px;
   }
+}
+
+/* ==========================================================================
+   深夜档案馆：其余页面的暗色表面
+   ========================================================================== */
+html {
+  color-scheme: dark;
+}
+
+.boot,
+.hint-text,
+.hall__meta,
+.hall__produce,
+.library-card__toggle,
+.slot__toggle,
+.tech-mobile__status,
+.detail__meta,
+.detail__status,
+.production-row,
+.rate__value {
+  color: var(--text-soft);
+}
+
+.hall {
+  border-color: var(--border);
+  background: linear-gradient(165deg, var(--surface-2), var(--surface));
+  box-shadow: var(--shadow-paper);
+}
+
+.hall__produce {
+  border-top-color: var(--border);
+}
+
+.slot--empty {
+  border-color: var(--border-strong);
+  background: rgba(255, 244, 220, 0.03);
+  color: var(--text-faint);
+}
+
+.slot__toggle,
+.library-card__toggle {
+  border-color: var(--brass-dim);
+  background: var(--surface-3);
+  color: var(--gold-light);
+}
+
+.library-card__toggle.is-on {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #241a0c;
+}
+
+.hall__library {
+  border-top-color: var(--border);
+}
+
+.hall__library-title {
+  color: var(--text-soft);
+}
+
+.stat {
+  border-color: var(--border);
+  background: rgba(255, 244, 220, 0.03);
+}
+
+.stat__label {
+  color: var(--text-soft);
+}
+
+.tech__canvas-wrap {
+  border-color: var(--border);
+  background:
+    linear-gradient(rgba(217, 189, 130, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(217, 189, 130, 0.045) 1px, transparent 1px),
+    var(--surface);
+  background-size: 28px 28px;
+  box-shadow: var(--shadow-paper);
+}
+
+.tech-lane-sub {
+  fill: var(--text-soft);
+}
+
+.tech-link {
+  stroke: rgba(217, 189, 130, 0.22);
+}
+
+.tech-node__seal {
+  fill: var(--surface-3);
+  stroke: var(--text-faint);
+}
+
+.tech-node__ring {
+  stroke: rgba(217, 189, 130, 0.18);
+}
+
+.tech-node__label {
+  fill: var(--text);
+}
+
+.tech-node__sub {
+  fill: var(--text-soft);
+}
+
+.tech-node.is-available .tech-node__seal {
+  stroke: var(--gold);
+  fill: rgba(176, 138, 74, 0.22);
+}
+
+.tech-node.is-lit .tech-node__seal {
+  fill: var(--seal);
+  stroke: var(--seal-dark);
+}
+
+.tech-node.is-lit .tech-node__label {
+  fill: #f4e6c8;
+}
+
+.tech-node.is-lit .tech-node__sub {
+  fill: rgba(244, 230, 200, 0.75);
+}
+
+.tech-mobile__lane {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.tech-mobile__head {
+  border-bottom-color: var(--border);
+  color: var(--text);
+}
+
+.tech-mobile__node {
+  border-bottom-color: var(--border);
+  color: var(--text);
+}
+
+.tech-mobile__node:last-child {
+  border-bottom: 0;
+}
+
+.node-drawer__row {
+  border-bottom-color: var(--border);
+}
+
+.gacha__hero {
+  border-color: var(--border);
+  background:
+    radial-gradient(circle at 80% 20%, rgba(176, 138, 74, 0.2), transparent 50%),
+    linear-gradient(150deg, var(--surface-2), var(--surface));
+  box-shadow: var(--shadow-paper);
+}
+
+.gacha__desc {
+  color: var(--text-soft);
+}
+
+.pull-btn {
+  border-color: var(--border-strong);
+  background: linear-gradient(160deg, var(--surface-3), var(--surface));
+  color: var(--text);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+.pull-btn:hover:not(:disabled) {
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55);
+}
+
+.pull-btn:active:not(:disabled) {
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.pull-btn--ten {
+  border-color: var(--seal-dark);
+  background: linear-gradient(160deg, #ad3d24, var(--seal));
+  color: #f8eedb;
+}
+
+.rate {
+  border-color: var(--border);
+  background: rgba(255, 244, 220, 0.03);
+}
+
+.detail__name {
+  color: var(--text);
+}
+
+.detail__quote {
+  color: var(--text-soft);
+  border-left-color: var(--gold);
+}
+
+.detail__note {
+  color: var(--text-faint);
+}
+
+.detail__grid,
+.detail__actions {
+  border-top-color: var(--border);
+}
+
+.production-row {
+  border-bottom-color: var(--border);
+}
+
+.production-row__name {
+  color: var(--text);
 }

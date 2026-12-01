@@ -1,28 +1,43 @@
 :root {
-  /* 纸张与墨色 */
+  /* 深夜档案馆：底色与展柜 */
+  --bg: #0b0a08;
+  --bg-2: #0f0d0a;
+  --surface: #14110d;
+  --surface-2: #1a1611;
+  --surface-3: #211b14;
+  --text: #e8dcc4;
+  --text-soft: #a89a82;
+  --text-faint: #716656;
+  --border: #3a3127;
+  --border-strong: #5b4a34;
+
+  /* 纸张与墨色（卡牌等实体档案仍用纸色） */
   --paper: #e9dfc8;
   --paper-2: #ded0b2;
   --paper-3: #f4ecda;
   --paper-4: #cfc0a1;
-  --ink: #2b2620;
-  --ink-soft: #6b6153;
-  --ink-faint: #9a8f7e;
-  --line: #3a322a;
+  --ink: #e8dcc4;
+  --ink-soft: #a89a82;
+  --ink-faint: #716656;
+  --line: #3a3127;
 
   /* 档案色 */
   --bronze: #8b8175;
-  --patina: #4f7a6a;
-  --indigo: #3e5c8a;
-  --seal: #8c2f1b;
-  --seal-dark: #6d2114;
+  --patina: #6fa08d;
+  --indigo: #7e9fce;
+  --seal: #a6371f;
+  --seal-dark: #74200f;
   --gold: #b08a4a;
   --gold-light: #d9bd82;
+  --brass: #b08a4a;
+  --brass-light: #d9bd82;
+  --brass-dim: #7d6134;
 
-  /* 稀有度 */
+  /* 稀有度（卡面为纸底，保持偏深） */
   --rarity-common: #8b8175;
   --rarity-rare: #4f7a6a;
   --rarity-epic: #3e5c8a;
-  --rarity-legendary: #8c2f1b;
+  --rarity-legendary: #a6371f;
   --rarity-foundational: #b08a4a;
 
   /* 字体 */
@@ -31,14 +46,14 @@
   --font-mono: "SFMono-Regular", "Cascadia Mono", "JetBrains Mono", "Courier New", monospace;
 
   /* 尺寸 */
-  --hud-h: 58px;
-  --nav-h: 66px;
+  --hud-h: 54px;
+  --nav-h: 64px;
   --maxw: 1120px;
   --radius: 2px;
 
   /* 阴影 */
-  --shadow-paper: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 10px 30px rgba(60, 44, 24, 0.12);
-  --shadow-deep: 0 18px 50px rgba(35, 25, 12, 0.28);
+  --shadow-paper: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-deep: 0 24px 70px rgba(0, 0, 0, 0.72);
 
   /* 动效 */
   --ease-heavy: cubic-bezier(0.16, 1, 0.3, 1);

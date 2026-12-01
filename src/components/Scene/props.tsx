@@ -4,7 +4,7 @@ export type SceneArtProps = {
   lit?: boolean;
 };
 
-const ink = '#2B2620';
+const ink = '#E3D5B8';
 const paper = '#F4ECDA';
 const gold = '#B08A4A';
 const goldLight = '#D9BD82';
@@ -24,7 +24,7 @@ function Fire({ lit }: SceneArtProps): ReactElement {
     <g {...base}>
       <path d="M-52 0 L52 0" />
       <path d="M-42 8 L42 -4" opacity="0.8" />
-      <g className="flame">
+      <g className="flame" stroke="none">
         <path
           d="M0 -2 C-26 -28 -22 -56 -4 -78 C-2 -58 12 -50 14 -30 C26 -42 30 -22 20 -2 Z"
           fill={rust}
@@ -289,7 +289,7 @@ function AltarDance({ lit }: SceneArtProps): ReactElement {
       <path d="M-48 0 L48 0 L40 -22 L-40 -22 Z" fill={dark} fillOpacity="0.35" />
       <path d="M-34 -22 L-28 -44 L28 -44 L34 -22" />
       <path d="M-26 -44 L0 -72 L26 -44" fill={rust} fillOpacity="0.2" />
-      <g className="flame">
+      <g className="flame" stroke="none">
         <path d="M0 -46 C-10 -62 -4 -76 0 -90 C8 -72 14 -62 8 -46 Z" fill={rust} fillOpacity="0.8" />
         {lit ? (
           <path d="M-4 -62 C-12 -80 2 -94 4 -108 C12 -88 18 -76 10 -58 Z" fill={gold} fillOpacity="0.75" />

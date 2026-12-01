@@ -30,7 +30,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${route === 'home' ? ' app-shell--home' : ''}`}>
       <ResourceBar />
       <main>
         {route === 'home' ? <Home /> : null}

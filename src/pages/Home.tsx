@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { CARD_MAP } from '../content/cards';
-import { CURRENT_ERA, NEXT_ERA_NAME } from '../content/eras';
+import { ALL_CARDS, CARD_MAP } from '../content/cards';
+import { CURRENT_ERA } from '../content/eras';
 import { getCivilizationScore } from '../game/economy';
 import { getAvailableNodes } from '../game/techTree';
-import { formatAmount, formatRate } from '../game/types';
+import { formatAmount } from '../game/types';
 import { useGameStore } from '../game/store';
-import { useProduction } from '../hooks/useProduction';
 import { navigate } from '../hooks/useHashRoute';
 import { SceneViewport } from '../components/Scene/SceneViewport';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
@@ -21,11 +20,13 @@ type Objective = {
 export function Home() {
   const save = useGameStore((state) => state.save);
   const reset = useGameStore((state) => state.reset);
-  const production = useProduction();
   const score = getCivilizationScore(save);
   const available = getAvailableNodes(save);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(
+    () => !window.matchMedia('(max-width: 900px)').matches,
+  );
 
   const objectives: Objective[] = [];
   if (score.adoptedCount < 2) {
@@ -66,125 +67,72 @@ export function Home() {
   const handleReset = () => {
     if (window.confirm('确定要重置档案吗？所有卡牌、节点与存档都会被清空。')) {
       reset();
+      setShowLibrary(false);
     }
   };
 
   return (
-    <div className="page">
-      <div className="page__inner home">
-        <div className="page__head">
-          <div>
-            <div className="eyebrow">ERA 01 · 文明视窗</div>
-            <h1 className="page__title">{CURRENT_ERA.name}</h1>
-            <p className="page__sub">{CURRENT_ERA.intro}</p>
-          </div>
-          <span className="chip chip--seal">
-            文明度 {Math.round(score.percent)}%
-          </span>
-        </div>
-
-        <div className="home__top">
-          <SceneViewport onSelectCard={setSelectedCard} />
-
-          <div className="home__side">
-            <section className="panel">
-              <div className="panel__head">
-                <h2 className="panel__title">当前目标</h2>
-                <span className="panel__sub">
-                  {score.adoptedCount} / 16 已采用
-                </span>
-              </div>
-              {objectives.map((objective, index) => (
-                <div className="objective" key={objective.title}>
-                  <span className="objective__no">{index + 1}</span>
-                  <div style={{ flex: 1 }}>
-                    <div className="objective__title">{objective.title}</div>
-                    <div className="objective__desc">{objective.desc}</div>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn--ghost btn--small"
-                    onClick={() => navigate(objective.target)}
-                  >
-                    前往
-                  </button>
-                </div>
-              ))}
-            </section>
-
-            <section className="panel">
-              <div className="panel__head">
-                <h2 className="panel__title">快捷入口</h2>
-                <span className="panel__sub">下一时代 · {NEXT_ERA_NAME}</span>
-              </div>
-              <div className="quick-grid">
-                <button
-                  type="button"
-                  className="quick-link"
-                  onClick={() => navigate('gacha')}
-                >
-                  <span>抽卡</span>
-                  <span className="mono">{save.tickets} 券</span>
-                </button>
-                <button
-                  type="button"
-                  className="quick-link"
-                  onClick={() => navigate('civilization')}
-                >
-                  <span>文明</span>
-                  <span className="mono">{score.adoptedCount} 张</span>
-                </button>
-                <button
-                  type="button"
-                  className="quick-link"
-                  onClick={() => navigate('tech')}
-                >
-                  <span>科技树</span>
-                  <span className="mono">{score.litNodes}/6</span>
-                </button>
-                <button
-                  type="button"
-                  className="quick-link"
-                  onClick={() => setShowLibrary(true)}
-                >
-                  <span>卡库</span>
-                  <span className="mono">{ownedCards.length} 张</span>
-                </button>
-              </div>
-            </section>
-
-            <section className="panel">
-              <div className="panel__head">
-                <h2 className="panel__title">产出</h2>
-                <span className="panel__sub">每秒</span>
-              </div>
-              <div className="home__rates">
-                <span>知 +{formatRate(production.total.k)}</span>
-                <span>材 +{formatRate(production.total.m)}</span>
-                <span>望 +{formatRate(production.total.i)}</span>
-              </div>
-              <p className="hint-text">
-                基础产出 {formatAmount(production.base.k)} 知识 / 秒；已采用卡牌{' '}
-                {score.adoptedCount} 张。
-              </p>
-            </section>
-          </div>
-        </div>
-
-        <div className="home__footer">
-          <button
-            type="button"
-            className="btn btn--ghost btn--small"
-            onClick={handleReset}
-          >
-            重置档案
-          </button>
-          <span className="mono">
-            馆藏 {ownedCards.length} / 16 · 累计抽卡 {save.pity.totalPulls} · 碎片{' '}
-            {formatAmount(save.shards)}
-          </span>
-        </div>
+    <div className="home">
+      <div className="home__scene">
+        <SceneViewport onSelectCard={setSelectedCard} />
       </div>
+
+      <aside className={`task-scroll${tasksOpen ? '' : ' is-collapsed'}`}>
+        <button
+          type="button"
+          className="task-scroll__tab"
+          aria-expanded={tasksOpen}
+          aria-controls="home-objectives"
+          onClick={() => setTasksOpen((value) => !value)}
+        >
+          <span>当前目标</span>
+          <span className="task-scroll__tab-right">
+            <span className="mono">{objectives.length}</span>
+            <span className="task-scroll__chev" aria-hidden="true" />
+          </span>
+        </button>
+
+        {tasksOpen ? (
+          <div className="task-scroll__body" id="home-objectives">
+            <div className="task-scroll__head">
+              <span className="eyebrow">
+                ERA 01 · {CURRENT_ERA.name}
+              </span>
+              <span className="task-scroll__count">
+                {score.adoptedCount} / {ALL_CARDS.length} 已采用
+              </span>
+            </div>
+
+            {objectives.map((objective, index) => (
+              <div className="objective" key={objective.title}>
+                <span className="objective__no">{index + 1}</span>
+                <div style={{ flex: 1 }}>
+                  <div className="objective__title">{objective.title}</div>
+                  <div className="objective__desc">{objective.desc}</div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--small"
+                  onClick={() => navigate(objective.target)}
+                >
+                  前往
+                </button>
+              </div>
+            ))}
+
+            <div className="task-scroll__foot">
+              <button
+                type="button"
+                className="task-scroll__link"
+                onClick={() => setShowLibrary(true)}
+              >
+                卡库 · {ownedCards.length} 张
+              </button>
+              <span className="mono">累计 {save.pity.totalPulls} 抽</span>
+            </div>
+          </div>
+        ) : null}
+      </aside>
 
       <CardDetailModal
         cardId={selectedCard}
@@ -196,6 +144,21 @@ export function Home() {
         onClose={() => setShowLibrary(false)}
         title="我的卡库"
         wide
+        footer={
+          <div className="library-foot">
+            <span className="mono">
+              馆藏 {ownedCards.length} / {ALL_CARDS.length} · 碎片{' '}
+              {formatAmount(save.shards)}
+            </span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={handleReset}
+            >
+              重置档案
+            </button>
+          </div>
+        }
       >
         {ownedCards.length === 0 ? (
           <p className="hint-text">尚未收录任何档案。先去抽卡吧。</p>
