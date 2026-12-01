@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { PORTRAITS } from '../content/portraits';
 import {
@@ -42,6 +47,9 @@ export function Gacha() {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [portraitIndex, setPortraitIndex] = useState(0);
   const [muted, setMuted] = useState(() => isSfxMuted());
+  const [portraitTop, setPortraitTop] = useState(0);
+  const roomRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   const ownedCount = Object.keys(save.cards).length;
   const portrait = PORTRAITS[portraitIndex % PORTRAITS.length];
@@ -90,6 +98,27 @@ export function Gacha() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const room = roomRef.current;
+    const header = headerRef.current;
+    if (!room || !header) return;
+
+    const measure = () => {
+      const top = header.getBoundingClientRect().bottom - room.getBoundingClientRect().top;
+      setPortraitTop(Math.max(0, Math.round(top)));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    observer.observe(room);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
   const pullSingle = () => {
     if (save.tickets < 1) {
       setMessage('求知券不足。推进时代或完成目标会补充求知券。');
@@ -115,7 +144,11 @@ export function Gacha() {
   };
 
   return (
-    <div className="gacha-room">
+    <div
+      className="gacha-room"
+      ref={roomRef}
+      style={{ '--portrait-top': `${portraitTop}px` } as CSSProperties}
+    >
       <div
         key={portrait.id}
         className="gacha-room__portrait"
@@ -125,7 +158,7 @@ export function Gacha() {
       <div className="gacha-room__veil" aria-hidden="true" />
 
       <div className="gacha-room__content">
-        <header className="gacha-room__head">
+        <header className="gacha-room__head" ref={headerRef}>
           <div>
             <div className="eyebrow">ARCHIVE DRAW · 常驻卡池</div>
             <h1 className="gacha-room__title">综合文库</h1>
