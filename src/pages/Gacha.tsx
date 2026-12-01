@@ -149,20 +149,21 @@ export function Gacha() {
             style={{ backgroundImage: `url(${portrait.src})` }}
             aria-hidden="true"
           />
-          <div className="gacha-portrait-info">
-            <div className="gacha-portrait-info__name">{portrait.name}</div>
-            <div className="gacha-portrait-info__meta">
-              {portrait.years} · {portrait.field}
-            </div>
-            <p className="gacha-portrait-info__line">「{portrait.line}」</p>
-            <button
-              type="button"
-              className="gacha-portrait-info__credit"
-              onClick={() => setShowCredits(true)}
-            >
-              画像出处
-            </button>
+        </div>
+
+        <div className="gacha-portrait-info">
+          <div className="gacha-portrait-info__name">{portrait.name}</div>
+          <div className="gacha-portrait-info__meta">
+            {portrait.years} · {portrait.field}
           </div>
+          <p className="gacha-portrait-info__line">「{portrait.line}」</p>
+          <button
+            type="button"
+            className="gacha-portrait-info__credit"
+            onClick={() => setShowCredits(true)}
+          >
+            画像出处
+          </button>
         </div>
 
         <div className="gacha-stage">

@@ -2145,15 +2145,21 @@ a {
   position: absolute;
   top: 0;
   right: 0;
-  bottom: 0;
+  bottom: 84px;
   width: 70%;
   background-position: center 18%;
   background-size: cover;
   filter: grayscale(0.42) sepia(0.16) contrast(1.05) brightness(0.96);
   --portrait-opacity: 0.92;
   opacity: var(--portrait-opacity);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%),
+    linear-gradient(180deg, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%),
+    linear-gradient(180deg, #000 86%, transparent 100%);
+  mask-composite: intersect;
   animation: portrait-in 1.2s ease both, portrait-drift 12s ease-out both;
 }
 
@@ -2240,7 +2246,8 @@ a {
 .gacha-portrait-info {
   position: absolute;
   right: 0;
-  bottom: 22px;
+  bottom: 6px;
+  z-index: 3;
   max-width: 360px;
   text-align: right;
 }
@@ -3548,6 +3555,7 @@ a {
 
   .gacha-room__portrait {
     top: 0;
+    bottom: 0;
     width: 100%;
     --portrait-opacity: 0.98;
     background-position: center 20%;
@@ -3558,6 +3566,7 @@ a {
       #000 96%,
       transparent 100%
     );
+    -webkit-mask-composite: source-over;
     mask-image: linear-gradient(
       180deg,
       transparent 0%,
@@ -3565,6 +3574,7 @@ a {
       #000 96%,
       transparent 100%
     );
+    mask-composite: add;
   }
 
   .gacha-room__content {
@@ -3577,10 +3587,9 @@ a {
   }
 
   .gacha-portrait-info {
-    position: absolute;
-    right: 0;
-    bottom: 10px;
-    max-width: 92%;
+    position: static;
+    max-width: 100%;
+    margin: 6px 0 12px auto;
     text-align: right;
   }
 
