@@ -19,6 +19,7 @@ import {
 } from './types';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { COMMISSION_MAP, isCommissionClaimed, todayKey } from '../content/commissions';
+import { ERA_CHOICE_MAP } from '../content/choices';
 import { getNotable } from '../content/notables';
 import { getRelic } from '../content/relics';
 import { createSeed, mulberry32, type Rng } from './rng';
@@ -68,6 +69,7 @@ export type GameStore = {
   claimSupply: (now?: number) => number;
   investigateRelic: (relicId: string) => InvestigateOutcome | null;
   claimCommission: (commissionId: string) => boolean;
+  resolveChoice: (choiceId: string, optionId: string) => boolean;
   meetNotable: (notableId: string) => boolean;
   upgradeCard: (cardId: string) => boolean;
   upgradeHall: (category: keyof SaveV1['halls']) => boolean;
@@ -532,6 +534,47 @@ export const useGameStore = create<GameStore>((set, get) => ({
         'commission',
         `委托完成 · ${commission.title}`,
         `四院记下了这一笔：${commission.desc}`,
+      ),
+    );
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return true;
+  },
+
+  resolveChoice: (choiceId, optionId) => {
+    const state = get();
+    const choice = ERA_CHOICE_MAP.get(choiceId);
+    if (!state.hydrated || !choice || choice.era > state.save.eraId) {
+      return false;
+    }
+    if (state.save.eraChoices[choiceId]) return false;
+    const option = choice.options.find((item) => item.id === optionId);
+    if (!option) return false;
+
+    const effect = option.effect;
+    const now = Date.now();
+    let save: SaveV1 = {
+      ...state.save,
+      tickets: state.save.tickets + (effect.tickets ?? 0),
+      shards: state.save.shards + (effect.shards ?? 0),
+      resources: {
+        k: state.save.resources.k + (effect.resources?.k ?? 0),
+        m: state.save.resources.m + (effect.resources?.m ?? 0),
+        i: state.save.resources.i + (effect.resources?.i ?? 0),
+      },
+      eraChoices: {
+        ...state.save.eraChoices,
+        [choiceId]: optionId,
+      },
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    save = pushEntry(
+      save,
+      makeEntry(
+        'choice',
+        `抉择 · ${choice.title}`,
+        `${option.title}：${option.result}`,
       ),
     );
     saveToStorage(save);

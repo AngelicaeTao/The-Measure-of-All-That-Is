@@ -242,6 +242,7 @@ export type ChronicleKind =
   | 'relic'
   | 'notable'
   | 'commission'
+  | 'choice'
   | 'tech'
   | 'cards'
   | 'supply';
@@ -273,6 +274,7 @@ export type SaveV1 = {
   chronicle: ChronicleEntry[];
   commissions: Record<string, string>;
   notablesMet: string[];
+  eraChoices: Record<string, string>;
   lastSeenAt: number;
   settings: {
     reducedMotion: 'auto' | 'on' | 'off';

@@ -4,12 +4,14 @@ import { getEraById, getNextEra } from '../content/eras';
 import { getPropById } from '../content/sceneProps';
 import { getEraNotables } from '../content/notables';
 import { getEraRelics } from '../content/relics';
+import { getEraChoices, getPendingChoice } from '../content/choices';
 import { canAdvanceEra, getObjectives } from '../game/progression';
 import { SUPPLY_COOLDOWN_MS, formatAmount, type Era } from '../game/types';
 import { useGameStore } from '../game/store';
 import { navigate } from '../hooks/useHashRoute';
 import { SceneCarousel } from '../components/Scene/SceneCarousel';
 import { EraCinematic } from '../components/Scene/EraCinematic';
+import { EraChoiceModal } from '../components/Choice/EraChoiceModal';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
 import { CardFrame } from '../components/Card/CardFrame';
 import { Modal } from '../components/common/Modal';
@@ -31,10 +33,12 @@ export function Home() {
   const claimSupply = useGameStore((state) => state.claimSupply);
   const investigateRelic = useGameStore((state) => state.investigateRelic);
   const meetNotable = useGameStore((state) => state.meetNotable);
+  const resolveChoice = useGameStore((state) => state.resolveChoice);
 
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [choiceOpen, setChoiceOpen] = useState(false);
   const [cinematic, setCinematic] = useState<{ from: Era; to: Era } | null>(null);
   const [toast, setToast] = useState('');
   const [now, setNow] = useState(() => Date.now());
@@ -48,6 +52,8 @@ export function Home() {
     (item) => !save.notablesMet.includes(item.id),
   );
   const relics = getEraRelics(era.id);
+  const eraChoices = getEraChoices(era.id);
+  const pendingChoice = getPendingChoice(era.id, save.eraChoices);
   const investigated = relics.filter(
     (relic) => (save.relicProgress[relic.id] ?? 0) > 0,
   ).length;
@@ -63,6 +69,10 @@ export function Home() {
     const timer = window.setInterval(() => setNow(Date.now()), 30000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (pendingChoice) setChoiceOpen(true);
+  }, [pendingChoice?.id, era.id]);
 
   useEffect(
     () => () => {
@@ -293,6 +303,39 @@ export function Home() {
                 </div>
               </section>
 
+              <section className="affairs__section">
+                <div className="affairs__label">时代抉择</div>
+                {eraChoices.map((choice) => {
+                  const chosen = choice.options.find(
+                    (option) => option.id === save.eraChoices[choice.id],
+                  );
+                  return (
+                    <div className="affairs__row" key={choice.id}>
+                      <div className="affairs__row-copy">
+                        <strong>{choice.title}</strong>
+                        <span>
+                          {chosen ? `已选：${chosen.title}` : '尚未做出抉择'}
+                        </span>
+                      </div>
+                      {chosen ? (
+                        <span className="chip chip--gold">已记录</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn--gold btn--small"
+                          onClick={() => {
+                            setDrawerOpen(false);
+                            setChoiceOpen(true);
+                          }}
+                        >
+                          前往抉择
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </section>
+
               {notable ? (
                 <section className="affairs__section">
                   <div className="affairs__label">名人来访</div>
@@ -382,6 +425,19 @@ export function Home() {
           from={cinematic.from}
           to={cinematic.to}
           onDone={() => setCinematic(null)}
+        />
+      ) : null}
+
+      {pendingChoice && choiceOpen ? (
+        <EraChoiceModal
+          choice={pendingChoice}
+          onClose={() => setChoiceOpen(false)}
+          onResolve={(optionId) => {
+            if (resolveChoice(pendingChoice.id, optionId)) {
+              showToast('抉择已记入文明纪事，并开始影响产出。');
+            }
+            setChoiceOpen(false);
+          }}
         />
       ) : null}
 

@@ -16,6 +16,7 @@ import {
 } from './types';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { getEraById } from '../content/eras';
+import { getChoiceBonus } from '../content/choices';
 import { TECH_NODES } from '../content/nodes';
 import { getLitNodes } from './techTree';
 
@@ -64,6 +65,10 @@ export function getNodeBonus(save: SaveV1): Resources {
     if (node.era !== save.eraId || !lit.has(node.id)) continue;
     bonus[node.effect.resource] += node.effect.pct;
   }
+  const choiceBonus = getChoiceBonus(save.eraChoices ?? {});
+  bonus.k += choiceBonus.k;
+  bonus.m += choiceBonus.m;
+  bonus.i += choiceBonus.i;
   return bonus;
 }
 

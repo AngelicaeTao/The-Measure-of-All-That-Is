@@ -14,6 +14,7 @@ const KIND_META: Record<ChronicleKind, { label: string; glyph: string }> = {
   relic: { label: '遗物', glyph: '物' },
   notable: { label: '来访', glyph: '客' },
   commission: { label: '委托', glyph: '委' },
+  choice: { label: '抉择', glyph: '择' },
   tech: { label: '科技', glyph: '技' },
   cards: { label: '档案', glyph: '档' },
   supply: { label: '补给', glyph: '给' },
