@@ -5063,6 +5063,27 @@ a {
   background: rgba(255, 244, 220, 0.02);
 }
 
+.synth-result {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 6px 0 2px;
+  text-align: center;
+}
+
+.synth-result__lead {
+  color: var(--text-soft);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.synth-result__meta {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
 .hall-upgrade__desc {
   display: block;
   margin-top: 2px;

@@ -24,6 +24,8 @@ import {
 import { HallInstrument } from '../components/Hall/HallInstrument';
 import { HallDrawer } from '../components/Hall/HallDrawer';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
+import { CardFrame } from '../components/Card/CardFrame';
+import { Modal } from '../components/common/Modal';
 
 export function Civilization() {
   const save = useGameStore((state) => state.save);
@@ -32,6 +34,7 @@ export function Civilization() {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [openHall, setOpenHall] = useState<Category | null>(null);
   const [notice, setNotice] = useState('');
+  const [synthesizedCard, setSynthesizedCard] = useState<string | null>(null);
 
   const score = getCivilizationScore(save);
   const eraNodes = getEraNodes(save.eraId);
@@ -46,11 +49,12 @@ export function Civilization() {
   const handleSynthesize = (category: Category) => {
     const cardId = synthesizeCard(category);
     if (cardId) {
-      setNotice(`残卷合档成功：${CARD_MAP.get(cardId)?.name ?? cardId}`);
+      setNotice('');
+      setSynthesizedCard(cardId);
     } else {
       setNotice('残卷或碎片不足，或该门类已没有可合成的档案。');
+      window.setTimeout(() => setNotice(''), 3600);
     }
-    window.setTimeout(() => setNotice(''), 3600);
   };
 
   return (
@@ -214,6 +218,55 @@ export function Civilization() {
         cardId={selectedCard}
         onClose={() => setSelectedCard(null)}
       />
+
+      <Modal
+        open={Boolean(synthesizedCard)}
+        onClose={() => setSynthesizedCard(null)}
+        title="残卷合档"
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => setSynthesizedCard(null)}
+            >
+              收下
+            </button>
+            <button
+              type="button"
+              className="btn btn--gold btn--small"
+              onClick={() => {
+                const cardId = synthesizedCard;
+                setSynthesizedCard(null);
+                if (cardId) setSelectedCard(cardId);
+              }}
+            >
+              查看档案
+            </button>
+          </>
+        }
+      >
+        {synthesizedCard && CARD_MAP.get(synthesizedCard) ? (
+          <div className="synth-result">
+            <p className="synth-result__lead">
+              残卷重新装订，一张新档案进入馆藏。
+            </p>
+            <CardFrame
+              card={CARD_MAP.get(synthesizedCard)!}
+              style={{ width: 210, margin: '0 auto' }}
+              onClick={() => {
+                const cardId = synthesizedCard;
+                setSynthesizedCard(null);
+                if (cardId) setSelectedCard(cardId);
+              }}
+            />
+            <p className="synth-result__meta">
+              {CARD_MAP.get(synthesizedCard)!.discipline} ·{' '}
+              {CARD_MAP.get(synthesizedCard)!.year}
+            </p>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }
