@@ -1,36 +1,45 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { getEraById, getNextEra } from '../content/eras';
 import { OBJECTIVES, canAdvanceEra } from '../game/progression';
-import { formatAmount, type Era } from '../game/types';
+import { CATEGORIES, CATEGORY_META, formatAmount, type Era } from '../game/types';
+import { getHallProduction, getHallSlots } from '../game/economy';
+import { getLitNodes } from '../game/techTree';
 import { useGameStore } from '../game/store';
 import { navigate } from '../hooks/useHashRoute';
-import { SceneViewport } from '../components/Scene/SceneViewport';
+import { SceneCarousel } from '../components/Scene/SceneCarousel';
+import { PoiModal } from '../components/Scene/PoiModal';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
 import { CardFrame } from '../components/Card/CardFrame';
+import { EventModal } from '../components/Home/EventModal';
+import { NotableModal } from '../components/Home/NotableModal';
+import { EraCinematic } from '../components/Home/EraCinematic';
 import { Modal } from '../components/common/Modal';
+import { getPendingEvents } from '../game/events';
+import { getActiveNotable } from '../game/notables';
+import { playEraFanfare } from '../audio/eraFanfare';
 
-type EraTransition = {
-  from: Era;
-  to: Era;
-  phase: 'darken' | 'reveal';
-};
+type EraTransition = { from: Era; to: Era; key: number };
+
+const formatReward = (resources: { k: number; m: number; i: number }) =>
+  `知识 ${formatAmount(resources.k)}/秒 · 材料 ${formatAmount(resources.m)}/秒 · 影响力 ${formatAmount(resources.i)}/秒`;
 
 export function Home() {
   const save = useGameStore((state) => state.save);
   const reset = useGameStore((state) => state.reset);
   const claimObjective = useGameStore((state) => state.claimObjective);
   const advanceEra = useGameStore((state) => state.advanceEra);
+
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
   const [transition, setTransition] = useState<EraTransition | null>(null);
-  const transitionTimers = useRef<number[]>([]);
-  const [tasksOpen, setTasksOpen] = useState(
-    () => !window.matchMedia('(max-width: 900px)').matches,
-  );
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+  const [selectedNotable, setSelectedNotable] = useState<string | null>(null);
+  const [selectedPoi, setSelectedPoi] = useState<string | null>(null);
 
   const era = getEraById(save.eraId);
-  const nextEra = getNextEra(era.id);
+  const nextEra = getNextEra(save.eraId);
   const canAdvance = canAdvanceEra(save);
   const claimedCount = OBJECTIVES.filter((objective) =>
     save.claimedObjectives.includes(objective.id),
@@ -39,227 +48,202 @@ export function Home() {
     (objective) =>
       !save.claimedObjectives.includes(objective.id) && objective.isComplete(save),
   ).length;
+  const ownedCards = Object.keys(save.cards);
+  const pendingEvents = getPendingEvents(save);
+  const activeNotable = getActiveNotable(save);
+  const drawerCount = pendingEvents.length + (activeNotable ? 1 : 0) + claimableCount;
 
-  useEffect(
-    () => () => {
-      transitionTimers.current.forEach((timer) => window.clearTimeout(timer));
-    },
-    [],
-  );
-
-  const ownedCards = Object.keys(save.cards).flatMap((id) => {
-    const card = CARD_MAP.get(id);
-    return card ? [card] : [];
-  });
-
-  const handleReset = () => {
-    if (window.confirm('确定要重置档案吗？所有卡牌、节点与存档都会被清空。')) {
-      reset();
-      setShowLibrary(false);
-    }
+  /** 文明事务与主页 CTA 共用同一个入口。 */
+  const handleAdvance = () => {
+    if (!nextEra || transition) return;
+    playEraFanfare();
+    const from = era;
+    const to = nextEra;
+    setDrawerOpen(false);
+    setTransition({ from, to, key: Date.now() });
+    advanceEra();
   };
 
-  const handleAdvance = () => {
-    if (!nextEra || !canAdvance || transition) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nextTransition = { from: era, to: nextEra };
-    setTransition({ ...nextTransition, phase: 'darken' });
-
-    const advanceTimer = window.setTimeout(
-      () => {
-        if (advanceEra()) {
-          setTransition({ ...nextTransition, phase: 'reveal' });
-        } else {
-          setTransition(null);
-        }
-      },
-      reducedMotion ? 0 : 650,
-    );
-    const finishTimer = window.setTimeout(
-      () => setTransition(null),
-      reducedMotion ? 900 : 2600,
-    );
-    transitionTimers.current = [advanceTimer, finishTimer];
+  const openEvent = (eventId: string) => {
+    setDrawerOpen(false);
+    setSelectedEvent(eventId);
+  };
+  const openNotable = (notableId: string) => {
+    setDrawerOpen(false);
+    setSelectedNotable(notableId);
+  };
+  const openLibrary = () => {
+    setDrawerOpen(false);
+    setShowLibrary(true);
   };
 
   return (
     <div className="home">
-      <div className="home__scene">
-        <SceneViewport onSelectCard={setSelectedCard} />
-      </div>
+      <SceneCarousel
+        canAdvance={canAdvance}
+        onAdvance={handleAdvance}
+        onSelectProp={setSelectedPoi}
+      />
 
-      <aside className={`task-scroll${tasksOpen ? '' : ' is-collapsed'}`}>
-        <button
-          type="button"
-          className="task-scroll__tab"
-          aria-expanded={tasksOpen}
-          aria-controls="home-objectives"
-          onClick={() => setTasksOpen((value) => !value)}
-        >
-          <span>当前目标</span>
-          <span className="task-scroll__tab-right">
-            <span className="mono">
-              {claimableCount > 0
-                ? `${claimableCount} 可领`
-                : `${claimedCount}/${OBJECTIVES.length}`}
-            </span>
-            <span className="task-scroll__chev" aria-hidden="true" />
-          </span>
-        </button>
+      <button
+        type="button"
+        className="home__drawer-trigger"
+        onClick={() => setDrawerOpen(true)}
+        aria-label="展开文明事务"
+      >
+        <span className="home__drawer-trigger-label">文明事务</span>
+        {drawerCount > 0 ? <span className="home__drawer-trigger-badge">{drawerCount}</span> : null}
+        <span className="home__drawer-trigger-arrow" aria-hidden="true">‹</span>
+      </button>
 
-        {tasksOpen ? (
-          <div className="task-scroll__body" id="home-objectives">
-            <div className="task-scroll__head">
-              <span className="eyebrow">
-                ERA {String(era.id).padStart(2, '0')} · {era.name}
-              </span>
-              <span className="task-scroll__count">
-                {claimedCount} / {OBJECTIVES.length} 已领取
-              </span>
-            </div>
-
-            {OBJECTIVES.map((objective, index) => {
-              const claimed = save.claimedObjectives.includes(objective.id);
-              const complete = objective.isComplete(save);
-              return (
-                <div
-                  className={`objective${claimed ? ' is-claimed' : ''}${
-                    complete && !claimed ? ' is-claimable' : ''
-                  }`}
-                  key={objective.id}
-                >
-                  <span className="objective__no">{claimed ? '✓' : index + 1}</span>
-                  <div className="objective__copy">
-                    <div className="objective__title">{objective.title}</div>
-                    <div className="objective__desc">
-                      {objective.desc} · 奖励 {objective.reward} 求知券
-                    </div>
-                  </div>
-                  {claimed ? (
-                    <span className="objective__claimed">已领取</span>
-                  ) : (
-                    <button
-                      type="button"
-                      className={`btn btn--small ${
-                        complete ? 'btn--gold' : 'btn--ghost'
-                      }`}
-                      onClick={() => {
-                        if (complete) claimObjective(objective.id);
-                        else navigate(objective.target);
-                      }}
-                    >
-                      {complete ? `领 ${objective.reward} 券` : '前往'}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-
-            {era.isPreview ? (
-              <div className="era-preview-note">
-                <span className="eyebrow">阶段完成</span>
-                <strong>{era.name}已经开启</strong>
-                <p>青铜卡池与科技树将在后续阶段展开，馆藏、碎片和蒙昧科技记录均已保留。</p>
+      {drawerOpen ? (
+        <div className="home-drawer" role="dialog" aria-modal="true" aria-label="文明事务">
+          <button type="button" className="home-drawer__backdrop" aria-label="关闭文明事务" onClick={() => setDrawerOpen(false)} />
+          <div className="home-drawer__panel">
+            <header className="home-drawer__head">
+              <div>
+                <span className="eyebrow">ERA {String(save.eraId).padStart(2, '0')} · {era.name}</span>
+                <h2>文明事务</h2>
+                <p>目标、时代抉择、名人来访、文明概览与卡库，都在这里。</p>
               </div>
-            ) : null}
+              <button type="button" className="home-drawer__close" onClick={() => setDrawerOpen(false)}>关闭</button>
+            </header>
 
-            <div className="task-scroll__foot">
-              <button
-                type="button"
-                className="task-scroll__link"
-                onClick={() => setShowLibrary(true)}
-              >
-                卡库 · {ownedCards.length} 张
-              </button>
-              <span className="mono">累计 {save.pity.totalPulls} 抽</span>
+            <div className="home-drawer__overview">
+              {CATEGORIES.map((category) => {
+                const meta = CATEGORY_META[category];
+                const hall = save.halls[category];
+                const produced = getHallProduction(save, category);
+                const used = Object.entries(save.cards).filter(
+                  ([id, owned]) => owned.adopted && CARD_MAP.get(id)?.category === category,
+                ).length;
+                return (
+                  <div key={category} className="home-drawer__hall" style={{ '--hall-color': meta.color } as React.CSSProperties}>
+                    <span className="eyebrow">{meta.hall}</span>
+                    <strong>{meta.name} · Lv.{hall.level}</strong>
+                    <small>应用位 {used}/{getHallSlots(save, category)} · {formatReward(produced)}</small>
+                  </div>
+                );
+              })}
+              <div className="home-drawer__hall home-drawer__hall--summary">
+                <span className="eyebrow">CIVILIZATION</span>
+                <strong>文明度 {Math.round((getLitNodes(save).length / Math.max(1, era.nodeTarget)) * 100)}%</strong>
+                <small>馆藏 {ownedCards.length}/{ALL_CARDS.length} · 节点 {getLitNodes(save).length} · 累计调阅 {save.pity.totalPulls}</small>
+              </div>
             </div>
-          </div>
-        ) : null}
-      </aside>
 
-      {canAdvance && nextEra ? (
-        <button
-          type="button"
-          className="era-advance"
-          onClick={handleAdvance}
-          disabled={Boolean(transition)}
-        >
-          <span>时代目标已达成</span>
-          <strong>迈入{nextEra.name}</strong>
-          <span className="era-advance__arrow" aria-hidden="true">→</span>
-        </button>
-      ) : null}
+            <div className="home-drawer__grid">
+              {pendingEvents.map((event) => (
+                <button key={event.id} type="button" className="home-card home-card--event" onClick={() => openEvent(event.id)}>
+                  <span className="home-card__kicker">时代抉择 · {event.kicker}</span>
+                  <strong className="home-card__title">{event.title}</strong>
+                  <span className="home-card__desc">{event.desc}</span>
+                  <span className="home-card__cta">查看选项 →</span>
+                </button>
+              ))}
 
-      {transition ? (
-        <div
-          className={`era-transition is-${transition.phase}`}
-          role="status"
-          aria-live="polite"
-          aria-label={`从${transition.from.name}迈入${transition.to.name}`}
-        >
-          <div className="era-transition__shade" />
-          <div className="era-transition__inscription">
-            <span className="era-transition__kicker">
-              文明更迭 · ERA {String(transition.to.id).padStart(2, '0')}
-            </span>
-            <span className="era-transition__rule" aria-hidden="true" />
-            <h2>{transition.to.name}</h2>
-            <p>{transition.to.subtitle}</p>
-            <span className="era-transition__date">
-              {transition.to.id === 2 ? '约公元前 3300 年' : ''}
-            </span>
-            <span className="era-transition__from">
-              {transition.from.name}的星火，将在此延续
-            </span>
+              {activeNotable ? (
+                <button type="button" className="home-card home-card--notable" onClick={() => openNotable(activeNotable.id)}>
+                  <span className="home-card__kicker">名人来访</span>
+                  <strong className="home-card__title">{activeNotable.name} · {activeNotable.epithet}</strong>
+                  <span className="home-card__desc">有人正在营地停留，等你听完他的三幕故事。</span>
+                  <span className="home-card__cta">前往拜访 →</span>
+                </button>
+              ) : null}
+
+              {OBJECTIVES.map((objective, index) => {
+                const claimed = save.claimedObjectives.includes(objective.id);
+                const complete = objective.isComplete(save);
+                return (
+                  <article key={objective.id} className={`home-card objective-card${claimed ? ' is-claimed' : ''}${complete && !claimed ? ' is-claimable' : ''}`}>
+                    <span className="home-card__kicker">当前目标 · {index + 1}/{OBJECTIVES.length}</span>
+                    <h2 className="home-card__title">{objective.title}</h2>
+                    <p className="home-card__desc">{objective.desc}</p>
+                    <div className="home-card__foot">
+                      <span className="home-card__reward">奖励 {objective.reward} 求知券</span>
+                      {claimed ? (
+                        <span className="home-card__done">已领取</span>
+                      ) : (
+                        <button type="button" className={`btn btn--small ${complete ? 'btn--gold' : 'btn--ghost'}`} onClick={() => {
+                          if (complete) claimObjective(objective.id);
+                          else { setDrawerOpen(false); navigate(objective.target); }
+                        }}>
+                          {complete ? `领取 ${objective.reward} 券` : '前往'}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+
+              {canAdvance && nextEra ? (
+                <button type="button" className="home-card home-card--era" onClick={handleAdvance} disabled={Boolean(transition)}>
+                  <span className="home-card__kicker">时代目标已达成</span>
+                  <strong className="home-card__title">迈入{nextEra.name}</strong>
+                  <span className="home-card__desc">{nextEra.subtitle}</span>
+                  <span className="home-card__cta">开启新时代 →</span>
+                </button>
+              ) : null}
+
+              <button type="button" className="home-card home-card--library" onClick={openLibrary}>
+                <span className="home-card__kicker">ERA {String(era.id).padStart(2, '0')} · {era.name}</span>
+                <strong className="home-card__title">卡库 · {ownedCards.length} 张</strong>
+                <span className="home-card__desc">已领取 {claimedCount}/{OBJECTIVES.length} 个目标 · 累计 {save.pity.totalPulls} 抽</span>
+                <span className="home-card__cta">查看全部档案 →</span>
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
 
-      <CardDetailModal
-        cardId={selectedCard}
-        onClose={() => setSelectedCard(null)}
-      />
+      <EventModal eventId={selectedEvent} onClose={() => setSelectedEvent(null)} />
+      <NotableModal notableId={selectedNotable} onClose={() => setSelectedNotable(null)} />
+      <PoiModal propId={selectedPoi} onClose={() => setSelectedPoi(null)} />
 
       <Modal
         open={showLibrary}
         onClose={() => setShowLibrary(false)}
-        title="我的卡库"
-        wide
-        footer={
-          <div className="library-foot">
-            <span className="mono">
-              馆藏 {ownedCards.length} / {ALL_CARDS.length} · 碎片{' '}
-              {formatAmount(save.shards)}
-            </span>
-            <button
-              type="button"
-              className="btn btn--ghost btn--small"
-              onClick={handleReset}
-            >
-              重置档案
-            </button>
-          </div>
-        }
+        title="综合文库"
+        footer={<button type="button" className="btn btn--ghost btn--small" onClick={() => setShowLibrary(false)}>关闭</button>}
       >
-        {ownedCards.length === 0 ? (
-          <p className="hint-text">尚未收录任何档案。先去抽卡吧。</p>
-        ) : (
-          <div className="card-grid">
-            {ownedCards.map((card) => (
+        <div className="library-head">
+          <div>
+            <span className="eyebrow">COLLECTION</span>
+            <p className="hint-text">已收录 {ownedCards.length} / {ALL_CARDS.length} 张世俗档案。重复卡会转化为对应门类的残卷。</p>
+          </div>
+          <button type="button" className="btn btn--ghost btn--small" onClick={() => {
+            if (window.confirm('确定要清空全部存档并重新开始吗？')) { reset(); setShowLibrary(false); }
+          }}>重置存档</button>
+        </div>
+        <div className="library-grid">
+          {ALL_CARDS.filter((card) => save.cards[card.id] || card.era <= save.eraId).map((card) => {
+            const owned = save.cards[card.id];
+            return (
               <CardFrame
                 key={card.id}
                 card={card}
-                mini
-                adopted={Boolean(save.cards[card.id]?.adopted)}
+                owned={Boolean(owned)}
+                count={owned?.count}
+                level={owned?.level}
                 onClick={() => {
-                  setShowLibrary(false);
-                  setSelectedCard(card.id);
+                  if (owned) { setShowLibrary(false); setSelectedCard(card.id); }
                 }}
               />
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </Modal>
+
+      <CardDetailModal cardId={selectedCard} onClose={() => setSelectedCard(null)} />
+
+      {transition ? (
+        <EraCinematic
+          key={transition.key}
+          from={transition.from}
+          to={transition.to}
+          onDone={() => setTransition(null)}
+        />
+      ) : null}
     </div>
   );
 }

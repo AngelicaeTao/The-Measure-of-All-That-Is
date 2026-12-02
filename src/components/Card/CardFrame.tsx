@@ -8,6 +8,8 @@ type Props = {
   mini?: boolean;
   adopted?: boolean;
   owned?: boolean;
+  count?: number;
+  level?: number;
   onClick?: () => void;
   style?: CSSProperties;
   showIndex?: boolean;
@@ -18,6 +20,8 @@ export function CardFrame({
   mini = false,
   adopted = false,
   owned = true,
+  count,
+  level,
   onClick,
   style,
   showIndex = true,
@@ -57,6 +61,13 @@ export function CardFrame({
         )}
         <span className="card__rarity">{rarity.name}</span>
       </span>
+      {owned && (count || level) ? (
+        <span className="card__badge">
+          {level && level > 1 ? `Lv.${level}` : ''}
+          {level && level > 1 && count && count > 1 ? ' · ' : ''}
+          {count && count > 1 ? `×${count}` : ''}
+        </span>
+      ) : null}
 
       <span className="card__art" style={{ color: rarity.color }}>
         <CardArt art={card.art} />
