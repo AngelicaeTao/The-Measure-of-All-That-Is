@@ -18,10 +18,20 @@ import { useGameStore } from '../game/store';
 import { HallInstrument } from '../components/Hall/HallInstrument';
 import { HallDrawer } from '../components/Hall/HallDrawer';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
+import {
+  canSynthesizeCard,
+  canUpgradeHall,
+  getHallUpgradeCost,
+  getSynthesisCandidates,
+  SYNTH_SCROLL_COST,
+  SYNTH_SHARD_COST,
+} from '../game/growth';
 
 export function Civilization() {
   const save = useGameStore((state) => state.save);
   const adoptOptimal = useGameStore((state) => state.adoptOptimal);
+  const synthesizeCard = useGameStore((state) => state.synthesizeCard);
+  const upgradeHall = useGameStore((state) => state.upgradeHall);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [openHall, setOpenHall] = useState<Category | null>(null);
   const [notice, setNotice] = useState('');
@@ -143,6 +153,84 @@ export function Civilization() {
         <p className="hint-text">
           观测台外部只显示殿堂产量与占用槽位；采用、撤下与档案详情都在抽屉里完成。协同卡同时采用时额外 ×1.5。
         </p>
+
+        <section className="growth">
+          <div className="growth__col">
+            <div className="growth__head">
+              <div>
+                <span className="eyebrow">SCROLL SYNTHESIS</span>
+                <h2>残卷合档</h2>
+              </div>
+              <span className="hint-text">
+                {SYNTH_SCROLL_COST} 残卷 + {SYNTH_SHARD_COST} 碎片
+              </span>
+            </div>
+            <div className="growth__list">
+              {CATEGORIES.map((category) => {
+                const meta = CATEGORY_META[category];
+                const candidates = getSynthesisCandidates(save, category);
+                const ready = canSynthesizeCard(save, category);
+                return (
+                  <div key={category} className="growth__row" style={{ '--hall-color': meta.color } as CSSProperties}>
+                    <div>
+                      <strong>{meta.name}</strong>
+                      <small>残卷 {save.scrolls[category]}/{SYNTH_SCROLL_COST} · 可合成 {candidates.length} 张</small>
+                    </div>
+                    <button
+                      type="button"
+                      className={`btn btn--small ${ready ? 'btn--gold' : 'btn--ghost'}`}
+                      disabled={!ready}
+                      onClick={() => {
+                        const cardId = synthesizeCard(category);
+                        setNotice(cardId ? '一份残卷被重新拼合，新的档案进入文库。' : '残卷或碎片不足。');
+                      }}
+                    >
+                      合档
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="growth__col">
+            <div className="growth__head">
+              <div>
+                <span className="eyebrow">OBSERVATORY EXPANSION</span>
+                <h2>观测台扩建</h2>
+              </div>
+              <span className="hint-text">图纸来自每日委托</span>
+            </div>
+            <div className="growth__list">
+              {CATEGORIES.map((category) => {
+                const meta = CATEGORY_META[category];
+                const level = save.halls[category].level;
+                const cost = getHallUpgradeCost(level);
+                const ready = canUpgradeHall(save, category);
+                return (
+                  <div key={category} className="growth__row" style={{ '--hall-color': meta.color } as CSSProperties}>
+                    <div>
+                      <strong>{meta.hall} · Lv.{level}</strong>
+                      <small>
+                        {level >= 5
+                          ? '已达最高等级'
+                          : `材料 ${formatAmount(cost.m)} · 影响力 ${formatAmount(cost.i)} · 图纸 ${cost.blueprints}`}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      className={`btn btn--small ${ready ? 'btn--gold' : 'btn--ghost'}`}
+                      disabled={!ready}
+                      onClick={() => upgradeHall(category)}
+                    >
+                      {level >= 5 ? '已满级' : '扩建'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
       </div>
 
       <HallDrawer

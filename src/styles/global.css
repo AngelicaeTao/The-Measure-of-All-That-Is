@@ -5192,3 +5192,140 @@ a {
   .scene-panel__objects { display: none; }
   .scene-panel__copy { width: calc(100% - 82px); }
 }
+
+/* 文明经营 · 成长 */
+.growth {
+  display: grid;
+  margin-top: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.growth__col {
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: rgba(255, 244, 220, 0.02);
+}
+.growth__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.growth__head h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.growth__list { display: flex; flex-direction: column; gap: 8px; }
+.growth__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border-left: 2px solid var(--hall-color, var(--gold));
+  background: rgba(255, 244, 220, 0.025);
+}
+.growth__row strong { display: block; color: var(--text); font-family: var(--font-serif); font-size: 12.5px; letter-spacing: 0.04em; }
+.growth__row small { display: block; margin-top: 2px; color: var(--text-faint); font-size: 8.5px; }
+
+/* 文明纪事 · 委托与历史 */
+.chronicle__section { margin-top: 26px; }
+.chronicle__section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.chronicle__section-head h2 {
+  margin: 3px 0 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.commission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.commission-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--hall-color) 30%, transparent);
+  background: rgba(255, 244, 220, 0.02);
+}
+.commission-card h3 { margin: 0; font-family: var(--font-serif); font-size: 16px; font-weight: 500; }
+.commission-card p { flex: 1; margin: 0; color: var(--text-soft); font-size: 10.5px; line-height: 1.6; }
+.commission-card__progress { display: flex; align-items: center; gap: 8px; }
+.commission-card__progress .progress { flex: 1; height: 4px; }
+.commission-card__progress span { color: var(--text-faint); font-size: 9px; }
+.commission-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.milestone-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.milestone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 244, 220, 0.02);
+}
+.milestone.is-ready { border-color: rgba(217, 189, 130, 0.55); }
+.milestone.is-claimed { opacity: 0.55; }
+.milestone__threshold { color: var(--gold); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; }
+.milestone strong { font-family: var(--font-serif); font-size: 18px; font-weight: 500; }
+.chronicle-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.chronicle-entry {
+  padding: 14px 16px;
+  border-left: 2px solid rgba(176, 138, 74, 0.45);
+  background: rgba(255, 244, 220, 0.022);
+}
+.chronicle-entry__meta { display: flex; gap: 12px; color: var(--gold); font-size: 8.5px; letter-spacing: 0.16em; }
+.chronicle-entry h3 { margin: 6px 0 4px; font-family: var(--font-serif); font-size: 17px; font-weight: 500; letter-spacing: 0.05em; }
+.chronicle-entry p { margin: 0; color: var(--text-soft); font-size: 11.5px; line-height: 1.8; }
+.chronicle__empty {
+  padding: 24px;
+  border: 1px dashed var(--border);
+  color: var(--text-faint);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* 抽卡 · 定期补给 */
+.gacha-supply {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  background: rgba(10, 8, 6, 0.5);
+  color: var(--text-soft);
+  text-align: left;
+}
+.gacha-supply span { font-size: 10px; letter-spacing: 0.04em; }
+.gacha-supply small { color: var(--text-faint); font-size: 8px; }
+.gacha-supply.is-ready {
+  border-color: rgba(217, 189, 130, 0.6);
+  color: var(--gold-light);
+  animation: supply-glow 2.8s ease-in-out infinite;
+}
+@keyframes supply-glow { 50% { box-shadow: 0 0 24px rgba(217, 189, 130, 0.22); } }
+
+@media (max-width: 900px) {
+  .growth { grid-template-columns: 1fr; }
+  .commission-grid, .milestone-row { grid-template-columns: 1fr; }
+}

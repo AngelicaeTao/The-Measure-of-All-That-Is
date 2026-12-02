@@ -17,6 +17,8 @@ import {
   pullsUntilLegendary,
 } from '../game/gacha';
 import { useGameStore } from '../game/store';
+import { FREE_TICKET_AMOUNT } from '../game/types';
+import { canClaimFreeTickets, freeTicketRemaining } from '../game/tickets';
 import { RevealOverlay } from '../components/Gacha/RevealOverlay';
 import { CardFrame } from '../components/Card/CardFrame';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
@@ -35,6 +37,7 @@ export function Gacha() {
   const lastPull = useGameStore((state) => state.lastPull);
   const lastGift = useGameStore((state) => state.lastGift);
   const clearPull = useGameStore((state) => state.clearPull);
+  const claimFreeTickets = useGameStore((state) => state.claimFreeTickets);
 
   const [message, setMessage] = useState('');
   const [showRates, setShowRates] = useState(false);
@@ -43,6 +46,7 @@ export function Gacha() {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [portraitIndex, setPortraitIndex] = useState(0);
   const [muted, setMuted] = useState(() => isSfxMuted());
+  const [now, setNow] = useState(() => Date.now());
 
   const ownedCount = Object.keys(save.cards).length;
   const portrait = PORTRAITS[portraitIndex % PORTRAITS.length];
@@ -73,6 +77,11 @@ export function Gacha() {
       ),
     },
   ];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (lastPull.length > 0) {
@@ -140,6 +149,24 @@ export function Gacha() {
                 aria-pressed={!muted}
               >
                 音效 {muted ? '关' : '开'}
+              </button>
+              <button
+                type="button"
+                className={`gacha-supply${canClaimFreeTickets(save, now) ? ' is-ready' : ''}`}
+                disabled={!canClaimFreeTickets(save, now)}
+                onClick={() => {
+                  if (claimFreeTickets()) {
+                    setMessage(`定期补给已领取：+${FREE_TICKET_AMOUNT} 求知券。`);
+                    setNow(Date.now());
+                  }
+                }}
+              >
+                <span>定期补给 +{FREE_TICKET_AMOUNT} 抽</span>
+                <small>
+                  {canClaimFreeTickets(save, now)
+                    ? '现在可领取'
+                    : `${Math.ceil(freeTicketRemaining(save, now) / 3600000)} 小时后刷新`}
+                </small>
               </button>
             </div>
           </div>
