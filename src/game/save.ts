@@ -1,11 +1,18 @@
 import type {
   Category,
+  ChronicleEntry,
+  ChronicleKind,
+  CommissionState,
+  EventState,
   Halls,
+  NotableState,
   OfflineReport,
   OwnedCard,
   PityState,
+  PoiState,
   Resources,
   SaveV1,
+  Scrolls,
 } from './types';
 import {
   CATEGORIES,
@@ -54,6 +61,39 @@ export function createNewSave(now: number = Date.now()): SaveV1 {
       newbieTenUsed: false,
       fireGiftUsed: false,
     },
+    events: {
+      progress: 0,
+      pending: [],
+      resolved: [],
+    },
+    poi: {
+      investigated: [],
+      interpreted: [],
+      gatheredAt: {},
+    },
+    commissions: {
+      dayKey: '',
+      ids: [],
+      baseline: {},
+      claimed: [],
+    },
+    notables: {
+      activeId: null,
+      beatIndex: 0,
+      flags: [],
+      completed: [],
+      traits: [],
+    },
+    chronicle: [],
+    chronicleMilestones: [],
+    scrolls: {
+      science: 0,
+      engineering: 0,
+      humanities: 0,
+      philosophy: 0,
+    },
+    blueprints: 0,
+    freeTicketAt: 0,
     lastSeenAt: now,
     settings: {
       reducedMotion: 'auto',
@@ -145,6 +185,117 @@ function sanitizeClaimedObjectives(raw: unknown): string[] {
   return [...new Set(raw.filter((id): id is string => typeof id === 'string'))];
 }
 
+function sanitizeStringArray(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((id): id is string => typeof id === 'string'))];
+}
+
+function sanitizeNumberArray(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [];
+  return [
+    ...new Set(
+      raw
+        .map((value) => (typeof value === 'number' ? value : Number(value)))
+        .filter((value) => Number.isFinite(value))
+        .map((value) => Math.floor(value)),
+    ),
+  ];
+}
+
+function sanitizeNumberRecord(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {};
+  const result: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    result[key] = safeNumber(value, 0);
+  }
+  return result;
+}
+
+function sanitizeEvents(raw: unknown): EventState {
+  const obj = (raw ?? {}) as Partial<EventState>;
+  return {
+    progress: safeNumber(obj.progress, 0),
+    pending: sanitizeStringArray(obj.pending),
+    resolved: sanitizeStringArray(obj.resolved),
+  };
+}
+
+function sanitizePoi(raw: unknown): PoiState {
+  const obj = (raw ?? {}) as Partial<PoiState>;
+  return {
+    investigated: sanitizeStringArray(obj.investigated),
+    interpreted: sanitizeStringArray(obj.interpreted),
+    gatheredAt: sanitizeNumberRecord(obj.gatheredAt),
+  };
+}
+
+function sanitizeCommissions(raw: unknown): CommissionState {
+  const obj = (raw ?? {}) as Partial<CommissionState>;
+  return {
+    dayKey: typeof obj.dayKey === 'string' ? obj.dayKey : '',
+    ids: sanitizeStringArray(obj.ids),
+    baseline: sanitizeNumberRecord(obj.baseline),
+    claimed: sanitizeStringArray(obj.claimed),
+  };
+}
+
+function sanitizeNotables(raw: unknown): NotableState {
+  const obj = (raw ?? {}) as Partial<NotableState>;
+  return {
+    activeId: typeof obj.activeId === 'string' ? obj.activeId : null,
+    beatIndex: Math.floor(safeNumber(obj.beatIndex, 0)),
+    flags: sanitizeStringArray(obj.flags),
+    completed: sanitizeStringArray(obj.completed),
+    traits: sanitizeStringArray(obj.traits),
+  };
+}
+
+const CHRONICLE_KINDS: ChronicleKind[] = [
+  'event',
+  'poi',
+  'notable',
+  'commission',
+];
+
+function sanitizeChronicle(raw: unknown): ChronicleEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const entries: ChronicleEntry[] = [];
+  const seen = new Set<string>();
+  for (const value of raw) {
+    if (!value || typeof value !== 'object') continue;
+    const obj = value as Partial<ChronicleEntry>;
+    if (
+      typeof obj.id !== 'string' ||
+      typeof obj.title !== 'string' ||
+      typeof obj.text !== 'string' ||
+      seen.has(obj.id)
+    ) {
+      continue;
+    }
+    const kind = CHRONICLE_KINDS.includes(obj.kind as ChronicleKind)
+      ? (obj.kind as ChronicleKind)
+      : 'event';
+    entries.push({
+      id: obj.id,
+      kind,
+      title: obj.title,
+      text: obj.text,
+      era: Math.floor(safeNumber(obj.era, 1, 1)),
+      at: safeNumber(obj.at, 0),
+    });
+    seen.add(obj.id);
+  }
+  return entries;
+}
+
+function sanitizeScrolls(raw: unknown): Scrolls {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  return CATEGORIES.reduce((acc, category) => {
+    acc[category] = Math.floor(safeNumber(obj[category], 0));
+    return acc;
+  }, {} as Scrolls);
+}
+
 export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
   const base = createNewSave(now);
   if (!raw || typeof raw !== 'object') return base;
@@ -176,6 +327,15 @@ export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
     claimedObjectives,
     halls: sanitizeHalls(obj.halls),
     pity: sanitizePity(obj.pity),
+    events: sanitizeEvents(obj.events),
+    poi: sanitizePoi(obj.poi),
+    commissions: sanitizeCommissions(obj.commissions),
+    notables: sanitizeNotables(obj.notables),
+    chronicle: sanitizeChronicle(obj.chronicle),
+    chronicleMilestones: sanitizeNumberArray(obj.chronicleMilestones),
+    scrolls: sanitizeScrolls(obj.scrolls),
+    blueprints: Math.floor(safeNumber(obj.blueprints, 0)),
+    freeTicketAt: safeNumber(obj.freeTicketAt, 0),
     lastSeenAt: safeNumber(obj.lastSeenAt, base.lastSeenAt),
     settings: { reducedMotion },
   };

@@ -12,6 +12,8 @@ import {
   HALL_LEVEL_MULT,
   HALL_SLOTS,
   RARITY_META,
+  SYNERGY_BONUS,
+  SYNERGY_BONUS_UPGRADED,
   emptyResources,
 } from './types';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
@@ -47,6 +49,10 @@ export function scaleResources(value: Resources, factor: number): Resources {
 
 export function canAfford(have: Resources, cost: { k: number; m: number }): boolean {
   return have.k >= cost.k && have.m >= cost.m;
+}
+
+export function hasTrait(save: SaveV1, trait: string): boolean {
+  return save.notables.traits.includes(trait);
 }
 
 export function getAdoptedCardIds(save: SaveV1): Set<string> {
@@ -98,7 +104,10 @@ export function getCardProduction(
     HALL_LEVEL_MULT[hallLevel - 1];
 
   const hasSynergy = (card.synergy ?? []).some((id) => adoptedIds.has(id));
-  const value = catalyst * (hasSynergy ? 1.5 : 1);
+  const synergyBonus = hasTrait(save, 'trait_flute_synergy')
+    ? SYNERGY_BONUS_UPGRADED
+    : SYNERGY_BONUS;
+  const value = catalyst * (hasSynergy ? synergyBonus : 1);
 
   const ratio = CATEGORY_OUTPUT[card.category];
   const result: Resources = {
@@ -107,10 +116,19 @@ export function getCardProduction(
     i: value * (ratio.i ?? 0) + (card.output?.i ?? 0),
   };
 
+  if (card.category === 'humanities' && hasTrait(save, 'trait_wall_humanities')) {
+    result.k *= 1.05;
+    result.i *= 1.05;
+  }
+
   const bonus = getNodeBonus(save);
   result.k *= 1 + bonus.k;
   result.m *= 1 + bonus.m;
   result.i *= 1 + bonus.i;
+
+  if (hasTrait(save, 'trait_flame_knowledge')) {
+    result.k *= 1.04;
+  }
   return result;
 }
 
@@ -133,7 +151,10 @@ export function getProduction(save: SaveV1): Production {
   const bonus = getNodeBonus(save);
   const era = getEraById(save.eraId);
   const base: Resources = {
-    k: era.baseProduction.k * (1 + bonus.k),
+    k:
+      era.baseProduction.k *
+      (1 + bonus.k) *
+      (hasTrait(save, 'trait_flame_knowledge') ? 1.04 : 1),
     m: era.baseProduction.m * (1 + bonus.m),
     i: era.baseProduction.i * (1 + bonus.i),
   };

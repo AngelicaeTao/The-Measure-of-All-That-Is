@@ -162,6 +162,7 @@ export type Card = {
   art: string;
   propId?: string;
   revealLine?: string;
+  notableId?: string;
 };
 
 export type TechNode = {
@@ -237,6 +238,46 @@ export type HallState = {
 
 export type Halls = Record<Category, HallState>;
 
+export type EventState = {
+  progress: number;
+  pending: string[];
+  resolved: string[];
+};
+
+export type PoiState = {
+  investigated: string[];
+  interpreted: string[];
+  gatheredAt: Record<string, number>;
+};
+
+export type CommissionState = {
+  dayKey: string;
+  ids: string[];
+  baseline: Record<string, number>;
+  claimed: string[];
+};
+
+export type NotableState = {
+  activeId: string | null;
+  beatIndex: number;
+  flags: string[];
+  completed: string[];
+  traits: string[];
+};
+
+export type ChronicleKind = 'event' | 'poi' | 'notable' | 'commission';
+
+export type ChronicleEntry = {
+  id: string;
+  kind: ChronicleKind;
+  title: string;
+  text: string;
+  era: number;
+  at: number;
+};
+
+export type Scrolls = Record<Category, number>;
+
 export type SaveV1 = {
   version: 1;
   savedAt: number;
@@ -250,6 +291,15 @@ export type SaveV1 = {
   claimedObjectives: string[];
   halls: Halls;
   pity: PityState;
+  events: EventState;
+  poi: PoiState;
+  commissions: CommissionState;
+  notables: NotableState;
+  chronicle: ChronicleEntry[];
+  chronicleMilestones: number[];
+  scrolls: Scrolls;
+  blueprints: number;
+  freeTicketAt: number;
   lastSeenAt: number;
   settings: {
     reducedMotion: 'auto' | 'on' | 'off';
@@ -270,9 +320,22 @@ export type OfflineReport = {
 };
 
 export const HALL_SLOTS = 3;
+export const HALL_MAX_LEVEL = 5;
 export const PULL_COST = 1;
 export const MAX_OFFLINE_SECONDS = 8 * 60 * 60;
 export const OFFLINE_EFFICIENCY = 0.5;
+
+export const FREE_TICKET_AMOUNT = 30;
+export const FREE_TICKET_INTERVAL = 8 * 60 * 60 * 1000;
+export const EVENT_PROGRESS_TARGET = 2500;
+export const EVENT_PENDING_CAP = 2;
+export const COMMISSION_COUNT = 3;
+export const COMMISSION_RESET_HOUR = 4;
+export const POI_GATHER_COOLDOWN = 6 * 60 * 60 * 1000;
+export const CARD_MAX_LEVEL = 5;
+export const CHRONICLE_MILESTONES = [6, 12, 18];
+export const SYNERGY_BONUS = 1.5;
+export const SYNERGY_BONUS_UPGRADED = 1.6;
 
 export const CARD_LEVEL_MULT = [1, 1.25, 1.5, 1.8, 2.2];
 export const HALL_LEVEL_MULT = [1, 1.15, 1.3, 1.5, 1.7];
