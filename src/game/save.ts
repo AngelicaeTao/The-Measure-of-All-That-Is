@@ -435,7 +435,10 @@ export function settleOffline(
 
   const capped = elapsedMs > MAX_OFFLINE_SECONDS * 1000;
   const seconds = Math.min(elapsedMs / 1000, MAX_OFFLINE_SECONDS);
-  const gained = scaleResources(production.total, seconds * OFFLINE_EFFICIENCY);
+  const efficiency =
+    OFFLINE_EFFICIENCY +
+    (save.notables.traits.includes('trait_flame_offline') ? 0.05 : 0);
+  const gained = scaleResources(production.total, seconds * efficiency);
   const next: SaveV1 = {
     ...save,
     resources: addResources(save.resources, gained),

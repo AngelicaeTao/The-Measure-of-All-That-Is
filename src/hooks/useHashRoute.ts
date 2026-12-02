@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
-export type Route = 'home' | 'gacha' | 'civilization' | 'tech';
+export type Route = 'home' | 'gacha' | 'civilization' | 'tech' | 'chronicle';
 
-const ROUTES: Route[] = ['home', 'gacha', 'civilization', 'tech'];
+const ROUTES: Route[] = ['home', 'gacha', 'civilization', 'tech', 'chronicle'];
 
 function readRoute(): Route {
   if (typeof window === 'undefined') return 'home';

@@ -6,9 +6,14 @@ import { formatAmount, type Era } from '../game/types';
 import { useGameStore } from '../game/store';
 import { navigate } from '../hooks/useHashRoute';
 import { SceneViewport } from '../components/Scene/SceneViewport';
+import { PoiModal } from '../components/Scene/PoiModal';
+import { EventModal } from '../components/Home/EventModal';
+import { NotableModal } from '../components/Home/NotableModal';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
 import { CardFrame } from '../components/Card/CardFrame';
 import { Modal } from '../components/common/Modal';
+import { getPendingEvents } from '../game/events';
+import { getActiveNotable } from '../game/notables';
 
 type EraTransition = {
   from: Era;
@@ -22,6 +27,9 @@ export function Home() {
   const claimObjective = useGameStore((state) => state.claimObjective);
   const advanceEra = useGameStore((state) => state.advanceEra);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [selectedProp, setSelectedProp] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+  const [selectedNotable, setSelectedNotable] = useState<string | null>(null);
   const [showLibrary, setShowLibrary] = useState(false);
   const [transition, setTransition] = useState<EraTransition | null>(null);
   const transitionTimers = useRef<number[]>([]);
@@ -32,6 +40,8 @@ export function Home() {
   const era = getEraById(save.eraId);
   const nextEra = getNextEra(era.id);
   const canAdvance = canAdvanceEra(save);
+  const pendingEvents = getPendingEvents(save);
+  const activeNotable = getActiveNotable(save);
   const claimedCount = OBJECTIVES.filter((objective) =>
     save.claimedObjectives.includes(objective.id),
   ).length;
@@ -85,8 +95,39 @@ export function Home() {
   return (
     <div className="home">
       <div className="home__scene">
-        <SceneViewport onSelectCard={setSelectedCard} />
+        <SceneViewport onSelectProp={setSelectedProp} />
       </div>
+
+      {pendingEvents.length > 0 ? (
+        <button
+          type="button"
+          className="event-ribbon"
+          onClick={() => setSelectedEvent(pendingEvents[0].id)}
+        >
+          <span className="event-ribbon__kicker">时代抉择</span>
+          <span className="event-ribbon__title">{pendingEvents[0].title}</span>
+          <span className="event-ribbon__meta">
+            {pendingEvents.length} 个抉择待处理
+          </span>
+        </button>
+      ) : null}
+
+      {activeNotable ? (
+        <button
+          type="button"
+          className="notable-ribbon"
+          onClick={() => setSelectedNotable(activeNotable.id)}
+        >
+          <span className="notable-ribbon__seal">名</span>
+          <span className="notable-ribbon__copy">
+            <span className="notable-ribbon__name">
+              {activeNotable.name} · {activeNotable.epithet}
+            </span>
+            <span className="notable-ribbon__meta">有人正在营地停留</span>
+          </span>
+          <span className="notable-ribbon__arrow" aria-hidden="true">→</span>
+        </button>
+      ) : null}
 
       <aside className={`task-scroll${tasksOpen ? '' : ' is-collapsed'}`}>
         <button
@@ -218,6 +259,22 @@ export function Home() {
       <CardDetailModal
         cardId={selectedCard}
         onClose={() => setSelectedCard(null)}
+      />
+
+      <PoiModal
+        propId={selectedProp}
+        onClose={() => setSelectedProp(null)}
+        onSelectCard={setSelectedCard}
+      />
+
+      <EventModal
+        eventId={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+      />
+
+      <NotableModal
+        notableId={selectedNotable}
+        onClose={() => setSelectedNotable(null)}
       />
 
       <Modal

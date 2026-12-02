@@ -390,7 +390,7 @@ a {
 .bottom-nav__item {
   position: relative;
   display: flex;
-  width: 25%;
+  width: 20%;
   max-width: 150px;
   flex-direction: column;
   align-items: center;
@@ -2416,7 +2416,7 @@ a {
   position: absolute;
   top: 0;
   right: 0;
-  bottom: 84px;
+  bottom: 0;
   width: 70%;
   background-position: center 18%;
   background-size: cover;
@@ -2511,16 +2511,20 @@ a {
   min-height: clamp(260px, calc(100dvh - var(--hud-h) - var(--nav-h) - 240px), 560px);
   flex-direction: column;
   justify-content: flex-end;
-  padding-bottom: 22px;
+  padding-bottom: 0;
 }
 
 .gacha-portrait-info {
   position: absolute;
-  right: 0;
-  bottom: 6px;
+  right: 18px;
+  bottom: 18px;
   z-index: 3;
-  max-width: 360px;
+  max-width: 340px;
+  padding: 10px 13px;
+  border: 1px solid rgba(176, 138, 74, 0.22);
+  background: rgba(8, 6, 4, 0.58);
   text-align: right;
+  backdrop-filter: blur(8px);
 }
 
 .gacha-portrait-info__name {
@@ -2562,9 +2566,18 @@ a {
 }
 
 .gacha-dock {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 4;
   display: grid;
-  width: min(100%, 240px);
+  width: min(100% - 36px, 260px);
   gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(176, 138, 74, 0.24);
+  background: rgba(9, 7, 5, 0.6);
+  backdrop-filter: blur(10px);
+  transform: translateX(-50%);
 }
 
 .gacha-dock__tickets {
@@ -4506,5 +4519,659 @@ a {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ==========================================================================
+   兴趣点系统：时代抉择 / 遗物调查 / 名人 / 委托 / 纪事 / 养成
+   ========================================================================== */
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.section-head__title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.section-head__sub {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* 首页提示条 */
+.event-ribbon,
+.notable-ribbon {
+  position: absolute;
+  z-index: 34;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.event-ribbon {
+  top: calc(var(--hud-h) + 20px);
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  min-width: 240px;
+  padding: 10px 16px;
+  border: 1px solid rgba(217, 189, 130, 0.7);
+  background: linear-gradient(145deg, rgba(49, 38, 23, 0.94), rgba(18, 15, 11, 0.94));
+  color: var(--gold-light);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: era-advance-in 0.4s var(--ease-heavy) both;
+}
+
+.event-ribbon__kicker {
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+}
+
+.event-ribbon__title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 0.12em;
+}
+
+.event-ribbon__meta {
+  color: var(--text-faint);
+  font-size: 9.5px;
+}
+
+.notable-ribbon {
+  top: 50%;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(176, 138, 74, 0.55);
+  background: rgba(12, 10, 8, 0.78);
+  color: var(--text);
+  transform: translateY(-50%);
+  animation: era-advance-in 0.4s var(--ease-heavy) both;
+}
+
+.notable-ribbon__seal {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--seal);
+  color: var(--seal);
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+
+.notable-ribbon__copy {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.notable-ribbon__name {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+
+.notable-ribbon__meta {
+  color: var(--text-faint);
+  font-size: 9px;
+}
+
+.notable-ribbon__arrow {
+  color: var(--gold-light);
+}
+
+/* 场景遗物标记 */
+.scene__poi-mark circle {
+  fill: rgba(12, 10, 8, 0.78);
+  stroke: var(--gold-light);
+  stroke-width: 1.6;
+  animation: poi-pulse 2.4s ease-in-out infinite;
+}
+
+.scene__poi-mark text {
+  fill: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+@keyframes poi-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* 事件 / 名人选项 */
+.event-desc,
+.notable-intro,
+.notable-prompt {
+  color: var(--text-soft);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.event-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.event-option {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 244, 220, 0.03);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.event-option:hover:not(:disabled) {
+  border-color: var(--brass-dim);
+  background: rgba(176, 138, 74, 0.08);
+}
+
+.event-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.event-option__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.event-option__title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.event-option__lock {
+  color: var(--seal);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+.event-option__detail {
+  color: var(--text-soft);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.event-option__effect,
+.event-option__need {
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.event-option__need {
+  color: var(--text-faint);
+}
+
+.event-result p {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.95;
+}
+
+.event-result .hint-text {
+  display: block;
+  margin-top: 10px;
+}
+
+.notable-body {
+  display: grid;
+  gap: 10px;
+}
+
+.notable-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.notable-dot {
+  width: 18px;
+  height: 2px;
+  background: rgba(255, 244, 220, 0.12);
+}
+
+.notable-dot.is-active {
+  background: var(--gold);
+}
+
+.notable-ending {
+  display: grid;
+  gap: 8px;
+}
+
+.notable-ending h3 {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  letter-spacing: 0.16em;
+}
+
+.notable-ending__line {
+  color: var(--text-soft);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.notable-ending__trait {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(176, 138, 74, 0.35);
+  background: rgba(176, 138, 74, 0.08);
+  color: var(--text-soft);
+  font-size: 11px;
+}
+
+.notable-ending__trait strong {
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.notable-ending__result {
+  color: var(--text-faint);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+/* 遗物调查 */
+.poi-observe {
+  color: var(--text-soft);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.poi-stage {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 244, 220, 0.02);
+}
+
+.poi-stage.is-locked {
+  opacity: 0.62;
+}
+
+.poi-stage__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.poi-stage__label {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+.poi-stage__state {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.poi-stage__text {
+  color: var(--text-soft);
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+.poi-gather {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+.poi-source {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+/* 四院委托 */
+.commission-board,
+.chronicle-board,
+.growth-board {
+  margin-top: 16px;
+}
+
+.commission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.commission {
+  display: grid;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  background: rgba(255, 244, 220, 0.025);
+}
+
+.commission.is-claimed {
+  opacity: 0.62;
+}
+
+.commission__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.commission__hall {
+  color: var(--hall-color, var(--gold-light));
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+}
+
+.commission__count {
+  color: var(--text-faint);
+  font-size: 9px;
+}
+
+.commission__title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.commission__desc {
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.commission__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.commission__reward {
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+.chronicle-milestones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chronicle-milestone {
+  display: grid;
+  gap: 2px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  cursor: pointer;
+}
+
+.chronicle-milestone strong {
+  color: var(--gold-light);
+  font-size: 9.5px;
+}
+
+.chronicle-milestone:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.chronicle-milestone.is-claimed {
+  border-color: var(--border);
+}
+
+.chronicle-list {
+  display: grid;
+  gap: 8px;
+  max-height: 56dvh;
+  overflow-y: auto;
+}
+
+.chronicle-entry {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.chronicle-entry__kind {
+  color: var(--gold-light);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+}
+
+.chronicle-entry__copy h3 {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.chronicle-entry__copy p {
+  margin-top: 3px;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.chronicle-entry__era {
+  color: var(--text-faint);
+  font-size: 8.5px;
+}
+
+/* 卡牌养成 */
+.growth-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.growth-card {
+  display: grid;
+  gap: 6px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  background: rgba(255, 244, 220, 0.02);
+}
+
+.growth-card__name {
+  color: var(--hall-color, var(--gold-light));
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.growth-card__meta {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.5;
+}
+
+.hall-upgrade {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  background: rgba(255, 244, 220, 0.02);
+}
+
+.hall-upgrade__desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 10px;
+}
+
+/* 抽卡免费补给 */
+.gacha-free {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(176, 138, 74, 0.38);
+  background: rgba(176, 138, 74, 0.06);
+  color: var(--text-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.gacha-free.is-ready {
+  border-color: var(--gold-light);
+  background: linear-gradient(90deg, rgba(176, 138, 74, 0.2), rgba(20, 17, 13, 0.7));
+  animation: free-ready-glow 2.4s ease-in-out infinite;
+}
+
+.gacha-free:disabled {
+  cursor: default;
+}
+
+.gacha-free__label {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+}
+
+.gacha-free__value {
+  color: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.gacha-free__meta {
+  color: var(--text-faint);
+  font-size: 7.5px;
+}
+
+@keyframes free-ready-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(217, 189, 130, 0); }
+  50% { box-shadow: 0 0 18px rgba(217, 189, 130, 0.18); }
+}
+
+@media (max-width: 900px) {
+  .commission-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .growth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .notable-ribbon {
+    top: auto;
+    right: 12px;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 120px);
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .event-ribbon {
+    top: calc(var(--hud-h) + 10px);
+    min-width: 0;
+    width: calc(100% - 24px);
+  }
+
+  .gacha-portrait-info {
+    position: absolute;
+    right: 12px;
+    bottom: 254px;
+    max-width: 72%;
+    margin: 0;
+    text-align: right;
+  }
+
+  .gacha-portrait-info__line {
+    display: none;
+  }
+
+  .gacha-dock {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    margin: 0;
+    transform: none;
+  }
+
+  .gacha-room__portrait {
+    width: 100%;
+  }
+
+  .chronicle-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .chronicle-entry__kind {
+    grid-column: 1 / -1;
   }
 }

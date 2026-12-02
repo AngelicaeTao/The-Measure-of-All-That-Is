@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { ALL_CARDS } from '../content/cards';
+import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { getEraNodes } from '../game/techTree';
 import {
   CATEGORIES,
@@ -15,6 +15,12 @@ import {
   getProduction,
 } from '../game/economy';
 import { useGameStore } from '../game/store';
+import {
+  canSynthesizeCard,
+  getSynthesisCandidates,
+  SYNTH_SCROLL_COST,
+  SYNTH_SHARD_COST,
+} from '../game/growth';
 import { HallInstrument } from '../components/Hall/HallInstrument';
 import { HallDrawer } from '../components/Hall/HallDrawer';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
@@ -22,6 +28,7 @@ import { CardDetailModal } from '../components/Card/CardDetailModal';
 export function Civilization() {
   const save = useGameStore((state) => state.save);
   const adoptOptimal = useGameStore((state) => state.adoptOptimal);
+  const synthesizeCard = useGameStore((state) => state.synthesizeCard);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [openHall, setOpenHall] = useState<Category | null>(null);
   const [notice, setNotice] = useState('');
@@ -33,6 +40,16 @@ export function Civilization() {
   const handleOptimal = () => {
     adoptOptimal();
     setNotice('已按当前收益重新排布四座观测台的采用组合。');
+    window.setTimeout(() => setNotice(''), 3600);
+  };
+
+  const handleSynthesize = (category: Category) => {
+    const cardId = synthesizeCard(category);
+    if (cardId) {
+      setNotice(`残卷合档成功：${CARD_MAP.get(cardId)?.name ?? cardId}`);
+    } else {
+      setNotice('残卷或碎片不足，或该门类已没有可合成的档案。');
+    }
     window.setTimeout(() => setNotice(''), 3600);
   };
 
@@ -140,8 +157,50 @@ export function Civilization() {
           })}
         </div>
 
+        <section className="panel growth-board">
+          <div className="section-head">
+            <div>
+              <h2 className="section-head__title">共鸣精研 · 残卷合档</h2>
+              <span className="section-head__sub">
+                重复档案会留下对应门类的残卷，3 张残卷 + {SYNTH_SHARD_COST}{' '}
+                碎片可定向合成一张新档案。
+              </span>
+            </div>
+            <span className="chip chip--gold">碎片 {Math.floor(save.shards)}</span>
+          </div>
+          <div className="growth-grid">
+            {CATEGORIES.map((category) => {
+              const meta = CATEGORY_META[category];
+              const scrolls = save.scrolls[category];
+              const candidates = getSynthesisCandidates(save, category).length;
+              const ready = canSynthesizeCard(save, category);
+
+              return (
+                <div
+                  className="growth-card"
+                  key={category}
+                  style={{ '--hall-color': meta.color } as CSSProperties}
+                >
+                  <span className="growth-card__name">{meta.hall}</span>
+                  <span className="growth-card__meta">
+                    残卷 {scrolls} / {SYNTH_SCROLL_COST} · 可合成 {candidates} 张
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--small"
+                    disabled={!ready}
+                    onClick={() => handleSynthesize(category)}
+                  >
+                    合成{meta.name}档案
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         <p className="hint-text">
-          观测台外部只显示殿堂产量与占用槽位；采用、撤下与档案详情都在抽屉里完成。协同卡同时采用时额外 ×1.5。
+          观测台外部只显示殿堂产量与占用槽位；采用、撤下与档案详情都在抽屉里完成。协同卡同时采用时额外 ×1.5（「韶」结局后为 ×1.6）。
         </p>
       </div>
 

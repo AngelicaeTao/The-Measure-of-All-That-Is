@@ -10,12 +10,12 @@ import { SCENE_ART } from './props';
 import { SceneLayers } from './SceneLayers';
 
 type Props = {
-  onSelectCard: (cardId: string) => void;
+  onSelectProp: (propId: string) => void;
 };
 
 const LAYER_ORDER = { far: 0, mid: 1, near: 2, fore: 3 };
 
-export function SceneViewport({ onSelectCard }: Props) {
+export function SceneViewport({ onSelectProp }: Props) {
   const save = useGameStore((state) => state.save);
   const production = useProduction();
   const adoptedIds = new Set(
@@ -53,31 +53,40 @@ export function SceneViewport({ onSelectCard }: Props) {
             const upgraded = upgradeNode
               ? getLitNodes(save, upgradeNode.era).includes(upgradeNode.id)
               : false;
+            const interpreted = save.poi.interpreted.includes(prop.id);
 
             return (
               <g
                 key={prop.id}
                 className={`scene__prop ink-in${upgraded ? ' is-lit' : ''}`}
                 transform={`translate(${prop.x} ${prop.y}) scale(${prop.scale})`}
-                onClick={() => onSelectCard(cardId)}
+                onClick={() => onSelectProp(prop.id)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    onSelectCard(cardId);
+                    onSelectProp(prop.id);
                   }
                 }}
                 tabIndex={0}
                 role="button"
-                aria-label={`${prop.name}，点击查看档案`}
+                aria-label={`${prop.name}，点击调查遗物`}
               >
                 <title>{prop.name}</title>
                 <Art lit={upgraded} />
+                {!interpreted ? (
+                  <g className="scene__poi-mark" aria-hidden="true">
+                    <circle cx="0" cy="-112" r="13" />
+                    <text x="0" y="-107" textAnchor="middle">
+                      ?
+                    </text>
+                  </g>
+                ) : null}
               </g>
             );
           })}
         </svg>
 
-        <div className="scene__hint">点击场景中的物件查看档案</div>
+        <div className="scene__hint">点击场景中的物件调查遗物</div>
 
         {adoptedIds.size === 0 ? (
           <div className="scene__empty">

@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { PORTRAITS } from '../content/portraits';
 import {
+  FREE_TICKET_AMOUNT,
   RARITIES,
   RARITY_META,
   formatAmount,
   formatRate,
   type PullResult,
 } from '../game/types';
+import {
+  canClaimFreeTickets,
+  freeTicketRemaining,
+} from '../game/tickets';
 import {
   EPIC_PITY,
   FOUNDATIONAL_HARD_PITY,
@@ -32,10 +37,12 @@ import {
 export function Gacha() {
   const save = useGameStore((state) => state.save);
   const pull = useGameStore((state) => state.pull);
+  const claimFreeTickets = useGameStore((state) => state.claimFreeTickets);
   const lastPull = useGameStore((state) => state.lastPull);
   const lastGift = useGameStore((state) => state.lastGift);
   const clearPull = useGameStore((state) => state.clearPull);
 
+  const [now, setNow] = useState(() => Date.now());
   const [message, setMessage] = useState('');
   const [showRates, setShowRates] = useState(false);
   const [showCredits, setShowCredits] = useState(false);
@@ -91,6 +98,32 @@ export function Gacha() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const freeReady = canClaimFreeTickets(save, now);
+  const freeRemaining = freeTicketRemaining(save, now);
+
+  const formatCountdown = (ms: number): string => {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const handleFreeClaim = () => {
+    if (!freeReady) return;
+    if (claimFreeTickets()) {
+      setMessage('');
+      buzz([8, 20, 8]);
+      playPaper();
+      setNow(Date.now());
+    }
+  };
+
   const pullSingle = () => {
     if (save.tickets < 1) {
       setMessage('求知券不足。推进时代或完成目标会补充求知券。');
@@ -145,36 +178,49 @@ export function Gacha() {
           </div>
         </header>
 
-        <div className="gacha-portrait-layer">
+        <div className="gacha-stage">
           <div
             key={portrait.id}
             className="gacha-room__portrait"
             style={{ backgroundImage: `url(${portrait.src})` }}
             aria-hidden="true"
           />
-        </div>
 
-        <div className="gacha-portrait-info">
-          <div className="gacha-portrait-info__name">{portrait.name}</div>
-          <div className="gacha-portrait-info__meta">
-            {portrait.years} · {portrait.field}
+          <div className="gacha-portrait-info">
+            <div className="gacha-portrait-info__name">{portrait.name}</div>
+            <div className="gacha-portrait-info__meta">
+              {portrait.years} · {portrait.field}
+            </div>
+            <p className="gacha-portrait-info__line">「{portrait.line}」</p>
+            <button
+              type="button"
+              className="gacha-portrait-info__credit"
+              onClick={() => setShowCredits(true)}
+            >
+              画像出处
+            </button>
           </div>
-          <p className="gacha-portrait-info__line">「{portrait.line}」</p>
-          <button
-            type="button"
-            className="gacha-portrait-info__credit"
-            onClick={() => setShowCredits(true)}
-          >
-            画像出处
-          </button>
-        </div>
 
-        <div className="gacha-stage">
           <div className="gacha-dock">
             <div className="gacha-dock__tickets">
               <span>求知券</span>
               <strong>{save.tickets}</strong>
             </div>
+
+            <button
+              type="button"
+              className={`gacha-free${freeReady ? ' is-ready' : ''}`}
+              onClick={handleFreeClaim}
+              disabled={!freeReady}
+            >
+              <span className="gacha-free__label">定期补给</span>
+              <span className="gacha-free__value">
+                {freeReady
+                  ? `领取 ${FREE_TICKET_AMOUNT} 抽`
+                  : formatCountdown(freeRemaining)}
+              </span>
+              <span className="gacha-free__meta">每 8 小时可领一次</span>
+            </button>
 
             <button
               type="button"
