@@ -3,6 +3,7 @@ import { ALL_CARDS } from '../../content/cards';
 import { getVisibleSceneProps } from '../../content/sceneProps';
 import { getCivilizationScore } from '../../game/economy';
 import { getLitNodes, getNodeById } from '../../game/techTree';
+import { isPoiInterpreted, isPoiInvestigated } from '../../game/pois';
 import { useGameStore } from '../../game/store';
 import { useProduction } from '../../hooks/useProduction';
 import { formatAmount } from '../../game/types';
@@ -10,12 +11,12 @@ import { SCENE_ART } from './props';
 import { SceneLayers } from './SceneLayers';
 
 type Props = {
-  onSelectCard: (cardId: string) => void;
+  onSelectProp: (propId: string) => void;
 };
 
 const LAYER_ORDER = { far: 0, mid: 1, near: 2, fore: 3 };
 
-export function SceneViewport({ onSelectCard }: Props) {
+export function SceneViewport({ onSelectProp }: Props) {
   const save = useGameStore((state) => state.save);
   const production = useProduction();
   const adoptedIds = new Set(
@@ -53,22 +54,26 @@ export function SceneViewport({ onSelectCard }: Props) {
             const upgraded = upgradeNode
               ? getLitNodes(save, upgradeNode.era).includes(upgradeNode.id)
               : false;
+            const interpreted = isPoiInterpreted(save, prop.id);
+            const investigated = isPoiInvestigated(save, prop.id);
 
             return (
               <g
                 key={prop.id}
-                className={`scene__prop ink-in${upgraded ? ' is-lit' : ''}`}
+                className={`scene__prop ink-in${upgraded ? ' is-lit' : ''}${
+                  interpreted ? ' is-interpreted' : investigated ? ' is-investigated' : ''
+                }`}
                 transform={`translate(${prop.x} ${prop.y}) scale(${prop.scale})`}
-                onClick={() => onSelectCard(cardId)}
+                onClick={() => onSelectProp(prop.id)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
-                    onSelectCard(cardId);
+                    onSelectProp(prop.id);
                   }
                 }}
                 tabIndex={0}
                 role="button"
-                aria-label={`${prop.name}，点击查看档案`}
+                aria-label={`${prop.name}，点击调查`}
               >
                 <title>{prop.name}</title>
                 <Art lit={upgraded} />
@@ -77,7 +82,7 @@ export function SceneViewport({ onSelectCard }: Props) {
           })}
         </svg>
 
-        <div className="scene__hint">点击场景中的物件查看档案</div>
+        <div className="scene__hint">点击场景中的物件进行调查</div>
 
         {adoptedIds.size === 0 ? (
           <div className="scene__empty">

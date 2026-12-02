@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { PORTRAITS } from '../content/portraits';
 import {
+  FREE_TICKET_AMOUNT,
   RARITIES,
   RARITY_META,
   formatAmount,
@@ -17,6 +18,7 @@ import {
   pullsUntilLegendary,
 } from '../game/gacha';
 import { useGameStore } from '../game/store';
+import { canClaimFreeTickets, freeTicketRemaining } from '../game/tickets';
 import { RevealOverlay } from '../components/Gacha/RevealOverlay';
 import { CardFrame } from '../components/Card/CardFrame';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
@@ -29,13 +31,24 @@ import {
   toggleSfxMuted,
 } from '../lib/sfx';
 
+function formatDuration(ms: number): string {
+  const total = Math.ceil(ms / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (hours > 0) return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
 export function Gacha() {
   const save = useGameStore((state) => state.save);
   const pull = useGameStore((state) => state.pull);
   const lastPull = useGameStore((state) => state.lastPull);
   const lastGift = useGameStore((state) => state.lastGift);
   const clearPull = useGameStore((state) => state.clearPull);
+  const claimFreeTickets = useGameStore((state) => state.claimFreeTickets);
 
+  const [now, setNow] = useState(() => Date.now());
   const [message, setMessage] = useState('');
   const [showRates, setShowRates] = useState(false);
   const [showCredits, setShowCredits] = useState(false);
@@ -46,6 +59,14 @@ export function Gacha() {
 
   const ownedCount = Object.keys(save.cards).length;
   const portrait = PORTRAITS[portraitIndex % PORTRAITS.length];
+
+  const freeReady = canClaimFreeTickets(save, now);
+  const freeRemaining = freeTicketRemaining(save, now);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const untilEpic = pullsUntilEpic(save.pity);
   const untilLegendary = pullsUntilLegendary(save.pity);
@@ -175,6 +196,23 @@ export function Gacha() {
               <span>求知券</span>
               <strong>{save.tickets}</strong>
             </div>
+
+            <button
+              type="button"
+              className={`gacha-free${freeReady ? ' is-ready' : ''}`}
+              disabled={!freeReady}
+              onClick={() => {
+                if (!claimFreeTickets()) return;
+                setNow(Date.now());
+                setMessage(`已领取 ${FREE_TICKET_AMOUNT} 张求知券。`);
+              }}
+            >
+              <span className="gacha-free__label">定期补给</span>
+              <span className="gacha-free__amount">+{FREE_TICKET_AMOUNT} 抽</span>
+              <span className="gacha-free__meta">
+                {freeReady ? '现在可领取' : `每 8 小时 · ${formatDuration(freeRemaining)}`}
+              </span>
+            </button>
 
             <button
               type="button"
@@ -311,7 +349,7 @@ export function Gacha() {
         </p>
         <p className="hint-text">
           重复卡自动转化为共鸣碎片：常见 5 / 罕见 15 / 珍稀 50 / 传世 200 /
-          奠基 1000。碎片与许愿池将在 M3 开放。
+          奠基 1000。碎片可在「文明」页用于共鸣精研与残卷合档。
         </p>
       </Modal>
 

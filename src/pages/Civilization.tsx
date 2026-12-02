@@ -18,13 +18,24 @@ import { useGameStore } from '../game/store';
 import { HallInstrument } from '../components/Hall/HallInstrument';
 import { HallDrawer } from '../components/Hall/HallDrawer';
 import { CardDetailModal } from '../components/Card/CardDetailModal';
+import { CardFrame } from '../components/Card/CardFrame';
+import { Modal } from '../components/common/Modal';
+import { CARD_MAP } from '../content/cards';
+import {
+  canSynthesizeCard,
+  getSynthesisCandidates,
+  SYNTH_SCROLL_COST,
+  SYNTH_SHARD_COST,
+} from '../game/growth';
 
 export function Civilization() {
   const save = useGameStore((state) => state.save);
   const adoptOptimal = useGameStore((state) => state.adoptOptimal);
+  const synthesizeCard = useGameStore((state) => state.synthesizeCard);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [openHall, setOpenHall] = useState<Category | null>(null);
   const [notice, setNotice] = useState('');
+  const [synthesizedCard, setSynthesizedCard] = useState<string | null>(null);
 
   const score = getCivilizationScore(save);
   const eraNodes = getEraNodes(save.eraId);
@@ -140,6 +151,64 @@ export function Civilization() {
           })}
         </div>
 
+        <section className="growth-panel">
+          <header className="growth-panel__head">
+            <div>
+              <span className="eyebrow">RESONANCE · 共鸣精研</span>
+              <h2>残卷合档</h2>
+              <p>
+                重复卡会转化为对应门类的残卷。集齐 {SYNTH_SCROLL_COST} 张残卷与{' '}
+                {SYNTH_SHARD_COST} 枚共鸣碎片，可以定向合成一张尚未收录的档案。
+              </p>
+            </div>
+            <span className="growth-panel__shards">
+              共鸣碎片 <strong>{formatAmount(save.shards)}</strong>
+            </span>
+          </header>
+
+          <div className="growth-panel__grid">
+            {CATEGORIES.map((category) => {
+              const meta = CATEGORY_META[category];
+              const candidates = getSynthesisCandidates(save, category);
+              const ready = canSynthesizeCard(save, category);
+
+              return (
+                <div
+                  key={category}
+                  className="growth-category"
+                  style={{ '--hall-color': meta.color } as CSSProperties}
+                >
+                  <span className="eyebrow">{meta.hall}</span>
+                  <strong>{meta.name}</strong>
+                  <span className="growth-category__meta">
+                    残卷 {save.scrolls[category]} / {SYNTH_SCROLL_COST}
+                  </span>
+                  <span className="growth-category__meta">
+                    可合成 {candidates.length} 张
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--gold btn--small"
+                    disabled={!ready}
+                    onClick={() => {
+                      const cardId = synthesizeCard(category);
+                      if (!cardId) {
+                        setNotice('残卷或碎片不足，或该门类已没有可合成的档案。');
+                        window.setTimeout(() => setNotice(''), 3600);
+                        return;
+                      }
+                      setNotice('');
+                      setSynthesizedCard(cardId);
+                    }}
+                  >
+                    残卷合档
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         <p className="hint-text">
           观测台外部只显示殿堂产量与占用槽位；采用、撤下与档案详情都在抽屉里完成。协同卡同时采用时额外 ×1.5。
         </p>
@@ -155,6 +224,55 @@ export function Civilization() {
         cardId={selectedCard}
         onClose={() => setSelectedCard(null)}
       />
+
+      <Modal
+        open={Boolean(synthesizedCard)}
+        onClose={() => setSynthesizedCard(null)}
+        title="残卷合档"
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => setSynthesizedCard(null)}
+            >
+              收下
+            </button>
+            <button
+              type="button"
+              className="btn btn--gold btn--small"
+              onClick={() => {
+                const cardId = synthesizedCard;
+                setSynthesizedCard(null);
+                if (cardId) setSelectedCard(cardId);
+              }}
+            >
+              查看档案
+            </button>
+          </>
+        }
+      >
+        {synthesizedCard && CARD_MAP.get(synthesizedCard) ? (
+          <div className="synth-result">
+            <p className="synth-result__lead">
+              残卷重新装订，一张新档案进入馆藏。
+            </p>
+            <CardFrame
+              card={CARD_MAP.get(synthesizedCard)!}
+              style={{ width: 210, margin: '0 auto' }}
+              onClick={() => {
+                const cardId = synthesizedCard;
+                setSynthesizedCard(null);
+                if (cardId) setSelectedCard(cardId);
+              }}
+            />
+            <p className="synth-result__meta">
+              {CARD_MAP.get(synthesizedCard)!.discipline} ·{' '}
+              {CARD_MAP.get(synthesizedCard)!.year}
+            </p>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }

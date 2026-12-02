@@ -2,10 +2,15 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { ALL_CARDS } from '../../content/cards';
 import {
   CATEGORY_META,
+  HALL_MAX_LEVEL,
   formatAmount,
   type Category,
 } from '../../game/types';
 import { getHallProduction, getHallSlots } from '../../game/economy';
+import {
+  canUpgradeHall,
+  getHallUpgradeCost,
+} from '../../game/growth';
 import { useGameStore } from '../../game/store';
 import { navigate } from '../../hooks/useHashRoute';
 import { CardFrame } from '../Card/CardFrame';
@@ -19,7 +24,9 @@ type Props = {
 export function HallDrawer({ category, onClose, onSelectCard }: Props) {
   const save = useGameStore((state) => state.save);
   const toggleAdopt = useGameStore((state) => state.toggleAdopt);
+  const upgradeHall = useGameStore((state) => state.upgradeHall);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (!category) return;
@@ -46,6 +53,9 @@ export function HallDrawer({ category, onClose, onSelectCard }: Props) {
   const adopted = owned.filter((card) => save.cards[card.id]?.adopted);
   const library = owned.filter((card) => !save.cards[card.id]?.adopted);
   const production = getHallProduction(save, category);
+  const level = save.halls[category].level;
+  const upgradeCost = getHallUpgradeCost(level);
+  const upgradeReady = canUpgradeHall(save, category);
 
   const handleToggle = (cardId: string) => {
     const ok = toggleAdopt(cardId);
@@ -95,6 +105,37 @@ export function HallDrawer({ category, onClose, onSelectCard }: Props) {
           <span>材料 {formatAmount(production.m)}/s</span>
           <span>影响力 {formatAmount(production.i)}/s</span>
         </div>
+
+        {level < HALL_MAX_LEVEL ? (
+          <section className="hall-upgrade">
+            <div>
+              <span className="eyebrow">观测台扩建</span>
+              <p className="hall-upgrade__desc">
+                增加一个应用位 · 需要材料 {formatAmount(upgradeCost.m)} / 影响力{' '}
+                {formatAmount(upgradeCost.i)} / 营造图 {upgradeCost.blueprints}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn btn--gold btn--small"
+              disabled={!upgradeReady}
+              onClick={() => {
+                if (!upgradeHall(category)) {
+                  setError('材料、影响力或营造图不足，无法扩建。');
+                  return;
+                }
+                setError('');
+                setNotice(`${meta.hall}扩建完成，应用位增加。`);
+              }}
+            >
+              扩建 Lv.{level} → {level + 1}
+            </button>
+          </section>
+        ) : (
+          <p className="hint-text">观测台已达到最高等级。</p>
+        )}
+
+        {notice ? <p className="success-text">{notice}</p> : null}
 
         <section className="hall-drawer__section">
           <div className="hall-drawer__label">应用位</div>
