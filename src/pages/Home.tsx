@@ -33,9 +33,6 @@ export function Home() {
   const [showLibrary, setShowLibrary] = useState(false);
   const [transition, setTransition] = useState<EraTransition | null>(null);
   const transitionTimers = useRef<number[]>([]);
-  const [tasksOpen, setTasksOpen] = useState(
-    () => !window.matchMedia('(max-width: 900px)').matches,
-  );
 
   const era = getEraById(save.eraId);
   const nextEra = getNextEra(era.id);
@@ -45,10 +42,7 @@ export function Home() {
   const claimedCount = OBJECTIVES.filter((objective) =>
     save.claimedObjectives.includes(objective.id),
   ).length;
-  const claimableCount = OBJECTIVES.filter(
-    (objective) =>
-      !save.claimedObjectives.includes(objective.id) && objective.isComplete(save),
-  ).length;
+
 
   useEffect(
     () => () => {
@@ -98,138 +92,113 @@ export function Home() {
         <SceneViewport onSelectProp={setSelectedProp} />
       </div>
 
-      {pendingEvents.length > 0 ? (
-        <button
-          type="button"
-          className="event-ribbon"
-          onClick={() => setSelectedEvent(pendingEvents[0].id)}
-        >
-          <span className="event-ribbon__kicker">时代抉择</span>
-          <span className="event-ribbon__title">{pendingEvents[0].title}</span>
-          <span className="event-ribbon__meta">
-            {pendingEvents.length} 个抉择待处理
-          </span>
-        </button>
-      ) : null}
+      <div
+        className="home__rail"
+        aria-label="文明事务，可左右滑动"
+        onWheel={(event) => {
+          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            event.currentTarget.scrollLeft += event.deltaY;
+          }
+        }}
+      >
+        {pendingEvents.map((event) => (
+          <button
+            type="button"
+            className="home-card home-card--event"
+            key={event.id}
+            onClick={() => setSelectedEvent(event.id)}
+          >
+            <span className="home-card__kicker">时代抉择 · {event.kicker}</span>
+            <strong className="home-card__title">{event.title}</strong>
+            <span className="home-card__desc">{event.desc}</span>
+            <span className="home-card__cta">查看选项 →</span>
+          </button>
+        ))}
 
-      {activeNotable ? (
-        <button
-          type="button"
-          className="notable-ribbon"
-          onClick={() => setSelectedNotable(activeNotable.id)}
-        >
-          <span className="notable-ribbon__seal">名</span>
-          <span className="notable-ribbon__copy">
-            <span className="notable-ribbon__name">
+        {activeNotable ? (
+          <button
+            type="button"
+            className="home-card home-card--notable"
+            onClick={() => setSelectedNotable(activeNotable.id)}
+          >
+            <span className="home-card__kicker">名人来访</span>
+            <strong className="home-card__title">
               {activeNotable.name} · {activeNotable.epithet}
-            </span>
-            <span className="notable-ribbon__meta">有人正在营地停留</span>
-          </span>
-          <span className="notable-ribbon__arrow" aria-hidden="true">→</span>
-        </button>
-      ) : null}
-
-      <aside className={`task-scroll${tasksOpen ? '' : ' is-collapsed'}`}>
-        <button
-          type="button"
-          className="task-scroll__tab"
-          aria-expanded={tasksOpen}
-          aria-controls="home-objectives"
-          onClick={() => setTasksOpen((value) => !value)}
-        >
-          <span>当前目标</span>
-          <span className="task-scroll__tab-right">
-            <span className="mono">
-              {claimableCount > 0
-                ? `${claimableCount} 可领`
-                : `${claimedCount}/${OBJECTIVES.length}`}
-            </span>
-            <span className="task-scroll__chev" aria-hidden="true" />
-          </span>
-        </button>
-
-        {tasksOpen ? (
-          <div className="task-scroll__body" id="home-objectives">
-            <div className="task-scroll__head">
-              <span className="eyebrow">
-                ERA {String(era.id).padStart(2, '0')} · {era.name}
-              </span>
-              <span className="task-scroll__count">
-                {claimedCount} / {OBJECTIVES.length} 已领取
-              </span>
-            </div>
-
-            {OBJECTIVES.map((objective, index) => {
-              const claimed = save.claimedObjectives.includes(objective.id);
-              const complete = objective.isComplete(save);
-              return (
-                <div
-                  className={`objective${claimed ? ' is-claimed' : ''}${
-                    complete && !claimed ? ' is-claimable' : ''
-                  }`}
-                  key={objective.id}
-                >
-                  <span className="objective__no">{claimed ? '✓' : index + 1}</span>
-                  <div className="objective__copy">
-                    <div className="objective__title">{objective.title}</div>
-                    <div className="objective__desc">
-                      {objective.desc} · 奖励 {objective.reward} 求知券
-                    </div>
-                  </div>
-                  {claimed ? (
-                    <span className="objective__claimed">已领取</span>
-                  ) : (
-                    <button
-                      type="button"
-                      className={`btn btn--small ${
-                        complete ? 'btn--gold' : 'btn--ghost'
-                      }`}
-                      onClick={() => {
-                        if (complete) claimObjective(objective.id);
-                        else navigate(objective.target);
-                      }}
-                    >
-                      {complete ? `领 ${objective.reward} 券` : '前往'}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-
-            {era.isPreview ? (
-              <div className="era-preview-note">
-                <span className="eyebrow">阶段完成</span>
-                <strong>{era.name}已经开启</strong>
-                <p>青铜卡池与科技树将在后续阶段展开，馆藏、碎片和蒙昧科技记录均已保留。</p>
-              </div>
-            ) : null}
-
-            <div className="task-scroll__foot">
-              <button
-                type="button"
-                className="task-scroll__link"
-                onClick={() => setShowLibrary(true)}
-              >
-                卡库 · {ownedCards.length} 张
-              </button>
-              <span className="mono">累计 {save.pity.totalPulls} 抽</span>
-            </div>
-          </div>
+            </strong>
+            <span className="home-card__desc">有人正在营地停留，等你听完他的三幕故事。</span>
+            <span className="home-card__cta">前往拜访 →</span>
+          </button>
         ) : null}
-      </aside>
 
-      {canAdvance && nextEra ? (
+        {OBJECTIVES.map((objective, index) => {
+          const claimed = save.claimedObjectives.includes(objective.id);
+          const complete = objective.isComplete(save);
+          return (
+            <article
+              className={`home-card objective-card${claimed ? ' is-claimed' : ''}${
+                complete && !claimed ? ' is-claimable' : ''
+              }`}
+              key={objective.id}
+            >
+              <span className="home-card__kicker">
+                当前目标 · {index + 1}/{OBJECTIVES.length}
+              </span>
+              <h2 className="home-card__title">{objective.title}</h2>
+              <p className="home-card__desc">{objective.desc}</p>
+              <div className="home-card__foot">
+                <span className="home-card__reward">
+                  奖励 {objective.reward} 求知券
+                </span>
+                {claimed ? (
+                  <span className="home-card__done">已领取</span>
+                ) : (
+                  <button
+                    type="button"
+                    className={`btn btn--small ${
+                      complete ? 'btn--gold' : 'btn--ghost'
+                    }`}
+                    onClick={() => {
+                      if (complete) claimObjective(objective.id);
+                      else navigate(objective.target);
+                    }}
+                  >
+                    {complete ? `领取 ${objective.reward} 券` : '前往'}
+                  </button>
+                )}
+              </div>
+            </article>
+          );
+        })}
+
+        {canAdvance && nextEra ? (
+          <button
+            type="button"
+            className="home-card home-card--era"
+            onClick={handleAdvance}
+            disabled={Boolean(transition)}
+          >
+            <span className="home-card__kicker">时代目标已达成</span>
+            <strong className="home-card__title">迈入{nextEra.name}</strong>
+            <span className="home-card__desc">{nextEra.subtitle}</span>
+            <span className="home-card__cta">开启新时代 →</span>
+          </button>
+        ) : null}
+
         <button
           type="button"
-          className="era-advance"
-          onClick={handleAdvance}
-          disabled={Boolean(transition)}
+          className="home-card home-card--library"
+          onClick={() => setShowLibrary(true)}
         >
-          <span>时代目标已达成</span>
-          <strong>迈入{nextEra.name}</strong>
-          <span className="era-advance__arrow" aria-hidden="true">→</span>
+          <span className="home-card__kicker">
+            ERA {String(era.id).padStart(2, '0')} · {era.name}
+          </span>
+          <strong className="home-card__title">卡库 · {ownedCards.length} 张</strong>
+          <span className="home-card__desc">
+            已领取 {claimedCount}/{OBJECTIVES.length} 个目标 · 累计 {save.pity.totalPulls} 抽
+          </span>
+          <span className="home-card__cta">查看全部档案 →</span>
         </button>
-      ) : null}
+      </div>
 
       {transition ? (
         <div
