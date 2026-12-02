@@ -4097,7 +4097,7 @@ a {
   .gacha-portrait-layer {
     display: block;
     position: relative;
-    height: clamp(280px, 46vh, 440px);
+    height: clamp(320px, 54vh, 520px);
     margin: 10px 0 14px;
     overflow: hidden;
   }
@@ -4138,7 +4138,7 @@ a {
   .gacha-portrait-info {
     position: static;
     max-width: 100%;
-    margin: 6px 0 12px auto;
+    margin: 0 0 12px auto;
     text-align: right;
   }
 
@@ -4147,8 +4147,11 @@ a {
   }
 
   .gacha-dock {
+    position: static;
     width: 100%;
-    max-width: 300px;
+    max-width: none;
+    margin: 0 0 18px;
+    transform: none;
   }
 
   .gacha-pity-btn {
@@ -5138,29 +5141,6 @@ a {
     top: calc(var(--hud-h) + 10px);
     min-width: 0;
     width: calc(100% - 24px);
-  }
-
-  .gacha-portrait-info {
-    position: absolute;
-    right: 12px;
-    bottom: 254px;
-    max-width: 72%;
-    margin: 0;
-    text-align: right;
-  }
-
-  .gacha-portrait-info__line {
-    display: none;
-  }
-
-  .gacha-dock {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    left: 12px;
-    width: auto;
-    margin: 0;
-    transform: none;
   }
 
   .gacha-room__portrait {

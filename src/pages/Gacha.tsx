@@ -179,12 +179,14 @@ export function Gacha() {
         </header>
 
         <div className="gacha-stage">
-          <div
-            key={portrait.id}
-            className="gacha-room__portrait"
-            style={{ backgroundImage: `url(${portrait.src})` }}
-            aria-hidden="true"
-          />
+          <div className="gacha-portrait-layer">
+            <div
+              key={portrait.id}
+              className="gacha-room__portrait"
+              style={{ backgroundImage: `url(${portrait.src})` }}
+              aria-hidden="true"
+            />
+          </div>
 
           <div className="gacha-portrait-info">
             <div className="gacha-portrait-info__name">{portrait.name}</div>
