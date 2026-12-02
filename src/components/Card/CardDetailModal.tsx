@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CARD_MAP } from '../../content/cards';
 import {
+  CARD_LEVEL_MULT,
   CARD_TYPE_LABEL,
   CATEGORY_META,
+  MAX_CARD_LEVEL,
   RARITY_META,
   formatRate,
 } from '../../game/types';
@@ -27,6 +29,7 @@ function adoptVerb(type: keyof typeof CARD_TYPE_LABEL): string {
 export function CardDetailModal({ cardId, onClose }: Props) {
   const save = useGameStore((state) => state.save);
   const toggleAdopt = useGameStore((state) => state.toggleAdopt);
+  const upgradeCard = useGameStore((state) => state.upgradeCard);
   const [error, setError] = useState('');
 
   const card = cardId ? CARD_MAP.get(cardId) : undefined;
@@ -57,6 +60,22 @@ export function CardDetailModal({ cardId, onClose }: Props) {
     } else {
       setError('');
     }
+  };
+
+  const upgradeCost = owned
+    ? RARITY_META[card.rarity].upgradeShards * owned.level
+    : 0;
+
+  const handleUpgrade = () => {
+    if (!owned) return;
+    const ok = upgradeCard(card.id);
+    setError(
+      ok
+        ? ''
+        : owned.level >= MAX_CARD_LEVEL
+          ? '这张档案已经精研到最高等级。'
+          : `共鸣碎片不足，精研需要 ${upgradeCost} 枚碎片。`,
+    );
   };
 
   return (
@@ -111,6 +130,15 @@ export function CardDetailModal({ cardId, onClose }: Props) {
               <span className="detail__label">重复转化</span>
               <span>+{rarity.shards} 共鸣碎片</span>
             </div>
+            <div>
+              <span className="detail__label">精研等级</span>
+              <span>
+                Lv.{owned?.level ?? 1}
+                {owned && owned.level < MAX_CARD_LEVEL
+                  ? ` · 产出 ×${CARD_LEVEL_MULT[owned.level]}`
+                  : ' · 已满级'}
+              </span>
+            </div>
           </div>
 
           {synergies.length > 0 ? (
@@ -132,6 +160,16 @@ export function CardDetailModal({ cardId, onClose }: Props) {
                 onClick={handleToggle}
               >
                 {owned.adopted ? '取消采用' : adoptVerb(card.type)}
+              </button>
+              <button
+                type="button"
+                className="btn btn--gold"
+                onClick={handleUpgrade}
+                disabled={owned.level >= MAX_CARD_LEVEL || save.shards < upgradeCost}
+              >
+                {owned.level >= MAX_CARD_LEVEL
+                  ? '精研已满级'
+                  : `精研 · ${upgradeCost} 碎片`}
               </button>
               <span className="detail__status">
                 {owned.adopted

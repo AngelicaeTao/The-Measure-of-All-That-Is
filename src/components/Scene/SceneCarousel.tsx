@@ -1,0 +1,278 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getEraById } from '../../content/eras';
+import { getRelic } from '../../content/relics';
+import { RELIC_STAGE_MAX } from '../../game/types';
+import { useGameStore } from '../../game/store';
+import { ChapterBackdrop } from './ChapterBackdrop';
+
+type Props = {
+  canAdvance: boolean;
+  onAdvance: () => void;
+  onSelectProp: (propId: string) => void;
+  onInvestigate: (relicId: string) => void;
+};
+
+type Chapter = {
+  id: string;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  note: string;
+  relicId: string;
+  propId: string;
+  propLabel: string;
+};
+
+const CHAPTERS: Record<number, Chapter[]> = {
+  1: [
+    {
+      id: 'hearth',
+      kicker: '第一幕 · 火塘边',
+      title: '长夜被围成一圈',
+      subtitle: '火、语言与第一件工具',
+      body:
+        '火塘是蒙昧时代最早的房间。人们把猎物、石块与故事一起带回这里，在火光的边界内交换经验。谁记得哪种石头更容易打制，谁就掌握了明天。',
+      note: '观察笔记：灰烬层越厚，说明这里被反复使用；可预期的火，比偶然的火更重要。',
+      relicId: 'relic_hearth',
+      propId: 'fire',
+      propLabel: '查看篝火档案',
+    },
+    {
+      id: 'river',
+      kicker: '第二幕 · 水与路',
+      title: '河流成为可以往返的道路',
+      subtitle: '独木舟、渔猎与交换',
+      body:
+        '河水带来鱼群，也带来陌生人。独木舟把一段危险的河岸变成两个可以互相到达的营地。交换的不只是食物，还有说法、手艺与对远方的想象。',
+      note: '观察笔记：船底的砂砾来自上游，说明人类的活动范围早已超出脚步所能丈量。',
+      relicId: 'relic_river',
+      propId: 'canoe',
+      propLabel: '查看独木舟档案',
+    },
+    {
+      id: 'stars',
+      kicker: '第三幕 · 时间之上',
+      title: '把天空搬到了地上',
+      subtitle: '月相、立石与最初的历法',
+      body:
+        '当人们发现月亮会定期圆缺、太阳会定期南北移动，时间第一次拥有了可以被预期的形状。立石与刻痕把这种预期固定下来，让播种与迁徙不再只靠运气。',
+      note: '观察笔记：立石缺口指向月亮最北与最南的方位；天空的变化，被写进了地面的秩序。',
+      relicId: 'relic_stars',
+      propId: 'moonStones',
+      propLabel: '查看立石档案',
+    },
+  ],
+  2: [
+    {
+      id: 'forge',
+      kicker: '第一幕 · 炉火',
+      title: '配方第一次比力气更值钱',
+      subtitle: '铜、锡与可控的高温',
+      body:
+        '炉膛里的温度被风箱一点点推高，铜与锡按比例熔合，冷却后比两者都更坚硬。工匠开始记住数字，也开始保守秘密：谁掌握配比，谁就掌握订单与权力。',
+      note: '观察笔记：炉壁的烧结色深浅不一，说明火候曾被反复调整，而不是一次偶然的发现。',
+      relicId: 'relic_forge',
+      propId: 'furnace',
+      propLabel: '查看冶铜炉档案',
+    },
+    {
+      id: 'city',
+      kicker: '第二幕 · 城门',
+      title: '一道门槛，划出了内外',
+      subtitle: '城墙、道路与可计量的货物',
+      body:
+        '城墙挡住劫掠，也挡住逃逸；城门收纳税收，也收纳身份。车轮与道路把远处的粮食运进来，把城里的法令运出去。城市第一次成为可以计算的机器。',
+      note: '观察笔记：城门基石刻着容量与重量，进出的是人，被记录的却是货物与额度。',
+      relicId: 'relic_city',
+      propId: 'gate',
+      propLabel: '查看城门档案',
+    },
+    {
+      id: 'temple',
+      kicker: '第三幕 · 泥板与神庙',
+      title: '文字落地，承诺便不能收回',
+      subtitle: '账目、法典与时间的保管者',
+      body:
+        '神庙同时是仓库、法庭与档案馆。泥板记下交付、违约与历法，把口头的承诺变成可以指认的证据。文明从此不只是一群人，而是一套可以被继承的记录。',
+      note: '观察笔记：同一块泥板上，粮食的数量与违约的后果并置——记账与立法原本是同一种技术。',
+      relicId: 'relic_temple',
+      propId: 'tablet',
+      propLabel: '查看泥板档案',
+    },
+  ],
+};
+
+export function SceneCarousel({
+  canAdvance,
+  onAdvance,
+  onSelectProp,
+  onInvestigate,
+}: Props) {
+  const save = useGameStore((state) => state.save);
+  const era = getEraById(save.eraId);
+  const chapters = CHAPTERS[era.id] ?? CHAPTERS[1];
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+
+  const goTo = useCallback((next: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const clamped = Math.max(0, Math.min(chapters.length - 1, next));
+    track.scrollTo({ left: clamped * track.clientWidth, behavior: 'smooth' });
+    setIndex(clamped);
+  }, [chapters.length]);
+
+  useEffect(() => {
+    setIndex(0);
+    const track = trackRef.current;
+    if (track) track.scrollTo({ left: 0, behavior: 'auto' });
+  }, [era.id]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const onScroll = () => {
+      const width = track.clientWidth || 1;
+      const next = Math.round(track.scrollLeft / width);
+      setIndex(Math.max(0, Math.min(chapters.length - 1, next)));
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    return () => track.removeEventListener('scroll', onScroll);
+  }, [chapters.length]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(index + 1);
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(index - 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [goTo, index]);
+
+  return (
+    <section className="scene-carousel" aria-label={`${era.name}文明视窗`}>
+      <div className="scene-carousel__track" ref={trackRef}>
+        {chapters.map((chapter, chapterIndex) => {
+          const relic = getRelic(chapter.relicId);
+          const stage = save.relicProgress[chapter.relicId] ?? 0;
+          return (
+            <article
+              className="chapter"
+              key={chapter.id}
+              aria-label={chapter.title}
+            >
+              <div className="chapter__art">
+                <ChapterBackdrop eraId={era.id} chapter={chapter.id} />
+              </div>
+              <div className="chapter__shade" aria-hidden="true" />
+
+              <div className="chapter__content">
+                <span className="chapter__kicker">{chapter.kicker}</span>
+                <h1 className="chapter__title">{chapter.title}</h1>
+                <p className="chapter__subtitle">{chapter.subtitle}</p>
+                <p className="chapter__body">{chapter.body}</p>
+                <p className="chapter__note">{chapter.note}</p>
+
+                <div className="chapter__actions">
+                  <button
+                    type="button"
+                    className="chapter__chip"
+                    onClick={() => onSelectProp(chapter.propId)}
+                  >
+                    <span className="chapter__chip-dot" aria-hidden="true" />
+                    {chapter.propLabel}
+                  </button>
+
+                  {relic ? (
+                    <button
+                      type="button"
+                      className={`chapter__relic${stage >= RELIC_STAGE_MAX ? ' is-done' : ''}`}
+                      onClick={() => onInvestigate(chapter.relicId)}
+                      disabled={stage >= RELIC_STAGE_MAX}
+                    >
+                      <span className="chapter__relic-name">
+                        遗物调查 · {relic.name}
+                      </span>
+                      <span className="chapter__relic-pips" aria-hidden="true">
+                        {Array.from({ length: RELIC_STAGE_MAX }).map((_, i) => (
+                          <i key={i} className={i < stage ? 'is-filled' : ''} />
+                        ))}
+                      </span>
+                      <span className="chapter__relic-state">
+                        {stage >= RELIC_STAGE_MAX
+                          ? '已记录'
+                          : `第 ${stage + 1} / ${RELIC_STAGE_MAX} 阶段`}
+                      </span>
+                    </button>
+                  ) : null}
+                </div>
+
+                {chapterIndex === chapters.length - 1 && canAdvance ? (
+                  <button
+                    type="button"
+                    className="chapter__advance"
+                    onClick={onAdvance}
+                  >
+                    <span>时代目标已达成</span>
+                    <strong>迈入青铜时代</strong>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="scene-carousel__index" aria-label="章节索引">
+        {chapters.map((chapter, chapterIndex) => (
+          <button
+            key={chapter.id}
+            type="button"
+            className={`scene-carousel__dot${chapterIndex === index ? ' is-active' : ''}`}
+            onClick={() => goTo(chapterIndex)}
+            aria-label={`第 ${chapterIndex + 1} 幕：${chapter.title}`}
+            aria-current={chapterIndex === index ? 'true' : undefined}
+          >
+            <span />
+          </button>
+        ))}
+        <span className="scene-carousel__count mono">
+          0{index + 1} / 0{chapters.length}
+        </span>
+      </div>
+
+      <div className="scene-carousel__nav">
+        <button
+          type="button"
+          className="scene-carousel__arrow"
+          onClick={() => goTo(index - 1)}
+          disabled={index === 0}
+          aria-label="上一幕"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          className="scene-carousel__arrow"
+          onClick={() => goTo(index + 1)}
+          disabled={index === chapters.length - 1}
+          aria-label="下一幕"
+        >
+          ›
+        </button>
+      </div>
+
+      <div className="scene-carousel__hint mono">
+        左右滑动 · 共 {chapters.length} 幕
+      </div>
+    </section>
+  );
+}

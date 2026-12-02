@@ -1,5 +1,6 @@
 import type {
   Category,
+  ChronicleEntry,
   Halls,
   OfflineReport,
   OwnedCard,
@@ -41,6 +42,7 @@ export function createNewSave(now: number = Date.now()): SaveV1 {
     resources: emptyResources(),
     tickets: 30,
     shards: 0,
+    scrolls: 0,
     cards: {},
     eraId: 1,
     litNodesByEra: { '1': [] },
@@ -54,6 +56,11 @@ export function createNewSave(now: number = Date.now()): SaveV1 {
       newbieTenUsed: false,
       fireGiftUsed: false,
     },
+    supplyAt: 0,
+    relicProgress: {},
+    chronicle: [],
+    commissions: {},
+    notablesMet: [],
     lastSeenAt: now,
     settings: {
       reducedMotion: 'auto',
@@ -145,6 +152,51 @@ function sanitizeClaimedObjectives(raw: unknown): string[] {
   return [...new Set(raw.filter((id): id is string => typeof id === 'string'))];
 }
 
+function sanitizeRelicProgress(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {};
+  const result: Record<string, number> = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    const stage = Math.floor(safeNumber(value, 0, 0, 3));
+    if (stage > 0) result[id] = stage;
+  }
+  return result;
+}
+
+function sanitizeStringMap(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object') return {};
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === 'string') result[key] = value;
+  }
+  return result;
+}
+
+function sanitizeChronicle(raw: unknown): ChronicleEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+    .flatMap((item) => {
+      if (typeof item.id !== 'string' || typeof item.title !== 'string') return [];
+      const at = safeNumber(item.at, 0);
+      const kind = typeof item.kind === 'string' ? item.kind : 'era';
+      return [
+        {
+          id: item.id,
+          at,
+          kind: kind as ChronicleEntry['kind'],
+          title: item.title,
+          text: typeof item.text === 'string' ? item.text : '',
+        },
+      ];
+    })
+    .slice(-80);
+}
+
+function sanitizeStringList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((id): id is string => typeof id === 'string'))];
+}
+
 export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
   const base = createNewSave(now);
   if (!raw || typeof raw !== 'object') return base;
@@ -170,12 +222,18 @@ export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
     resources: sanitizeResources(obj.resources),
     tickets: Math.floor(safeNumber(obj.tickets, base.tickets)),
     shards: Math.floor(safeNumber(obj.shards, 0)),
+    scrolls: Math.floor(safeNumber(obj.scrolls, 0)),
     cards: sanitizeCards(obj.cards),
     eraId,
     litNodesByEra,
     claimedObjectives,
     halls: sanitizeHalls(obj.halls),
     pity: sanitizePity(obj.pity),
+    supplyAt: safeNumber(obj.supplyAt, 0),
+    relicProgress: sanitizeRelicProgress(obj.relicProgress),
+    chronicle: sanitizeChronicle(obj.chronicle),
+    commissions: sanitizeStringMap(obj.commissions),
+    notablesMet: sanitizeStringList(obj.notablesMet),
     lastSeenAt: safeNumber(obj.lastSeenAt, base.lastSeenAt),
     settings: { reducedMotion },
   };

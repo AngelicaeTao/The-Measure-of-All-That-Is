@@ -27,8 +27,7 @@ export const ERA2: Era = {
     accent: '#83b49c',
   },
   baseProduction: { k: 3, m: 2, i: 1 },
-  nodeTarget: 0,
-  isPreview: true,
+  nodeTarget: 6,
 };
 
 export const ERAS: Era[] = [ERA1, ERA2];

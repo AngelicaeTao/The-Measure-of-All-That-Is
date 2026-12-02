@@ -237,6 +237,23 @@ export type HallState = {
 
 export type Halls = Record<Category, HallState>;
 
+export type ChronicleKind =
+  | 'era'
+  | 'relic'
+  | 'notable'
+  | 'commission'
+  | 'tech'
+  | 'cards'
+  | 'supply';
+
+export type ChronicleEntry = {
+  id: string;
+  at: number;
+  kind: ChronicleKind;
+  title: string;
+  text: string;
+};
+
 export type SaveV1 = {
   version: 1;
   savedAt: number;
@@ -244,12 +261,18 @@ export type SaveV1 = {
   resources: Resources;
   tickets: number;
   shards: number;
+  scrolls: number;
   cards: Record<string, OwnedCard>;
   eraId: number;
   litNodesByEra: Record<string, string[]>;
   claimedObjectives: string[];
   halls: Halls;
   pity: PityState;
+  supplyAt: number;
+  relicProgress: Record<string, number>;
+  chronicle: ChronicleEntry[];
+  commissions: Record<string, string>;
+  notablesMet: string[];
   lastSeenAt: number;
   settings: {
     reducedMotion: 'auto' | 'on' | 'off';
@@ -273,6 +296,11 @@ export const HALL_SLOTS = 3;
 export const PULL_COST = 1;
 export const MAX_OFFLINE_SECONDS = 8 * 60 * 60;
 export const OFFLINE_EFFICIENCY = 0.5;
+export const SUPPLY_TICKETS = 30;
+export const SUPPLY_COOLDOWN_MS = 8 * 60 * 60 * 1000;
+export const RELIC_STAGE_MAX = 3;
+export const SCROLL_MERGE_COST = 3;
+export const MAX_CARD_LEVEL = 5;
 
 export const CARD_LEVEL_MULT = [1, 1.25, 1.5, 1.8, 2.2];
 export const HALL_LEVEL_MULT = [1, 1.15, 1.3, 1.5, 1.7];

@@ -235,6 +235,92 @@ function CircleArt(): ReactElement {
   );
 }
 
+function FurnaceArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M18 84 L82 84" />
+      <path d="M26 84 C22 56 32 32 50 24 C68 32 78 56 74 84 Z" fill="currentColor" fillOpacity="0.1" />
+      <path d="M40 84 C38 66 44 56 50 52 C56 56 62 66 60 84 Z" fill="currentColor" fillOpacity="0.22" />
+      <path d="M50 20 L50 10 M38 24 L32 16 M62 24 L68 16" opacity="0.55" />
+      <circle cx="40" cy="16" r="2" fill="currentColor" stroke="none" opacity="0.5" />
+    </g>
+  );
+}
+
+function WheelArt(): ReactElement {
+  return (
+    <g {...line}>
+      <circle cx="50" cy="50" r="32" />
+      <circle cx="50" cy="50" r="7" fill="currentColor" fillOpacity="0.2" />
+      <path d="M50 18 L50 82 M18 50 L82 50 M27 27 L73 73 M73 27 L27 73" strokeWidth="1.8" opacity="0.75" />
+      <path d="M12 88 L88 88" opacity="0.4" />
+    </g>
+  );
+}
+
+function TabletArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M26 86 L28 20 C40 14 60 14 72 20 L74 86 Z" fill="currentColor" fillOpacity="0.1" />
+      <path d="M38 32 L38 74 M46 30 L46 76 M54 30 L54 76 M62 32 L62 74" strokeWidth="1.8" opacity="0.7" />
+      <path d="M36 44 L44 44 M48 40 L60 40 M36 56 L44 56 M48 52 L62 52" strokeWidth="1.6" opacity="0.5" />
+      <path d="M20 88 L80 88" opacity="0.4" />
+    </g>
+  );
+}
+
+function GateArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M14 86 L86 86" />
+      <path d="M22 86 L22 30 L34 22 L46 30 L46 86" fill="currentColor" fillOpacity="0.08" />
+      <path d="M78 86 L78 30 L66 22 L54 30 L54 86" fill="currentColor" fillOpacity="0.08" />
+      <path d="M46 38 L54 38 L54 86 L46 86 Z" fill="currentColor" fillOpacity="0.22" />
+      <path d="M30 48 L38 48 M62 48 L70 48" opacity="0.6" />
+      <path d="M50 22 L50 10" opacity="0.5" />
+    </g>
+  );
+}
+
+function CalendarArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M32 86 L34 18 C42 12 58 12 66 18 L68 86 Z" fill="currentColor" fillOpacity="0.1" />
+      <circle cx="50" cy="40" r="12" />
+      <path d="M38 58 L62 58 M38 66 L62 66 M38 74 L62 74" strokeWidth="1.8" opacity="0.6" />
+      <path d="M24 86 L76 86" opacity="0.45" />
+      <path d="M72 26 L80 18 M80 26 L72 18" opacity="0.5" />
+    </g>
+  );
+}
+
+function ScalesArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M50 16 L50 78" />
+      <path d="M24 26 L76 26" />
+      <path d="M24 26 L14 52 H34 Z" fill="currentColor" fillOpacity="0.12" />
+      <path d="M76 26 L66 52 H86 Z" fill="currentColor" fillOpacity="0.12" />
+      <path d="M34 78 L66 78" />
+      <circle cx="50" cy="16" r="4" fill="currentColor" fillOpacity="0.3" />
+    </g>
+  );
+}
+
+function CaravanArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M12 84 L88 84" opacity="0.45" />
+      <path d="M18 80 L22 52 C14 42 26 30 38 34 C46 36 48 48 44 54 L48 80" />
+      <path d="M22 52 C18 36 30 24 40 30" />
+      <path d="M52 80 L56 56 C50 46 62 36 72 40 C79 43 80 52 76 58 L80 80" />
+      <path d="M56 56 C52 42 63 33 72 37" />
+      <circle cx="38" cy="46" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="72" cy="50" r="1.6" fill="currentColor" stroke="none" />
+    </g>
+  );
+}
+
 const ART: Record<string, () => ReactElement> = {
   flame: FlameArt,
   tally: TallyArt,
@@ -252,6 +338,13 @@ const ART: Record<string, () => ReactElement> = {
   mask: MaskArt,
   stones: StonesArt,
   circle: CircleArt,
+  furnace: FurnaceArt,
+  wheel: WheelArt,
+  tablet: TabletArt,
+  gate: GateArt,
+  calendar: CalendarArt,
+  scales: ScalesArt,
+  caravan: CaravanArt,
 };
 
 export function CardArt({ art }: Props) {

@@ -27,7 +27,18 @@ const ROOT_X = 300;
 const SECOND_X = 640;
 const CROSS_X = 1000;
 
+const ERA2_POS: Record<string, { x: number; y: number }> = {
+  n2_01: { x: 280, y: 70 },
+  n2_02: { x: 430, y: 160 },
+  n2_03: { x: 430, y: 250 },
+  n2_04: { x: 640, y: 70 },
+  n2_05: { x: 640, y: 160 },
+  n2_06: { x: 980, y: 210 },
+};
+
 function nodePosition(node: TechNode): { x: number; y: number } {
+  const override = ERA2_POS[node.id];
+  if (override) return override;
   const crossY = node.id === 'n1_09' ? 115 : 295;
   if (node.lane === 'cross') {
     return { x: CROSS_X, y: crossY };

@@ -4,6 +4,7 @@ import { PORTRAITS } from '../content/portraits';
 import {
   RARITIES,
   RARITY_META,
+  SUPPLY_COOLDOWN_MS,
   formatAmount,
   formatRate,
   type PullResult,
@@ -35,6 +36,7 @@ export function Gacha() {
   const lastPull = useGameStore((state) => state.lastPull);
   const lastGift = useGameStore((state) => state.lastGift);
   const clearPull = useGameStore((state) => state.clearPull);
+  const claimSupply = useGameStore((state) => state.claimSupply);
 
   const [message, setMessage] = useState('');
   const [showRates, setShowRates] = useState(false);
@@ -73,6 +75,8 @@ export function Gacha() {
       ),
     },
   ];
+
+  const supplyReady = Date.now() - save.supplyAt >= SUPPLY_COOLDOWN_MS;
 
   useEffect(() => {
     if (lastPull.length > 0) {
@@ -117,6 +121,15 @@ export function Gacha() {
     setMuted(toggleSfxMuted());
   };
 
+  const handleSupply = () => {
+    const granted = claimSupply();
+    setMessage(
+      granted > 0
+        ? `档案馆补给 ${granted} 张求知券，已入库。`
+        : '补给尚未整理完毕，每 8 小时可领取一次。',
+    );
+  };
+
   return (
     <div className="gacha-room">
       <div className="gacha-room__veil" aria-hidden="true" />
@@ -140,6 +153,14 @@ export function Gacha() {
                 aria-pressed={!muted}
               >
                 音效 {muted ? '关' : '开'}
+              </button>
+              <button
+                type="button"
+                className="chip chip--gold gacha-supply"
+                onClick={handleSupply}
+                disabled={!supplyReady}
+              >
+                {supplyReady ? '领补给 · 30 券' : '补给整理中'}
               </button>
             </div>
           </div>

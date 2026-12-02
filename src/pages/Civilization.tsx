@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import { ALL_CARDS } from '../content/cards';
+import { COMMISSIONS, isCommissionClaimed } from '../content/commissions';
 import { getEraNodes } from '../game/techTree';
 import {
   CATEGORIES,
@@ -22,6 +23,7 @@ import { CardDetailModal } from '../components/Card/CardDetailModal';
 export function Civilization() {
   const save = useGameStore((state) => state.save);
   const adoptOptimal = useGameStore((state) => state.adoptOptimal);
+  const claimCommission = useGameStore((state) => state.claimCommission);
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
   const [openHall, setOpenHall] = useState<Category | null>(null);
   const [notice, setNotice] = useState('');
@@ -143,6 +145,67 @@ export function Civilization() {
         <p className="hint-text">
           观测台外部只显示殿堂产量与占用槽位；采用、撤下与档案详情都在抽屉里完成。协同卡同时采用时额外 ×1.5。
         </p>
+
+        <section className="commission-board">
+          <div className="commission-board__head">
+            <div>
+              <div className="eyebrow">COMMISSIONS · 四院委托</div>
+              <h2 className="commission-board__title">今日的托付</h2>
+            </div>
+            <span className="mono">
+              已完成{' '}
+              {
+                COMMISSIONS.filter(
+                  (commission) =>
+                    commission.isComplete(save) &&
+                    isCommissionClaimed(save, commission.id),
+                ).length
+              }{' '}
+              / {COMMISSIONS.length}
+            </span>
+          </div>
+
+          <div className="commission-board__grid">
+            {COMMISSIONS.map((commission) => {
+              const meta = CATEGORY_META[commission.category];
+              const complete = commission.isComplete(save);
+              const claimed = isCommissionClaimed(save, commission.id);
+              return (
+                <div
+                  className={`commission${claimed ? ' is-claimed' : ''}${
+                    complete && !claimed ? ' is-ready' : ''
+                  }`}
+                  key={commission.id}
+                  style={{ '--hall-color': meta.color } as CSSProperties}
+                >
+                  <div className="commission__head">
+                    <span className="commission__hall">{meta.hall}</span>
+                    <span className="commission__state">
+                      {claimed ? '已交付' : complete ? '可交付' : '进行中'}
+                    </span>
+                  </div>
+                  <div className="commission__title">{commission.title}</div>
+                  <p className="commission__desc">{commission.desc}</p>
+                  <div className="commission__foot">
+                    <span className="mono">
+                      {commission.reward.tickets} 券 · {commission.reward.shards} 碎片
+                    </span>
+                    <button
+                      type="button"
+                      className={`btn btn--small ${
+                        complete && !claimed ? 'btn--gold' : 'btn--ghost'
+                      }`}
+                      disabled={!complete || claimed}
+                      onClick={() => claimCommission(commission.id)}
+                    >
+                      {claimed ? '已领' : complete ? '领取' : '未完成'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
       <HallDrawer

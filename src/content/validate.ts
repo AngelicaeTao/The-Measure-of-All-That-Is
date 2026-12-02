@@ -30,10 +30,17 @@ export function validateContent(): string[] {
     }
   }
 
-  for (const category of CATEGORIES) {
-    const count = ALL_CARDS.filter((card) => card.category === category).length;
-    if (count !== 4) {
-      errors.push(`门类 ${category} 的样张数量应为 4，实际 ${count}`);
+  for (const eraId of [1, 2]) {
+    const expected = eraId === 1 ? 4 : 3;
+    for (const category of CATEGORIES) {
+      const count = ALL_CARDS.filter(
+        (card) => card.era === eraId && card.category === category,
+      ).length;
+      if (count !== expected) {
+        errors.push(
+          `ERA${eraId} 门类 ${category} 的样张数量应为 ${expected}，实际 ${count}`,
+        );
+      }
     }
   }
 

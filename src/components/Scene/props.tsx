@@ -310,6 +310,132 @@ function AltarDance({ lit }: SceneArtProps): ReactElement {
   );
 }
 
+function Furnace({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-54 0 L54 0" />
+      <path d="M-46 0 C-52 -46 -34 -78 0 -92 C34 -78 52 -46 46 0 Z" fill={dark} fillOpacity="0.42" />
+      <path d="M-14 0 C-18 -22 -12 -34 0 -40 C12 -34 18 -22 14 0 Z" fill={rust} fillOpacity="0.5" />
+      <path d="M-6 0 C-8 -14 -4 -22 0 -26 C4 -22 8 -14 6 0 Z" fill={gold} fillOpacity={lit ? 0.95 : 0.55} />
+      <path d="M-36 -96 L-28 -112 M-8 -102 L-4 -122 M22 -96 L18 -116" stroke={gold} strokeOpacity="0.5" />
+      {lit ? (
+        <>
+          <circle cx="-12" cy="-116" r="3" fill={goldLight} stroke="none" className="spark" />
+          <circle cx="14" cy="-132" r="2.4" fill={goldLight} stroke="none" className="spark" />
+        </>
+      ) : null}
+    </g>
+  );
+}
+
+function Wheel({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <circle cx="0" cy="-44" r="42" fill={dark} fillOpacity="0.2" />
+      <circle cx="0" cy="-44" r="42" />
+      <circle cx="0" cy="-44" r="8" fill={gold} fillOpacity={lit ? 0.7 : 0.35} />
+      <path d="M0 -86 L0 -2 M-42 -44 L42 -44 M-30 -74 L30 -14 M30 -74 L-30 -14" strokeWidth="2.6" opacity="0.85" />
+      <path d="M-52 0 L52 0" opacity="0.5" />
+    </g>
+  );
+}
+
+function Tablet({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-40 0 L-36 -84 C-14 -94 14 -94 36 -84 L40 0 Z" fill={dark} fillOpacity="0.35" />
+      <path d="M-24 -68 L-24 -20 M-12 -72 L-12 -16 M0 -74 L0 -18 M12 -72 L12 -16 M24 -68 L24 -22" strokeWidth="2.2" opacity="0.8" />
+      <path d="M-20 -56 L-8 -56 M-4 -52 L16 -52 M-20 -40 L4 -40 M8 -36 L22 -36 M-20 -26 L-4 -26" strokeWidth="2" opacity="0.6" />
+      {lit ? <circle cx="0" cy="-88" r="4" fill={goldLight} stroke="none" /> : null}
+    </g>
+  );
+}
+
+function Gate({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-70 0 L70 0" />
+      <path d="M-64 0 L-64 -92 L-40 -104 L-16 -92 L-16 0" fill={dark} fillOpacity="0.4" />
+      <path d="M64 0 L64 -92 L40 -104 L16 -92 L16 0" fill={dark} fillOpacity="0.4" />
+      <path d="M-16 -74 L16 -74 L16 0 L-16 0 Z" fill={dark} fillOpacity="0.55" />
+      <path d="M-16 -92 L16 -92" strokeWidth="6" />
+      <path d="M-52 -58 L-28 -58 M28 -58 L52 -58" opacity="0.55" />
+      <path d="M-6 -40 L6 -40 M-6 -26 L6 -26" opacity="0.7" />
+      {lit ? <path d="M0 -104 L0 -122 M-8 -114 L8 -114" stroke={gold} /> : null}
+    </g>
+  );
+}
+
+function CalendarStone({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-30 0 L-26 -108 C-10 -118 10 -118 26 -108 L30 0 Z" fill={dark} fillOpacity="0.36" />
+      <circle cx="0" cy="-76" r="18" strokeWidth="3" opacity="0.9" />
+      <path d="M-20 -46 L20 -46 M-20 -38 L20 -38 M-20 -30 L20 -30" strokeWidth="2" opacity="0.6" />
+      <path d="M0 -94 L0 -122" stroke={gold} strokeWidth="3" opacity={lit ? 0.9 : 0.5} />
+      <path d="M-46 0 L46 0" opacity="0.5" />
+    </g>
+  );
+}
+
+function Well({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-46 0 C-46 -22 -24 -32 0 -32 C24 -32 46 -22 46 0 Z" fill={dark} fillOpacity="0.4" />
+      <path d="M-46 0 C-46 -22 -24 -32 0 -32 C24 -32 46 -22 46 0" />
+      <path d="M-34 -34 L-34 -78 L34 -78 L34 -34" strokeWidth="3" opacity="0.9" />
+      <path d="M-40 -78 L0 -96 L40 -78" fill={dark} fillOpacity="0.3" />
+      <path d="M0 -78 L0 -40" strokeWidth="2" opacity={lit ? 0.9 : 0.5} />
+      <path d="M-8 -44 L8 -44" strokeWidth="2" opacity="0.7" />
+    </g>
+  );
+}
+
+function Plow({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-56 0 L56 0" opacity="0.55" />
+      <path d="M-48 -6 L20 -58" strokeWidth="5" />
+      <path d="M20 -58 L44 -34" strokeWidth="5" />
+      <path d="M36 -30 L52 -14 L34 -8 Z" fill={gold} fillOpacity={lit ? 0.65 : 0.4} />
+      <path d="M-44 -14 L-24 -30" strokeWidth="2.4" opacity="0.7" />
+      <path d="M-12 -62 L-4 -76 M8 -70 L16 -84" strokeWidth="2" opacity="0.5" />
+    </g>
+  );
+}
+
+function Stele({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-30 0 L-28 -96 C-12 -108 12 -108 28 -96 L30 0 Z" fill={dark} fillOpacity="0.38" />
+      <path d="M-14 -80 L-14 -12 M-4 -84 L-4 -12 M6 -82 L6 -12 M16 -78 L16 -12" strokeWidth="2" opacity="0.55" />
+      <path d="M-18 -64 L18 -64 M-18 -48 L18 -48 M-18 -32 L18 -32" strokeWidth="2" opacity="0.5" />
+      <circle cx="0" cy="-92" r="5" fill={gold} fillOpacity={lit ? 0.8 : 0.45} stroke="none" />
+      <path d="M-42 0 L42 0" opacity="0.45" />
+    </g>
+  );
+}
+
+function Caravan({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-60 0 L60 0" opacity="0.5" />
+      <g opacity="0.95">
+        <path d="M-46 0 L-40 -20 C-46 -28 -34 -40 -22 -36 C-14 -34 -12 -22 -16 -16 L-12 0" />
+        <path d="M-40 -20 C-44 -34 -32 -46 -22 -40" />
+        <path d="M-34 -4 L-34 0 M-22 -4 L-22 0" strokeWidth="2.6" />
+      </g>
+      <g opacity="0.9">
+        <path d="M14 0 L20 -18 C14 -28 28 -38 40 -34 C48 -32 50 -20 46 -14 L50 0" />
+        <path d="M20 -18 C16 -34 28 -44 38 -38" />
+        <path d="M26 -4 L26 0 M40 -4 L40 0" strokeWidth="2.6" />
+      </g>
+      <rect x="-6" y="-26" width="12" height="12" rx="2" fill={gold} fillOpacity={lit ? 0.55 : 0.3} />
+      <path d="M-2 -26 L-4 -34 M4 -26 L6 -34" strokeWidth="2" opacity="0.5" />
+    </g>
+  );
+}
+
 export const SCENE_ART: Record<
   string,
   (props: SceneArtProps) => ReactElement
@@ -328,4 +454,13 @@ export const SCENE_ART: Record<
   crowdGoods: CrowdGoods,
   totemMask: TotemMask,
   altarDance: AltarDance,
+  furnace: Furnace,
+  wheel: Wheel,
+  tablet: Tablet,
+  gate: Gate,
+  calendar: CalendarStone,
+  well: Well,
+  plow: Plow,
+  stele: Stele,
+  caravan: Caravan,
 };

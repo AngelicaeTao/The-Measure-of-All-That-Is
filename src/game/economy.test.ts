@@ -61,15 +61,15 @@ describe('economy', () => {
     expect(production.total.k).toBeCloseTo(54.6, 5);
   });
 
-  it('computes civilization score out of 54 for the M2 sample', () => {
+  it('computes civilization score out of the full card pool', () => {
     const save = createNewSave(1_000);
     for (const card of ALL_CARDS) {
       save.cards[card.id] = owned(true);
     }
     save.litNodesByEra['1'] = ['n1_01', 'n1_03', 'n1_05', 'n1_07', 'n1_09', 'n1_10'];
     const score = getCivilizationScore(save);
-    expect(score.adoptedCount).toBe(16);
-    expect(score.score).toBeCloseTo(54, 5);
+    expect(score.adoptedCount).toBe(ALL_CARDS.length);
+    expect(score.score).toBeCloseTo(66, 5);
     expect(score.percent).toBeCloseTo(100, 5);
   });
 

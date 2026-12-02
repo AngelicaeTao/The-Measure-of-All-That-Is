@@ -5,7 +5,7 @@ import {
   formatAmount,
   type Category,
 } from '../../game/types';
-import { getHallProduction, getHallSlots } from '../../game/economy';
+import { getHallProduction, getHallSlots, getHallUpgradeCost } from '../../game/economy';
 import { useGameStore } from '../../game/store';
 import { navigate } from '../../hooks/useHashRoute';
 import { CardFrame } from '../Card/CardFrame';
@@ -19,6 +19,7 @@ type Props = {
 export function HallDrawer({ category, onClose, onSelectCard }: Props) {
   const save = useGameStore((state) => state.save);
   const toggleAdopt = useGameStore((state) => state.toggleAdopt);
+  const upgradeHall = useGameStore((state) => state.upgradeHall);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -94,6 +95,39 @@ export function HallDrawer({ category, onClose, onSelectCard }: Props) {
           <span>知识 {formatAmount(production.k)}/s</span>
           <span>材料 {formatAmount(production.m)}/s</span>
           <span>影响力 {formatAmount(production.i)}/s</span>
+        </div>
+
+        <div className="hall-drawer__upgrade">
+          <div className="hall-drawer__upgrade-copy">
+            <strong>扩建观测台</strong>
+            <span>
+              Lv.{save.halls[category].level}
+              {save.halls[category].level < 5
+                ? ` → Lv.${save.halls[category].level + 1} · 应用位 +1`
+                : ' · 已达最高等级'}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="btn btn--gold btn--small"
+            disabled={save.halls[category].level >= 5}
+            onClick={() => {
+              const ok = upgradeHall(category);
+              setError(
+                ok
+                  ? ''
+                  : '扩建失败：需要更多知识或材料，或已达最高等级。',
+              );
+            }}
+          >
+            {save.halls[category].level >= 5
+              ? '已满级'
+              : `消耗 ${formatAmount(
+                  getHallUpgradeCost(save.halls[category].level).k,
+                )} 知识 / ${formatAmount(
+                  getHallUpgradeCost(save.halls[category].level).m,
+                )} 材料`}
+          </button>
         </div>
 
         <section className="hall-drawer__section">

@@ -1,18 +1,32 @@
 import { create } from 'zustand';
 import type {
+  ChronicleEntry,
+  ChronicleKind,
   OfflineReport,
   OwnedCard,
   PityState,
   PullResult,
   SaveV1,
 } from './types';
-import { PULL_COST, RARITY_META } from './types';
+import {
+  MAX_CARD_LEVEL,
+  PULL_COST,
+  RELIC_STAGE_MAX,
+  RARITY_META,
+  SCROLL_MERGE_COST,
+  SUPPLY_COOLDOWN_MS,
+  SUPPLY_TICKETS,
+} from './types';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
+import { COMMISSION_MAP, isCommissionClaimed, todayKey } from '../content/commissions';
+import { getNotable } from '../content/notables';
+import { getRelic } from '../content/relics';
 import { createSeed, mulberry32, type Rng } from './rng';
 import { drawCards } from './gacha';
 import {
   addResources,
   getHallSlots,
+  getHallUpgradeCost,
   getOptimalAdoption,
   getProduction,
   scaleResources,
@@ -27,6 +41,12 @@ import {
   saveToStorage,
   settleOffline,
 } from './save';
+
+export type InvestigateOutcome = {
+  stage: number;
+  tickets: number;
+  shards: number;
+};
 
 export type GameStore = {
   save: SaveV1;
@@ -45,6 +65,14 @@ export type GameStore = {
   lightNode: (nodeId: string) => boolean;
   claimObjective: (objectiveId: string) => boolean;
   advanceEra: () => boolean;
+  claimSupply: (now?: number) => number;
+  investigateRelic: (relicId: string) => InvestigateOutcome | null;
+  claimCommission: (commissionId: string) => boolean;
+  meetNotable: (notableId: string) => boolean;
+  upgradeCard: (cardId: string) => boolean;
+  upgradeHall: (category: keyof SaveV1['halls']) => boolean;
+  mergeScrolls: () => string | null;
+  noteChronicle: (kind: ChronicleKind, title: string, text: string) => void;
   reset: () => void;
   dismissOffline: () => void;
   clearPull: () => void;
@@ -54,12 +82,37 @@ function initialSave(): SaveV1 {
   return createNewSave();
 }
 
+function makeEntry(
+  kind: ChronicleKind,
+  title: string,
+  text: string,
+): ChronicleEntry {
+  const at = Date.now();
+  return {
+    id: `${at}-${Math.random().toString(36).slice(2, 7)}`,
+    at,
+    kind,
+    title,
+    text,
+  };
+}
+
+function pushEntry(save: SaveV1, entry: ChronicleEntry): SaveV1 {
+  return { ...save, chronicle: [...save.chronicle, entry].slice(-80) };
+}
+
 function applyOwnedCard(
   cards: Record<string, OwnedCard>,
   shards: number,
+  scrolls: number,
   cardId: string,
   rarity: PullResult['rarity'],
-): { result: PullResult; cards: Record<string, OwnedCard>; shards: number } {
+): {
+  result: PullResult;
+  cards: Record<string, OwnedCard>;
+  shards: number;
+  scrolls: number;
+} {
   const existing = cards[cardId];
   const isNew = !existing;
   const gained = existing ? RARITY_META[rarity].shards : 0;
@@ -73,6 +126,7 @@ function applyOwnedCard(
     result: { cardId, rarity, isNew, shards: gained },
     cards: nextCards,
     shards: shards + gained,
+    scrolls: scrolls + (existing ? 1 : 0),
   };
 }
 
@@ -142,9 +196,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const now = Date.now();
     const isNewbieTen = count === 10 && !state.save.pity.newbieTenUsed;
+    const eraPool = ALL_CARDS.filter(
+      (card) => card.era <= state.save.eraId,
+    );
+    const pool = eraPool.length > 0 ? eraPool : ALL_CARDS;
     const outcome = drawCards({
       pity: state.save.pity,
-      pool: ALL_CARDS,
+      pool,
       owned: state.save.cards,
       count,
       rng: rng ?? mulberry32(createSeed()),
@@ -153,13 +211,21 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     let cards = { ...state.save.cards };
     let shards = state.save.shards;
+    let scrolls = state.save.scrolls;
     const results: PullResult[] = [];
 
     for (const draw of outcome.results) {
-      const applied = applyOwnedCard(cards, shards, draw.cardId, draw.rarity);
+      const applied = applyOwnedCard(
+        cards,
+        shards,
+        scrolls,
+        draw.cardId,
+        draw.rarity,
+      );
       results.push(applied.result);
       cards = applied.cards;
       shards = applied.shards;
+      scrolls = applied.scrolls;
     }
 
     let gift: PullResult | null = null;
@@ -169,12 +235,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
         const applied = applyOwnedCard(
           cards,
           shards,
+          scrolls,
           giftCard.id,
           giftCard.rarity,
         );
         gift = applied.result;
         cards = applied.cards;
         shards = applied.shards;
+        scrolls = applied.scrolls;
       }
     }
 
@@ -184,15 +252,36 @@ export const useGameStore = create<GameStore>((set, get) => ({
       fireGiftUsed: state.save.pity.fireGiftUsed || Boolean(gift),
     };
 
-    const save: SaveV1 = {
+    let save: SaveV1 = {
       ...state.save,
       cards,
       shards,
+      scrolls,
       tickets: state.save.tickets - cost,
       pity,
       savedAt: now,
       lastSeenAt: now,
     };
+
+    if (count === 10) {
+      const highlights = results
+        .filter(
+          (result) =>
+            RARITY_META[result.rarity].order >= RARITY_META.epic.order,
+        )
+        .map((result) => CARD_MAP.get(result.cardId)?.name)
+        .filter((name): name is string => Boolean(name));
+      save = pushEntry(
+        save,
+        makeEntry(
+          'cards',
+          '十连开封',
+          highlights.length > 0
+            ? `十份档案里，${highlights.join('、')} 的墨迹仍然清晰。`
+            : '十份档案被逐一摊开，大多是熟悉的笔迹。',
+        ),
+      );
+    }
 
     saveToStorage(save);
     set({
@@ -263,7 +352,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!node || !canLightNode(node, state.save)) return false;
 
     const now = Date.now();
-    const save: SaveV1 = {
+    let save: SaveV1 = {
       ...state.save,
       resources: {
         ...state.save.resources,
@@ -277,6 +366,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
       savedAt: now,
       lastSeenAt: now,
     };
+    save = pushEntry(
+      save,
+      makeEntry('tech', `点亮 · ${node.name}`, node.desc),
+    );
     saveToStorage(save);
     set({ save, lastPersistAt: now });
     return true;
@@ -314,7 +407,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!nextEra) return false;
 
     const now = Date.now();
-    const save: SaveV1 = {
+    let save: SaveV1 = {
       ...state.save,
       eraId: nextEra.id,
       litNodesByEra: {
@@ -324,9 +417,268 @@ export const useGameStore = create<GameStore>((set, get) => ({
       savedAt: now,
       lastSeenAt: now,
     };
+    save = pushEntry(
+      save,
+      makeEntry(
+        'era',
+        `迈入${nextEra.name}`,
+        `${nextEra.intro}`,
+      ),
+    );
     saveToStorage(save);
     set({ save, lastTickAt: now, lastPersistAt: now });
     return true;
+  },
+
+  claimSupply: (now = Date.now()) => {
+    const state = get();
+    if (!state.hydrated) return 0;
+    if (now - state.save.supplyAt < SUPPLY_COOLDOWN_MS) return 0;
+
+    let save: SaveV1 = {
+      ...state.save,
+      tickets: state.save.tickets + SUPPLY_TICKETS,
+      supplyAt: now,
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    save = pushEntry(
+      save,
+      makeEntry(
+        'supply',
+        '补给入库',
+        `档案馆拨付 ${SUPPLY_TICKETS} 张求知券，足够翻检一批新的档案。`,
+      ),
+    );
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return SUPPLY_TICKETS;
+  },
+
+  investigateRelic: (relicId) => {
+    const state = get();
+    const relic = getRelic(relicId);
+    if (!state.hydrated || !relic || relic.era > state.save.eraId) return null;
+    const stage = state.save.relicProgress[relicId] ?? 0;
+    if (stage >= RELIC_STAGE_MAX) return null;
+
+    const info = relic.stages[stage];
+    const reward = info.reward;
+    const tickets = reward.tickets ?? 0;
+    const shards = reward.shards ?? 0;
+    const resources = reward.resources ?? {};
+    const now = Date.now();
+
+    let save: SaveV1 = {
+      ...state.save,
+      tickets: state.save.tickets + tickets,
+      shards: state.save.shards + shards,
+      resources: {
+        k: state.save.resources.k + (resources.k ?? 0),
+        m: state.save.resources.m + (resources.m ?? 0),
+        i: state.save.resources.i + (resources.i ?? 0),
+      },
+      relicProgress: {
+        ...state.save.relicProgress,
+        [relicId]: stage + 1,
+      },
+      savedAt: now,
+      lastSeenAt: now,
+    };
+
+    if (stage + 1 >= RELIC_STAGE_MAX) {
+      save = pushEntry(
+        save,
+        makeEntry(
+          'relic',
+          `调查完成 · ${relic.name}`,
+          `${info.text}（${relic.summary}）`,
+        ),
+      );
+    }
+
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return { stage: stage + 1, tickets, shards };
+  },
+
+  claimCommission: (commissionId) => {
+    const state = get();
+    const commission = COMMISSION_MAP.get(commissionId);
+    const now = Date.now();
+    if (
+      !state.hydrated ||
+      !commission ||
+      isCommissionClaimed(state.save, commissionId, now) ||
+      !commission.isComplete(state.save)
+    ) {
+      return false;
+    }
+
+    let save: SaveV1 = {
+      ...state.save,
+      tickets: state.save.tickets + commission.reward.tickets,
+      shards: state.save.shards + commission.reward.shards,
+      commissions: {
+        ...state.save.commissions,
+        [commissionId]: todayKey(now),
+      },
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    save = pushEntry(
+      save,
+      makeEntry(
+        'commission',
+        `委托完成 · ${commission.title}`,
+        `四院记下了这一笔：${commission.desc}`,
+      ),
+    );
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return true;
+  },
+
+  meetNotable: (notableId) => {
+    const state = get();
+    const notable = getNotable(notableId);
+    if (
+      !state.hydrated ||
+      !notable ||
+      notable.era > state.save.eraId ||
+      state.save.notablesMet.includes(notableId)
+    ) {
+      return false;
+    }
+
+    const now = Date.now();
+    let save: SaveV1 = {
+      ...state.save,
+      tickets: state.save.tickets + notable.reward.tickets,
+      shards: state.save.shards + notable.reward.shards,
+      notablesMet: [...state.save.notablesMet, notableId],
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    save = pushEntry(
+      save,
+      makeEntry(
+        'notable',
+        `来访 · ${notable.name}`,
+        `「${notable.lines[0]}」`,
+      ),
+    );
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return true;
+  },
+
+  upgradeCard: (cardId) => {
+    const state = get();
+    const owned = state.save.cards[cardId];
+    const card = CARD_MAP.get(cardId);
+    if (!state.hydrated || !owned || !card) return false;
+    if (owned.level >= MAX_CARD_LEVEL) return false;
+    const cost = RARITY_META[card.rarity].upgradeShards * owned.level;
+    if (state.save.shards < cost) return false;
+
+    const now = Date.now();
+    const save: SaveV1 = {
+      ...state.save,
+      shards: state.save.shards - cost,
+      cards: {
+        ...state.save.cards,
+        [cardId]: { ...owned, level: owned.level + 1 },
+      },
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return true;
+  },
+
+  upgradeHall: (category) => {
+    const state = get();
+    if (!state.hydrated) return false;
+    const level = state.save.halls[category].level;
+    if (level >= 5) return false;
+    const cost = getHallUpgradeCost(level);
+    if (state.save.resources.k < cost.k || state.save.resources.m < cost.m) {
+      return false;
+    }
+
+    const now = Date.now();
+    let save: SaveV1 = {
+      ...state.save,
+      resources: {
+        ...state.save.resources,
+        k: state.save.resources.k - cost.k,
+        m: state.save.resources.m - cost.m,
+      },
+      halls: {
+        ...state.save.halls,
+        [category]: { level: level + 1 },
+      },
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    save = pushEntry(
+      save,
+      makeEntry(
+        'tech',
+        '观测台扩建',
+        `${category} 观测台升至 Lv.${level + 1}，多出一个应用位。`,
+      ),
+    );
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return true;
+  },
+
+  mergeScrolls: () => {
+    const state = get();
+    if (!state.hydrated || state.save.scrolls < SCROLL_MERGE_COST) return null;
+
+    const available = ALL_CARDS.filter(
+      (card) =>
+        card.era <= state.save.eraId &&
+        !state.save.cards[card.id] &&
+        (card.rarity === 'common' || card.rarity === 'rare'),
+    );
+    if (available.length === 0) return null;
+
+    const picked = available[Math.floor(Math.random() * available.length)];
+    const now = Date.now();
+    let save: SaveV1 = {
+      ...state.save,
+      scrolls: state.save.scrolls - SCROLL_MERGE_COST,
+      cards: {
+        ...state.save.cards,
+        [picked.id]: { count: 1, level: 1, adopted: false },
+      },
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    save = pushEntry(
+      save,
+      makeEntry(
+        'cards',
+        `残卷合档 · ${picked.name}`,
+        '散落的残卷被重新拼合，露出了一份此前未见的档案。',
+      ),
+    );
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
+    return picked.id;
+  },
+
+  noteChronicle: (kind, title, text) => {
+    const state = get();
+    if (!state.hydrated) return;
+    const save = pushEntry(state.save, makeEntry(kind, title, text));
+    saveToStorage(save);
+    set({ save });
   },
 
   reset: () => {

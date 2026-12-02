@@ -9,6 +9,7 @@ import { Home } from './pages/Home';
 import { Gacha } from './pages/Gacha';
 import { Civilization } from './pages/Civilization';
 import { TechTree } from './pages/TechTree';
+import { Chronicle } from './pages/Chronicle';
 
 export default function App() {
   const hydrate = useGameStore((state) => state.hydrate);
@@ -37,6 +38,7 @@ export default function App() {
         {route === 'gacha' ? <Gacha /> : null}
         {route === 'civilization' ? <Civilization /> : null}
         {route === 'tech' ? <TechTree /> : null}
+        {route === 'chronicle' ? <Chronicle /> : null}
       </main>
       <BottomNav route={route} />
       <OfflineModal />

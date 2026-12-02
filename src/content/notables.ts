@@ -1,0 +1,53 @@
+export type Notable = {
+  id: string;
+  era: number;
+  name: string;
+  title: string;
+  years: string;
+  intro: string;
+  lines: string[];
+  reward: { tickets: number; shards: number };
+};
+
+export const NOTABLES: Notable[] = [
+  {
+    id: 'notable_keeper',
+    era: 1,
+    name: '守火者',
+    title: '营地的老人',
+    years: '蒙昧时代',
+    intro: '她守着火塘已经很多年。没有人记得她年轻时的事，但所有人都记得她教过的火。',
+    lines: [
+      '火不是我们的。我们只是这段时间里，替后来的人看着它。',
+      '你们把石头的形状记下来，我明白。可火要怎么记？只能一遍一遍地教。',
+      '去画吧。画在洞里，画得丑也没关系。以后有人看见，就知道我们在这儿活过。',
+    ],
+    reward: { tickets: 15, shards: 40 },
+  },
+  {
+    id: 'notable_scribe',
+    era: 2,
+    name: '泥板书吏',
+    title: '神庙的记录者',
+    years: '青铜时代',
+    intro: '他的手指被湿泥泡得发白，腰间挂着削尖的芦苇笔。他记得城里每一笔粮食的去向。',
+    lines: [
+      '你说的话会消失，我刻的字不会。所以说话要小心，写字更要小心。',
+      '账目不是为了记住，是为了让某一天可以对质。',
+      '有人说我们在浪费时间。可没有这些泥板，王和农夫之间就只剩下刀。',
+    ],
+    reward: { tickets: 20, shards: 300 },
+  },
+];
+
+export const NOTABLE_MAP = new Map(
+  NOTABLES.map((notable) => [notable.id, notable]),
+);
+
+export function getNotable(id: string): Notable | undefined {
+  return NOTABLE_MAP.get(id);
+}
+
+export function getEraNotables(eraId: number): Notable[] {
+  return NOTABLES.filter((notable) => notable.era === eraId);
+}

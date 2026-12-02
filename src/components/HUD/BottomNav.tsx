@@ -3,7 +3,7 @@ import { navigate, type Route } from '../../hooks/useHashRoute';
 type Item = {
   route: Route;
   label: string;
-  icon: 'home' | 'gacha' | 'civilization' | 'tech';
+  icon: 'home' | 'gacha' | 'civilization' | 'tech' | 'chronicle';
 };
 
 const ITEMS: Item[] = [
@@ -11,6 +11,7 @@ const ITEMS: Item[] = [
   { route: 'gacha', label: '抽卡', icon: 'gacha' },
   { route: 'civilization', label: '文明', icon: 'civilization' },
   { route: 'tech', label: '科技树', icon: 'tech' },
+  { route: 'chronicle', label: '纪事', icon: 'chronicle' },
 ];
 
 function NavIcon({ name }: { name: Item['icon'] }) {
@@ -55,6 +56,13 @@ function NavIcon({ name }: { name: Item['icon'] }) {
           <circle cx="19" cy="16" r="2.4" />
           <path d="M7.6 16 L10.8 8.2" />
           <path d="M13.8 7.6 L17.6 14.2" />
+        </>
+      ) : null}
+      {name === 'chronicle' ? (
+        <>
+          <path d="M5 4 H15 A2 2 0 0 1 17 6 V21 H7 A2 2 0 0 1 5 19 Z" />
+          <path d="M17 6 A2 2 0 0 1 19 8 V21 H9" />
+          <path d="M8 9 H14 M8 13 H14 M8 17 H12" />
         </>
       ) : null}
     </svg>

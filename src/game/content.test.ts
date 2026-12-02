@@ -10,18 +10,23 @@ describe('content integrity', () => {
     expect(validateContent()).toEqual([]);
   });
 
-  it('ships 16 cards, 4 per category', () => {
-    expect(ALL_CARDS).toHaveLength(16);
+  it('ships 16 era-1 cards and 12 era-2 cards', () => {
+    expect(ALL_CARDS).toHaveLength(28);
+    const era1 = ALL_CARDS.filter((card) => card.era === 1);
+    const era2 = ALL_CARDS.filter((card) => card.era === 2);
+    expect(era1).toHaveLength(16);
+    expect(era2).toHaveLength(12);
     for (const category of CATEGORIES) {
-      expect(
-        ALL_CARDS.filter((card) => card.category === category),
-      ).toHaveLength(4);
+      expect(era1.filter((card) => card.category === category)).toHaveLength(4);
+      expect(era2.filter((card) => card.category === category)).toHaveLength(3);
     }
   });
 
-  it('ships 10 nodes and 14 scene props', () => {
-    expect(TECH_NODES).toHaveLength(10);
-    expect(SCENE_PROPS).toHaveLength(14);
+  it('ships 16 nodes and 23 scene props', () => {
+    expect(TECH_NODES).toHaveLength(16);
+    expect(SCENE_PROPS).toHaveLength(23);
+    expect(TECH_NODES.filter((node) => node.era === 2)).toHaveLength(6);
+    expect(SCENE_PROPS.filter((prop) => prop.id === 'furnace')).toHaveLength(1);
   });
 
   it('declares synergies in both directions', () => {

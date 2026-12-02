@@ -1,12 +1,15 @@
 import { ERA1, getEraById, getNextEra } from '../content/eras';
+import { CARD_MAP } from '../content/cards';
+import { RELICS } from '../content/relics';
 import { getAdoptedCardIds } from './economy';
 import { getLitNodes } from './techTree';
 import type { SaveV1 } from './types';
 
-export type ObjectiveTarget = 'gacha' | 'civilization' | 'tech';
+export type ObjectiveTarget = 'gacha' | 'civilization' | 'tech' | 'chronicle';
 
 export type Objective = {
   id: string;
+  era: number;
   title: string;
   desc: string;
   reward: number;
@@ -14,9 +17,28 @@ export type Objective = {
   isComplete: (save: SaveV1) => boolean;
 };
 
+function ownedEraCards(save: SaveV1, eraId: number): number {
+  return Object.keys(save.cards).filter(
+    (id) => CARD_MAP.get(id)?.era === eraId,
+  ).length;
+}
+
+function adoptedEraCards(save: SaveV1, eraId: number): number {
+  return Object.entries(save.cards).filter(
+    ([id, owned]) => owned.adopted && CARD_MAP.get(id)?.era === eraId,
+  ).length;
+}
+
+function investigatedEra(save: SaveV1, eraId: number): number {
+  return RELICS.filter(
+    (relic) => relic.era === eraId && (save.relicProgress[relic.id] ?? 0) > 0,
+  ).length;
+}
+
 export const OBJECTIVES: Objective[] = [
   {
     id: 'era1_first_pull',
+    era: 1,
     title: '完成首次抽卡',
     desc: '收录第一份文明档案',
     reward: 5,
@@ -25,6 +47,7 @@ export const OBJECTIVES: Objective[] = [
   },
   {
     id: 'era1_adopt_two',
+    era: 1,
     title: '采用 2 张新技术',
     desc: '让档案进入殿堂与场景',
     reward: 8,
@@ -33,6 +56,7 @@ export const OBJECTIVES: Objective[] = [
   },
   {
     id: 'era1_first_light',
+    era: 1,
     title: '点亮首个科技节点',
     desc: '让知识转化为文明的基石',
     reward: 10,
@@ -41,13 +65,54 @@ export const OBJECTIVES: Objective[] = [
   },
   {
     id: 'era1_six_lights',
+    era: 1,
     title: '点亮 6 个蒙昧节点',
     desc: '完成时代目标，开启青铜纪元',
     reward: 20,
     target: 'tech',
     isComplete: (save) => getLitNodes(save, ERA1.id).length >= ERA1.nodeTarget,
   },
+  {
+    id: 'era2_first_cards',
+    era: 2,
+    title: '收录 3 张青铜档案',
+    desc: '让金属、文字与商路进入馆藏',
+    reward: 12,
+    target: 'gacha',
+    isComplete: (save) => ownedEraCards(save, 2) >= 3,
+  },
+  {
+    id: 'era2_adopt_four',
+    era: 2,
+    title: '采用 4 张青铜档案',
+    desc: '把新的技术放入四院观测台',
+    reward: 18,
+    target: 'civilization',
+    isComplete: (save) => adoptedEraCards(save, 2) >= 4,
+  },
+  {
+    id: 'era2_relics',
+    era: 2,
+    title: '调查 3 处青铜遗物',
+    desc: '在炉火、城门与神庙间寻找证据',
+    reward: 15,
+    target: 'chronicle',
+    isComplete: (save) => investigatedEra(save, 2) >= 3,
+  },
+  {
+    id: 'era2_six_lights',
+    era: 2,
+    title: '点亮 6 个青铜节点',
+    desc: '完成青铜时代目标',
+    reward: 30,
+    target: 'tech',
+    isComplete: (save) => getLitNodes(save, 2).length >= 6,
+  },
 ];
+
+export function getObjectives(eraId: number): Objective[] {
+  return OBJECTIVES.filter((objective) => objective.era === eraId);
+}
 
 export function getObjective(id: string): Objective | undefined {
   return OBJECTIVES.find((objective) => objective.id === id);

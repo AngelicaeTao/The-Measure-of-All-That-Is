@@ -71,6 +71,10 @@ export function getHallSlots(save: SaveV1, category: Category): number {
   return HALL_SLOTS + (save.halls[category].level - 1);
 }
 
+export function getHallUpgradeCost(level: number): { k: number; m: number } {
+  return { k: 600 * level * level, m: 150 * level * level };
+}
+
 export function getCardProduction(
   card: Card,
   owned: OwnedCard | undefined,
