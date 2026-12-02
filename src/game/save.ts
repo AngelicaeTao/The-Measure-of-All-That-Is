@@ -1,14 +1,20 @@
 import type {
   Category,
+  ChronicleEntry,
+  CommissionState,
+  EventState,
   Halls,
+  NotableState,
   OfflineReport,
   OwnedCard,
   PityState,
+  PoiState,
   Resources,
   SaveV1,
 } from './types';
 import {
   CATEGORIES,
+  CHRONICLE_MILESTONES,
   HALL_SLOTS,
   MAX_OFFLINE_SECONDS,
   OFFLINE_EFFICIENCY,
@@ -41,6 +47,8 @@ export function createNewSave(now: number = Date.now()): SaveV1 {
     resources: emptyResources(),
     tickets: 30,
     shards: 0,
+    scrolls: { science: 0, engineering: 0, humanities: 0, philosophy: 0 },
+    blueprints: 0,
     cards: {},
     eraId: 1,
     litNodesByEra: { '1': [] },
@@ -55,6 +63,19 @@ export function createNewSave(now: number = Date.now()): SaveV1 {
       fireGiftUsed: false,
     },
     lastSeenAt: now,
+    freeTicketAt: 0,
+    events: { progress: 0, pending: [], resolved: [] },
+    poi: { investigated: [], interpreted: [], gatheredAt: {} },
+    commissions: { dayKey: '', ids: [], baseline: {}, claimed: [] },
+    notables: {
+      activeId: null,
+      beatIndex: 0,
+      flags: [],
+      completed: [],
+      traits: [],
+    },
+    chronicle: [],
+    chronicleMilestones: [],
     settings: {
       reducedMotion: 'auto',
     },
@@ -145,6 +166,104 @@ function sanitizeClaimedObjectives(raw: unknown): string[] {
   return [...new Set(raw.filter((id): id is string => typeof id === 'string'))];
 }
 
+function sanitizeStringArray(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((id): id is string => typeof id === 'string'))];
+}
+
+function sanitizeScrolls(raw: unknown): Record<Category, number> {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  return CATEGORIES.reduce(
+    (acc, category) => {
+      acc[category] = Math.floor(safeNumber(obj[category], 0));
+      return acc;
+    },
+    {} as Record<Category, number>,
+  );
+}
+
+function sanitizeEvents(raw: unknown): EventState {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  return {
+    progress: safeNumber(obj.progress, 0),
+    pending: sanitizeStringArray(obj.pending),
+    resolved: sanitizeStringArray(obj.resolved),
+  };
+}
+
+function sanitizePoi(raw: unknown): PoiState {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  const gatheredRaw = (obj.gatheredAt ?? {}) as Record<string, unknown>;
+  const gatheredAt: Record<string, number> = {};
+  for (const [id, value] of Object.entries(gatheredRaw)) {
+    gatheredAt[id] = safeNumber(value, 0);
+  }
+  return {
+    investigated: sanitizeStringArray(obj.investigated),
+    interpreted: sanitizeStringArray(obj.interpreted),
+    gatheredAt,
+  };
+}
+
+function sanitizeCommissions(raw: unknown): CommissionState {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  const baselineRaw = (obj.baseline ?? {}) as Record<string, unknown>;
+  const baseline: Record<string, number> = {};
+  for (const [key, value] of Object.entries(baselineRaw)) {
+    baseline[key] = safeNumber(value, 0);
+  }
+  return {
+    dayKey: typeof obj.dayKey === 'string' ? obj.dayKey : '',
+    ids: sanitizeStringArray(obj.ids).slice(0, 3),
+    baseline,
+    claimed: sanitizeStringArray(obj.claimed),
+  };
+}
+
+function sanitizeNotables(raw: unknown): NotableState {
+  const obj = (raw ?? {}) as Record<string, unknown>;
+  return {
+    activeId: typeof obj.activeId === 'string' ? obj.activeId : null,
+    beatIndex: Math.floor(safeNumber(obj.beatIndex, 0, 0, 2)),
+    flags: sanitizeStringArray(obj.flags),
+    completed: sanitizeStringArray(obj.completed),
+    traits: sanitizeStringArray(obj.traits),
+  };
+}
+
+const CHRONICLE_KINDS = ['event', 'poi', 'notable', 'commission'];
+
+function sanitizeChronicle(raw: unknown): ChronicleEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((value) => {
+    if (!value || typeof value !== 'object') return [];
+    const obj = value as Record<string, unknown>;
+    if (typeof obj.id !== 'string' || typeof obj.title !== 'string') return [];
+    if (!CHRONICLE_KINDS.includes(String(obj.kind))) return [];
+    return [
+      {
+        id: obj.id,
+        kind: obj.kind as ChronicleEntry['kind'],
+        title: obj.title,
+        text: typeof obj.text === 'string' ? obj.text : '',
+        era: Math.floor(safeNumber(obj.era, 1, 1)),
+        at: safeNumber(obj.at, 0),
+      },
+    ];
+  });
+}
+
+function sanitizeMilestones(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [];
+  return [
+    ...new Set(
+      raw
+        .map((value) => Math.floor(safeNumber(value, 0)))
+        .filter((value) => CHRONICLE_MILESTONES.includes(value)),
+    ),
+  ];
+}
+
 export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
   const base = createNewSave(now);
   if (!raw || typeof raw !== 'object') return base;
@@ -170,6 +289,8 @@ export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
     resources: sanitizeResources(obj.resources),
     tickets: Math.floor(safeNumber(obj.tickets, base.tickets)),
     shards: Math.floor(safeNumber(obj.shards, 0)),
+    scrolls: sanitizeScrolls(obj.scrolls),
+    blueprints: Math.floor(safeNumber(obj.blueprints, 0)),
     cards: sanitizeCards(obj.cards),
     eraId,
     litNodesByEra,
@@ -177,6 +298,13 @@ export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
     halls: sanitizeHalls(obj.halls),
     pity: sanitizePity(obj.pity),
     lastSeenAt: safeNumber(obj.lastSeenAt, base.lastSeenAt),
+    freeTicketAt: safeNumber(obj.freeTicketAt, 0),
+    events: sanitizeEvents(obj.events),
+    poi: sanitizePoi(obj.poi),
+    commissions: sanitizeCommissions(obj.commissions),
+    notables: sanitizeNotables(obj.notables),
+    chronicle: sanitizeChronicle(obj.chronicle),
+    chronicleMilestones: sanitizeMilestones(obj.chronicleMilestones),
     settings: { reducedMotion },
   };
 }
@@ -275,7 +403,10 @@ export function settleOffline(
 
   const capped = elapsedMs > MAX_OFFLINE_SECONDS * 1000;
   const seconds = Math.min(elapsedMs / 1000, MAX_OFFLINE_SECONDS);
-  const gained = scaleResources(production.total, seconds * OFFLINE_EFFICIENCY);
+  const efficiency =
+    OFFLINE_EFFICIENCY +
+    (save.notables.traits.includes('trait_flame_offline') ? 0.05 : 0);
+  const gained = scaleResources(production.total, seconds * efficiency);
   const next: SaveV1 = {
     ...save,
     resources: addResources(save.resources, gained),

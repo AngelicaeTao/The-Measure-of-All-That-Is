@@ -1,11 +1,13 @@
 import type { Card, Rarity } from '../../game/types';
 import { RARITIES } from '../../game/types';
 import { era1Cards } from './era1';
+import { notableCards } from './notables';
 
 export const ALL_CARDS: Card[] = [...era1Cards];
+export const NOTABLE_CARDS: Card[] = notableCards;
 
 export const CARD_MAP: Map<string, Card> = new Map(
-  ALL_CARDS.map((card) => [card.id, card]),
+  [...ALL_CARDS, ...NOTABLE_CARDS].map((card) => [card.id, card]),
 );
 
 export const CARDS_BY_RARITY: Record<Rarity, Card[]> = RARITIES.reduce(

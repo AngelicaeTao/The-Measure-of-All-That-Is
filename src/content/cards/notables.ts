@@ -1,0 +1,38 @@
+import type { Card } from '../../game/types';
+
+export const notableCards: Card[] = [
+  {
+    id: 'fig_sui',
+    name: '燧',
+    type: 'figure',
+    category: 'science',
+    discipline: '火种',
+    era: 1,
+    rarity: 'legendary',
+    year: '蒙昧时代',
+    region: '营地',
+    quote: '火不是被找到的，是被守住的。',
+    desc: '守夜者燧在漫长的雨夜里保住了第一堆不灭的火。他让火从偶然的雷击变成可以传递、可以分配的东西。',
+    note: '蒙昧时代没有留下姓名。燧是档案馆为第一位守夜者追认的称号。',
+    tags: ['火', '守夜', '人物'],
+    art: 'flame',
+    notableId: 'notable_sui',
+  },
+  {
+    id: 'fig_lan',
+    name: '岚',
+    type: 'figure',
+    category: 'humanities',
+    discipline: '图像',
+    era: 1,
+    rarity: 'epic',
+    year: '蒙昧时代',
+    region: '洞穴深处',
+    quote: '雨会冲淡它，但不会全冲掉。',
+    desc: '画壁者岚把猎物、猎人与手印留在岩壁上。她让记忆第一次拥有了身体之外的位置。',
+    note: '她的名字来自后世对岩壁手印的追认，真实姓名已不可考。',
+    tags: ['岩画', '记忆', '人物'],
+    art: 'bison',
+    notableId: 'notable_lan',
+  },
+];

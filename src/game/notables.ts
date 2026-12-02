@@ -1,0 +1,36 @@
+import type { SaveV1 } from './types';
+import { getLitNodes } from './techTree';
+import { getCivilizationScore } from './economy';
+import {
+  NOTABLES,
+  getNotable,
+  type Notable,
+  type NotableOption,
+  type NotableRequirement,
+} from '../content/notables';
+
+export function hasNotableRequirement(save: SaveV1, requirement?: NotableRequirement): boolean {
+  if (!requirement) return true;
+  return (
+    (requirement.cards ?? []).every((id) => Boolean(save.cards[id])) &&
+    (requirement.nodes ?? []).every((id) => getLitNodes(save).includes(id))
+  );
+}
+
+export function isNotableUnlocked(save: SaveV1, notable: Notable): boolean {
+  if (notable.era !== save.eraId || save.notables.completed.includes(notable.id)) return false;
+  if (notable.unlock.minScore && getCivilizationScore(save).percent < notable.unlock.minScore) return false;
+  return hasNotableRequirement(save, {
+    cards: notable.unlock.cards,
+    nodes: notable.unlock.nodes,
+  });
+}
+
+export const getEligibleNotable = (save: SaveV1) =>
+  NOTABLES.find((notable) => isNotableUnlocked(save, notable));
+
+export const getActiveNotable = (save: SaveV1) =>
+  save.notables.activeId ? getNotable(save.notables.activeId) : undefined;
+
+export const isNotableOptionAvailable = (save: SaveV1, option: NotableOption) =>
+  hasNotableRequirement(save, option.requires);
