@@ -5,6 +5,7 @@ import { ALL_CARDS } from '../content/cards';
 import { mulberry32 } from './rng';
 import type { SaveV1 } from './types';
 import { RARITY_META } from './types';
+import { getProduction } from './economy';
 
 function setSave(save: SaveV1): void {
   useGameStore.setState({
@@ -189,5 +190,62 @@ describe('store', () => {
     useGameStore.setState({ lastTickAt: Date.now() - 2_000 });
     useGameStore.getState().tick();
     expect(useGameStore.getState().save.resources.k).toBeGreaterThan(0);
+  });
+
+  it('claims the free supply once per cooldown', () => {
+    const save = createNewSave(1_000);
+    save.tickets = 0;
+    setSave(save);
+    expect(useGameStore.getState().claimSupply()).toBe(30);
+    expect(useGameStore.getState().save.tickets).toBe(30);
+    expect(useGameStore.getState().claimSupply()).toBe(0);
+    expect(useGameStore.getState().save.tickets).toBe(30);
+  });
+
+  it('investigates a relic through three stages', () => {
+    setSave(createNewSave(1_000));
+    expect(useGameStore.getState().investigateRelic('relic_hearth')?.stage).toBe(1);
+    expect(useGameStore.getState().investigateRelic('relic_hearth')?.stage).toBe(2);
+    expect(useGameStore.getState().investigateRelic('relic_hearth')?.stage).toBe(3);
+    expect(useGameStore.getState().investigateRelic('relic_hearth')).toBeNull();
+    const save = useGameStore.getState().save;
+    expect(save.relicProgress.relic_hearth).toBe(3);
+    expect(save.chronicle.some((entry) => entry.title.includes('火塘余烬'))).toBe(true);
+  });
+
+  it('resolves an era choice once and applies its permanent bonus', () => {
+    const save = createNewSave(1_000);
+    setSave(save);
+    const before = getProduction(save).total.k;
+    expect(useGameStore.getState().resolveChoice('choice_fire_road', 'stay')).toBe(true);
+    const after = useGameStore.getState().save;
+    expect(after.eraChoices.choice_fire_road).toBe('stay');
+    expect(after.tickets).toBe(36);
+    expect(getProduction(after).total.k).toBeCloseTo(before * 1.04, 8);
+    expect(useGameStore.getState().resolveChoice('choice_fire_road', 'migrate')).toBe(false);
+  });
+
+  it('merges three scrolls into one unowned card', () => {
+    const save = createNewSave(1_000);
+    save.scrolls = 3;
+    setSave(save);
+    const cardId = useGameStore.getState().mergeScrolls();
+    expect(cardId).toBeTruthy();
+    const after = useGameStore.getState().save;
+    expect(after.scrolls).toBe(0);
+    expect(after.cards[cardId!].count).toBe(1);
+    expect(useGameStore.getState().mergeScrolls()).toBeNull();
+  });
+
+  it('acknowledges the final era ending once', () => {
+    const save = createNewSave(1_000);
+    save.eraId = 2;
+    save.litNodesByEra['2'] = ['n2_01', 'n2_02', 'n2_03', 'n2_04', 'n2_05', 'n2_06'];
+    setSave(save);
+    useGameStore.getState().acknowledgeEnding();
+    const completedAt = useGameStore.getState().save.completedAt;
+    expect(completedAt).toBeGreaterThan(0);
+    useGameStore.getState().acknowledgeEnding();
+    expect(useGameStore.getState().save.completedAt).toBe(completedAt);
   });
 });

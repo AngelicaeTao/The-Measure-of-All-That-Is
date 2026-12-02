@@ -34,7 +34,7 @@ import {
 } from './economy';
 import { canLightNode, getLitNodes, getNodeById } from './techTree';
 import { getNextEra } from '../content/eras';
-import { canAdvanceEra, getObjective } from './progression';
+import { canAdvanceEra, getObjective, isFinalEraComplete } from './progression';
 import {
   clearSave,
   createNewSave,
@@ -74,6 +74,7 @@ export type GameStore = {
   upgradeCard: (cardId: string) => boolean;
   upgradeHall: (category: keyof SaveV1['halls']) => boolean;
   mergeScrolls: () => string | null;
+  acknowledgeEnding: () => void;
   noteChronicle: (kind: ChronicleKind, title: string, text: string) => void;
   reset: () => void;
   dismissOffline: () => void;
@@ -372,6 +373,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
       save,
       makeEntry('tech', `点亮 · ${node.name}`, node.desc),
     );
+    if (isFinalEraComplete(save)) {
+      save = pushEntry(
+        save,
+        makeEntry(
+          'era',
+          '青铜编年 · 已成书',
+          '从第一堆篝火到第一块刻着法典的石碑，你已为这段文明写下完整的一卷。馆藏仍可继续扩充，生产与研究不会停止。',
+        ),
+      );
+    }
     saveToStorage(save);
     set({ save, lastPersistAt: now });
     return true;
@@ -714,6 +725,21 @@ export const useGameStore = create<GameStore>((set, get) => ({
     saveToStorage(save);
     set({ save, lastPersistAt: now });
     return picked.id;
+  },
+
+  acknowledgeEnding: () => {
+    const state = get();
+    if (!state.hydrated || !isFinalEraComplete(state.save)) return;
+    if (state.save.completedAt > 0) return;
+    const now = Date.now();
+    const save: SaveV1 = {
+      ...state.save,
+      completedAt: now,
+      savedAt: now,
+      lastSeenAt: now,
+    };
+    saveToStorage(save);
+    set({ save, lastPersistAt: now });
   },
 
   noteChronicle: (kind, title, text) => {

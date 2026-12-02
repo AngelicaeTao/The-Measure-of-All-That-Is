@@ -46,7 +46,9 @@ export function TechTree() {
             <h1 className="page__title">科技树</h1>
             <p className="page__sub">
               {nodes.length > 0
-                ? `四条学科链收束到两个协同节点，点亮 ${era.nodeTarget} 个即可推进时代。`
+                ? era.id === 1
+                  ? `四条学科链收束到两个协同节点，点亮 ${era.nodeTarget} 个即可迈入青铜时代。`
+                  : `点亮 ${era.nodeTarget} 个青铜节点，完成文明编年的第二卷；完成后仍可继续经营。`
                 : era.intro}
             </p>
           </div>
@@ -138,7 +140,7 @@ export function TechTree() {
               <strong>{getLitNodes(save, ERA1.id).length} / {getEraNodes(ERA1.id).length}</strong>
             </div>
             <p>
-              青铜卡池与科技树将在后续阶段展开。当前没有可继续点亮的空节点，馆藏、碎片与既有科技记录均已保留。
+              当前时代的科技已经全部归档。馆藏、碎片与既有科技记录均已保留，可继续回到文明视窗经营。
             </p>
             <button
               type="button"

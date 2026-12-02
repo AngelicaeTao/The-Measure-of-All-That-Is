@@ -199,7 +199,6 @@ export type Era = {
   };
   baseProduction: Resources;
   nodeTarget: number;
-  isPreview?: boolean;
 };
 
 export type SceneLayer = 'far' | 'mid' | 'near' | 'fore';
@@ -275,6 +274,7 @@ export type SaveV1 = {
   commissions: Record<string, string>;
   notablesMet: string[];
   eraChoices: Record<string, string>;
+  completedAt: number;
   lastSeenAt: number;
   settings: {
     reducedMotion: 'auto' | 'on' | 'off';

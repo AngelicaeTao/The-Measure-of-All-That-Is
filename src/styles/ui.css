@@ -1845,3 +1845,139 @@ html {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- 文明终章 ---------- */
+
+.ending {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 40px);
+  overflow-y: auto;
+  background: rgba(5, 4, 3, 0.94);
+  animation: fade-in 0.35s ease both;
+}
+
+.ending__aura {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(199, 154, 82, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 110%, rgba(131, 180, 156, 0.18), transparent 48%);
+}
+
+.ending__frame {
+  position: relative;
+  width: min(820px, 100%);
+  padding: clamp(28px, 5vw, 58px);
+  border: 1px solid rgba(199, 154, 82, 0.4);
+  background: linear-gradient(180deg, rgba(29, 24, 17, 0.96), rgba(12, 10, 8, 0.98));
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7);
+  text-align: center;
+  animation: inscription-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.ending__kicker {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+}
+
+.ending__seal {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: 24px auto 20px;
+  place-items: center;
+  border: 1px solid var(--gold);
+  color: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 5px rgba(199, 154, 82, 0.08), 0 0 40px rgba(199, 154, 82, 0.18);
+}
+
+.ending__title {
+  margin: 0;
+  color: var(--paper, #f4ecda);
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 5vw, 50px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.ending__subtitle {
+  margin-top: 10px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
+
+.ending__body {
+  max-width: 620px;
+  margin: 22px auto 0;
+  color: var(--text-soft);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 2;
+}
+
+.ending__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 30px;
+  border: 1px solid var(--border);
+  background: var(--border);
+}
+
+.ending__stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 10px;
+  background: #12100c;
+}
+
+.ending__stats strong {
+  color: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.ending__stats span {
+  color: var(--text-soft);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.ending__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.ending__note {
+  margin-top: 18px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+@media (max-width: 560px) {
+  .ending__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ending__actions {
+    flex-direction: column-reverse;
+  }
+
+  .ending__actions .btn {
+    width: 100%;
+  }
+}

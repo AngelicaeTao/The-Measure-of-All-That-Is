@@ -62,6 +62,7 @@ export function createNewSave(now: number = Date.now()): SaveV1 {
     commissions: {},
     notablesMet: [],
     eraChoices: {},
+    completedAt: 0,
     lastSeenAt: now,
     settings: {
       reducedMotion: 'auto',
@@ -236,6 +237,7 @@ export function sanitizeSave(raw: unknown, now: number = Date.now()): SaveV1 {
     commissions: sanitizeStringMap(obj.commissions),
     notablesMet: sanitizeStringList(obj.notablesMet),
     eraChoices: sanitizeStringMap(obj.eraChoices),
+    completedAt: safeNumber(obj.completedAt, 0),
     lastSeenAt: safeNumber(obj.lastSeenAt, base.lastSeenAt),
     settings: { reducedMotion },
   };

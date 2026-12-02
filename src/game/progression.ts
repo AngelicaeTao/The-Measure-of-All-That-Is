@@ -126,3 +126,12 @@ export function canAdvanceEra(save: SaveV1): boolean {
     getLitNodes(save, era.id).length >= era.nodeTarget
   );
 }
+
+export function isFinalEraComplete(save: SaveV1): boolean {
+  const era = getEraById(save.eraId);
+  return (
+    !getNextEra(era.id) &&
+    era.nodeTarget > 0 &&
+    getLitNodes(save, era.id).length >= era.nodeTarget
+  );
+}
