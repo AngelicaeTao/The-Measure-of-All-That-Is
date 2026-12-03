@@ -1,5 +1,6 @@
 import { CATEGORY_META, type Category, type TechNode } from '../../game/types';
 import { getEraNodes, getLitNodes, getNodeStatus } from '../../game/techTree';
+import { getEraById } from '../../content/eras';
 import { useGameStore } from '../../game/store';
 
 const LANE_Y: Record<Category, number> = {
@@ -36,8 +37,17 @@ const ERA2_POS: Record<string, { x: number; y: number }> = {
   n2_06: { x: 980, y: 210 },
 };
 
+const ERA3_POS: Record<string, { x: number; y: number }> = {
+  n3_01: { x: 280, y: 70 },
+  n3_02: { x: 430, y: 250 },
+  n3_03: { x: 640, y: 250 },
+  n3_04: { x: 430, y: 160 },
+  n3_05: { x: 640, y: 160 },
+  n3_06: { x: 980, y: 210 },
+};
+
 function nodePosition(node: TechNode): { x: number; y: number } {
-  const override = ERA2_POS[node.id];
+  const override = ERA2_POS[node.id] ?? ERA3_POS[node.id];
   if (override) return override;
   const crossY = node.id === 'n1_09' ? 115 : 295;
   if (node.lane === 'cross') {
@@ -75,6 +85,7 @@ export function TechTreeCanvas({
   const save = useGameStore((state) => state.save);
   const nodes = getEraNodes(save.eraId);
   const lit = new Set(getLitNodes(save));
+  const era = getEraById(save.eraId);
 
   const links = nodes.flatMap((node) =>
     (node.requires.nodes ?? []).map((fromId) => ({ from: fromId, to: node.id })),
@@ -86,7 +97,7 @@ export function TechTreeCanvas({
         className="tech__canvas"
         viewBox="0 0 1200 390"
         role="img"
-        aria-label="蒙昧时代科技树，10 个节点"
+        aria-label={`${era.name}科技树，${nodes.length} 个节点`}
       >
         <text x={ROOT_X} y="24" className="tech-tier-label" textAnchor="middle">
           根基

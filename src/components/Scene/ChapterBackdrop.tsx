@@ -11,7 +11,7 @@ export function ChapterBackdrop({ eraId, chapter }: Props) {
   const skyId = `ch-sky-${raw}`;
   const groundId = `ch-ground-${raw}`;
   const glowId = `ch-glow-${raw}`;
-  const key = eraId === 1 ? `e1-${chapter}` : `e2-${chapter}`;
+  const key = `e${eraId}-${chapter}`;
 
   const sky: Record<string, [string, string]> = {
     'e1-hearth': ['#150f09', '#5b3a21'],
@@ -20,6 +20,9 @@ export function ChapterBackdrop({ eraId, chapter }: Props) {
     'e2-forge': ['#0b1514', '#4a2a1c'],
     'e2-city': ['#0d1f22', '#3f6660'],
     'e2-temple': ['#141820', '#4c5340'],
+    'e3-iron': ['#100e0c', '#4a2f22'],
+    'e3-letters': ['#0d1114', '#34494d'],
+    'e3-agora': ['#10151a', '#4b5350'],
   };
   const ground: Record<string, string> = {
     'e1-hearth': '#2e2116',
@@ -28,6 +31,9 @@ export function ChapterBackdrop({ eraId, chapter }: Props) {
     'e2-forge': '#201812',
     'e2-city': '#1d3634',
     'e2-temple': '#2b2b25',
+    'e3-iron': '#241c16',
+    'e3-letters': '#1d2b2d',
+    'e3-agora': '#2b2c27',
   };
   const accent: Record<string, string> = {
     'e1-hearth': '#c79a52',
@@ -36,6 +42,9 @@ export function ChapterBackdrop({ eraId, chapter }: Props) {
     'e2-forge': '#d18a4c',
     'e2-city': '#83b49c',
     'e2-temple': '#c9b071',
+    'e3-iron': '#d08a52',
+    'e3-letters': '#93b8b4',
+    'e3-agora': '#cbb37a',
   };
   const [skyTop, skyBottom] = sky[key] ?? ['#12100c', '#3a2a1d'];
   const groundColor = ground[key] ?? '#241a12';
@@ -66,7 +75,9 @@ export function ChapterBackdrop({ eraId, chapter }: Props) {
 
       <rect width="1600" height="900" fill={`url(#${skyId})`} />
 
-      {(eraId === 1 && chapter === 'stars') || (eraId === 2 && chapter === 'temple') ? (
+      {(eraId === 1 && chapter === 'stars') ||
+      (eraId === 2 && chapter === 'temple') ||
+      (eraId === 3 && chapter === 'agora') ? (
         <g fill="#e9dfc4">
           {[
             [180, 110, 1.6, 0.5],
@@ -204,6 +215,82 @@ export function ChapterBackdrop({ eraId, chapter }: Props) {
             <path d="M300 720 L300 640 M270 720 L330 720" />
             <path d="M420 716 L420 648 M394 716 L446 716" />
           </g>
+        </>
+      ) : null}
+
+      {key === 'e3-iron' ? (
+        <>
+          <path d="M0 548 L240 476 L470 544 L700 486 L940 550 L1180 492 L1400 554 L1600 516 L1600 900 L0 900 Z" fill="#1b1612" opacity="0.92" />
+          <path d="M0 670 C320 640 640 684 940 664 C1180 648 1400 678 1600 650 L1600 900 L0 900 Z" fill={`url(#${groundId})`} />
+          <path d="M170 700 C160 636 194 590 260 578 C334 564 374 612 364 684 C362 702 366 716 372 742 L186 742 C182 722 174 712 170 700 Z" fill="#2c2118" />
+          <path d="M232 700 C226 660 244 632 276 626 C308 620 328 646 322 686 C320 702 322 716 326 732 L238 732 C236 718 234 708 232 700 Z" fill="#74351d" opacity="0.6" />
+          <ellipse cx="278" cy="740" rx="132" ry="42" fill={accentColor} opacity="0.14" />
+          <path d="M240 578 L246 520 H330 L336 578" fill="#1d1712" />
+          <path d="M286 520 C278 486 290 462 302 448 M306 522 C316 488 306 462 296 446" stroke="#8a6b4a" strokeWidth="3" fill="none" opacity="0.4" />
+          <path d="M880 704 L906 668 L982 668 L1008 704 Z" fill="#231b14" />
+          <path d="M912 668 L918 632 L974 632 L980 668" fill="#2e241a" />
+          <path d="M832 706 L848 690 L900 722" stroke="#4a3826" strokeWidth="4" fill="none" opacity="0.8" />
+          <path d="M1160 704 V612 H1210 V566 H1290 V612 H1340 V704 Z" fill="#211a14" />
+          <path d="M1240 704 V636 H1300 V704 Z" fill="#120e0a" />
+          <g fill="#e0a05c">
+            <circle cx="252" cy="486" r="2.4" opacity="0.55" />
+            <circle cx="318" cy="452" r="1.8" opacity="0.4" />
+            <circle cx="282" cy="418" r="1.5" opacity="0.3" />
+            <circle cx="930" cy="600" r="1.6" opacity="0.3" />
+          </g>
+        </>
+      ) : null}
+
+      {key === 'e3-letters' ? (
+        <>
+          <path d="M0 556 L260 488 L500 552 L740 498 L980 556 L1220 502 L1440 558 L1600 524 L1600 900 L0 900 Z" fill="#172325" opacity="0.92" />
+          <path d="M0 690 C320 662 640 704 940 684 C1180 668 1400 696 1600 670 L1600 900 L0 900 Z" fill={`url(#${groundId})`} />
+          <g fill="#1a292b" stroke={accentColor} strokeWidth="2" strokeOpacity="0.22">
+            <path d="M980 700 V586 H1050 V552 H1130 V586 H1200 V700 Z" />
+            <path d="M1060 700 V620 H1120 V700 Z" fill="#0d1718" />
+            <path d="M1220 700 V606 H1268 V570 H1318 V606 H1366 V700 Z" />
+          </g>
+          <path d="M260 700 L280 604 H380 L400 700 Z" fill="#162325" stroke={accentColor} strokeWidth="2" strokeOpacity="0.3" />
+          <path d="M300 640 L330 640 M292 664 L344 664 M286 686 L352 686" stroke={accentColor} strokeWidth="2" opacity="0.5" />
+          <path d="M320 604 L320 590 M340 604 L340 590" stroke={accentColor} strokeWidth="2" opacity="0.45" />
+          <path d="M520 704 V648 H600 V704 Z" fill="#132022" />
+          <path d="M540 688 L580 656" stroke={accentColor} strokeWidth="2" opacity="0.35" />
+          <ellipse cx="330" cy="712" rx="120" ry="26" fill={accentColor} opacity="0.1" />
+          <g fill="#93b8b4" opacity="0.28">
+            <circle cx="880" cy="620" r="2" />
+            <circle cx="940" cy="588" r="1.6" />
+            <circle cx="1010" cy="628" r="1.4" />
+          </g>
+        </>
+      ) : null}
+
+      {key === 'e3-agora' ? (
+        <>
+          <path d="M0 560 L240 498 L470 558 L720 506 L960 560 L1200 510 L1420 560 L1600 526 L1600 900 L0 900 Z" fill="#1b1e1c" opacity="0.92" />
+          <path d="M0 700 C320 672 640 712 940 692 C1180 676 1400 704 1600 678 L1600 900 L0 900 Z" fill={`url(#${groundId})`} />
+          <g fill="#252420" stroke={accentColor} strokeWidth="2" strokeOpacity="0.28">
+            <path d="M1040 704 V596 H1092 V704 Z" />
+            <path d="M1112 704 V580 H1172 V704 Z" />
+            <path d="M1192 704 V596 H1244 V704 Z" />
+            <path d="M1264 704 V566 H1332 V704 Z" />
+            <path d="M1352 704 V596 H1404 V704 Z" />
+            <path d="M1020 566 L1188 512 L1356 566 Z" />
+          </g>
+          <path d="M1020 704 H1440" stroke={accentColor} strokeWidth="2" opacity="0.25" />
+          <path d="M1240 704 V640 H1310 V704" fill="#141512" />
+          <path d="M180 706 V660 H300 V706 Z" fill="#201f1a" />
+          <path d="M200 660 L240 626 L280 660" fill="#2a2820" />
+          <path d="M420 710 V676 H520 V710 Z" fill="#1c1b17" />
+          <path d="M460 676 L470 644 L480 676" fill={accentColor} fillOpacity="0.25" />
+          <g fill="#d0b78a" opacity="0.4">
+            <circle cx="360" cy="660" r="6" />
+            <path d="M360 666 L360 700 M348 678 L372 678" />
+            <circle cx="620" cy="672" r="5" />
+            <path d="M620 677 L620 704 M610 687 L630 687" />
+            <circle cx="760" cy="664" r="6" />
+            <path d="M760 670 L760 702 M748 681 L772 681" />
+          </g>
+          <ellipse cx="1240" cy="716" rx="160" ry="34" fill={accentColor} opacity="0.12" />
         </>
       ) : null}
 

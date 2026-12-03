@@ -33,7 +33,7 @@ import {
   scaleResources,
 } from './economy';
 import { canLightNode, getLitNodes, getNodeById } from './techTree';
-import { getNextEra } from '../content/eras';
+import { getEraById, getNextEra } from '../content/eras';
 import { canAdvanceEra, getObjective, isFinalEraComplete } from './progression';
 import {
   clearSave,
@@ -374,12 +374,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
       makeEntry('tech', `点亮 · ${node.name}`, node.desc),
     );
     if (isFinalEraComplete(save)) {
+      const era = getEraById(save.eraId);
       save = pushEntry(
         save,
         makeEntry(
           'era',
-          '青铜编年 · 已成书',
-          '从第一堆篝火到第一块刻着法典的石碑，你已为这段文明写下完整的一卷。馆藏仍可继续扩充，生产与研究不会停止。',
+          `${era.name}编年 · 已成书`,
+          '从第一堆篝火到铁、字母与城邦的尺度，你已为这段文明写下完整的一卷。馆藏仍可继续扩充，生产与研究不会停止。',
         ),
       );
     }

@@ -436,6 +436,131 @@ function Caravan({ lit }: SceneArtProps): ReactElement {
   );
 }
 
+function IronForge({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-56 0 L56 0" />
+      <path d="M-46 0 C-52 -40 -30 -70 0 -82 C30 -70 52 -40 46 0 Z" fill={dark} fillOpacity="0.45" />
+      <path d="M-14 0 C-18 -20 -10 -32 0 -38 C10 -32 18 -20 14 0 Z" fill={rust} fillOpacity="0.45" />
+      <path d="M-6 0 C-8 -12 -4 -20 0 -24 C4 -20 8 -12 6 0 Z" fill={gold} fillOpacity={lit ? 0.95 : 0.55} />
+      <path d="M40 8 L64 8 L70 -12 L34 -12 Z" fill={dark} fillOpacity="0.5" />
+      <path d="M44 -12 L52 -30 L62 -26 L56 -8" fill={dark} fillOpacity="0.3" />
+      <path d="M74 -44 L64 -14" strokeWidth="5" />
+      <path d="M72 -52 L82 -46 L76 -36 L66 -42 Z" fill={dark} fillOpacity="0.35" />
+      {lit ? (
+        <>
+          <circle cx="-8" cy="-96" r="3" fill={goldLight} stroke="none" className="spark" />
+          <circle cx="18" cy="-108" r="2.2" fill={goldLight} stroke="none" className="spark" />
+          <path d="M-44 14 L44 14" opacity="0.4" />
+        </>
+      ) : null}
+    </g>
+  );
+}
+
+function IronPlow({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-60 0 L60 0" opacity="0.5" />
+      <path d="M-48 -6 L16 -60" strokeWidth="5" />
+      <path d="M16 -60 L44 -34" strokeWidth="5" />
+      <path d="M36 -28 L56 -10 L32 -4 Z" fill={gold} fillOpacity={lit ? 0.7 : 0.4} />
+      <path d="M-40 -14 L-20 -32" strokeWidth="2.4" opacity="0.7" />
+      <path d="M-14 -64 L-6 -78 M8 -72 L16 -86" strokeWidth="2" opacity="0.45" />
+      <path d="M-58 8 C-40 4 -24 10 -8 6" opacity="0.3" strokeDasharray="3 6" />
+    </g>
+  );
+}
+
+function Chariot({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <circle cx="-26" cy="-32" r="38" />
+      <circle cx="-26" cy="-32" r="7" fill={gold} fillOpacity={lit ? 0.7 : 0.35} />
+      <path d="M-26 -70 L-26 6 M-64 -32 L12 -32 M-53 -59 L1 -5 M1 -59 L-53 -5" strokeWidth="2.2" opacity="0.85" />
+      <path d="M10 -44 L40 -52 L48 -30 L18 -22 Z" fill={dark} fillOpacity="0.35" />
+      <path d="M44 -52 L66 -40 L74 -14" strokeWidth="4" />
+      <path d="M12 -18 L58 -10" opacity="0.5" />
+      <path d="M-72 6 L72 6" opacity="0.45" />
+      <circle cx="72" cy="-12" r="3" fill={gold} stroke="none" opacity="0.5" />
+    </g>
+  );
+}
+
+function Aqueduct({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-88 12 L88 12" opacity="0.5" />
+      <path d="M-78 12 V-40 H-52 V12 M-44 12 V-40 H-18 V12 M-10 12 V-40 H16 V12 M24 12 V-40 H50 V12 M58 12 V-40 H84 V12" fill={dark} fillOpacity="0.32" />
+      <path d="M-78 -40 H84" />
+      <path d="M-78 -52 H84" strokeWidth="3" opacity="0.8" />
+      <path d="M-64 -40 A12 12 0 0 1 -40 -40" opacity="0.45" />
+      <path d="M-30 -40 A12 12 0 0 1 -6 -40" opacity="0.45" />
+      <path d="M4 -40 A12 12 0 0 1 28 -40" opacity="0.45" />
+      <path d="M38 -40 A12 12 0 0 1 62 -40" opacity="0.45" />
+      <path d="M-76 -52 C-56 -60 -36 -50 -16 -54 C4 -58 24 -50 44 -54 C60 -57 72 -52 82 -54" stroke={gold} strokeOpacity={lit ? 0.6 : 0.35} />
+    </g>
+  );
+}
+
+function AlphabetStone({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-34 0 L-32 -92 C-14 -104 14 -104 32 -92 L34 0 Z" fill={dark} fillOpacity="0.4" />
+      <path d="M-18 -76 L-8 -48 M-2 -76 L-12 -48 M-15 -58 L-4 -58" strokeWidth="2.4" opacity="0.85" />
+      <path d="M6 -76 L16 -48 M16 -76 L6 -48" strokeWidth="2.4" opacity="0.7" />
+      <path d="M-18 -38 L-6 -38 M2 -38 L18 -38 M-18 -28 L10 -28" strokeWidth="2" opacity="0.55" />
+      <path d="M-48 0 L48 0" opacity="0.45" />
+      {lit ? <circle cx="0" cy="-98" r="4" fill={goldLight} stroke="none" /> : null}
+    </g>
+  );
+}
+
+function CoinMarket({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-66 10 L66 10" opacity="0.5" />
+      <path d="M-58 10 V-26 H58 V10" fill={dark} fillOpacity="0.28" />
+      <path d="M-66 -26 H66 M-58 -26 L-44 -54 H44 L58 -26" fill={dark} fillOpacity="0.22" />
+      <path d="M-26 -54 V-72 M26 -54 V-72" strokeWidth="3" opacity="0.6" />
+      <circle cx="-16" cy="-10" r="9" fill={gold} fillOpacity={lit ? 0.6 : 0.35} stroke={gold} />
+      <circle cx="6" cy="-12" r="8" fill={gold} fillOpacity={lit ? 0.5 : 0.3} stroke={gold} />
+      <circle cx="26" cy="-8" r="7" fill={gold} fillOpacity={lit ? 0.45 : 0.26} stroke={gold} />
+      <path d="M-24 -18 L-8 -18 M-2 -20 L14 -20" opacity="0.35" />
+      <path d="M-40 10 L-40 -6 M40 10 L40 -6" strokeWidth="2" opacity="0.4" />
+    </g>
+  );
+}
+
+function Library({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-62 10 L62 10" opacity="0.5" />
+      <path d="M-56 10 V-80 H56 V10" fill={dark} fillOpacity="0.3" />
+      <path d="M-56 -80 L0 -98 L56 -80" />
+      <path d="M-44 -60 H-8 M-44 -48 H-8 M-44 -36 H-8" strokeWidth="2.2" opacity="0.6" />
+      <path d="M8 -60 H44 M8 -48 H44 M8 -36 H44" strokeWidth="2.2" opacity="0.6" />
+      <rect x="-18" y="-24" width="36" height="10" rx="4" fill={gold} fillOpacity={lit ? 0.5 : 0.28} />
+      <rect x="-14" y="-10" width="28" height="8" rx="4" fill={gold} fillOpacity={lit ? 0.4 : 0.2} />
+      <path d="M0 -24 V-10" strokeWidth="2" opacity="0.5" />
+    </g>
+  );
+}
+
+function Academy({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-72 12 L72 12" opacity="0.5" />
+      <path d="M-64 12 V-36 H-46 V12 M-36 12 V-36 H-18 V12 M-8 12 V-36 H10 V12 M20 12 V-36 H38 V12 M48 12 V-36 H66 V12" fill={dark} fillOpacity="0.3" />
+      <path d="M-72 -36 H72" />
+      <path d="M-64 -36 L0 -66 L64 -36 Z" fill={dark} fillOpacity="0.32" />
+      <path d="M-36 -66 V-78 M0 -66 V-84 M36 -66 V-78" strokeWidth="2" opacity="0.5" />
+      <path d="M-22 12 V-16 H22 V12" fill={dark} fillOpacity="0.2" />
+      {lit ? <circle cx="0" cy="-88" r="5" fill={goldLight} stroke="none" /> : null}
+    </g>
+  );
+}
+
 export const SCENE_ART: Record<
   string,
   (props: SceneArtProps) => ReactElement
@@ -463,4 +588,12 @@ export const SCENE_ART: Record<
   plow: Plow,
   stele: Stele,
   caravan: Caravan,
+  ironForge: IronForge,
+  ironPlow: IronPlow,
+  chariot: Chariot,
+  aqueduct: Aqueduct,
+  alphabetStone: AlphabetStone,
+  coinMarket: CoinMarket,
+  library: Library,
+  academy: Academy,
 };

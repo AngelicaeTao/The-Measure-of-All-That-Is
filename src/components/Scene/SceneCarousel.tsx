@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getEraById } from '../../content/eras';
+import { getEraById, getNextEra } from '../../content/eras';
 import { getRelic } from '../../content/relics';
 import { RELIC_STAGE_MAX } from '../../game/types';
 import { useGameStore } from '../../game/store';
@@ -101,6 +101,44 @@ const CHAPTERS: Record<number, Chapter[]> = {
       propLabel: '查看泥板档案',
     },
   ],
+  3: [
+    {
+      id: 'iron',
+      kicker: '第一幕 · 铁与火',
+      title: '更硬的金属，更深的土',
+      subtitle: '铁、风箱与深耕',
+      body:
+        '铁矿石到处都是，但要把铁从石头里请出来，需要更高的温度与更耐心的锻打。风箱被反复推拉，铁块在砧上折叠、加热、再折叠。更硬的犁头翻开更深的土，城市第一次可以靠村庄的剩余粮食长大。',
+      note: '观察笔记：炉渣层里夹着未完全还原的矿石，铁不是一次成形的，它被反复加热与折叠。',
+      relicId: 'relic_iron',
+      propId: 'ironForge',
+      propLabel: '查看铁炉档案',
+    },
+    {
+      id: 'letters',
+      kicker: '第二幕 · 刻下的声音',
+      title: '符号越少，说话的人越多',
+      subtitle: '字母、钱币与市场',
+      body:
+        '字母把一门语言拆成几十个符号，学习书写的门槛第一次降了下来。与此同时，钱币把价值压成一枚可以称量的圆片。文字让人跨越时间说话，钱币让陌生人跨越距离交易。',
+      note: '观察笔记：石板边缘留着练习刻写的重复痕迹，写字的人可能只是一个学徒，而不是祭司。',
+      relicId: 'relic_letters',
+      propId: 'alphabetStone',
+      propLabel: '查看字母石刻',
+    },
+    {
+      id: 'agora',
+      kicker: '第三幕 · 城邦与学园',
+      title: '人开始追问应当如何生活',
+      subtitle: '公民、辩论与轴心',
+      body:
+        '市集与柱廊挤满了说话的人。法律被公开援引，论证被当众检验，不同传统几乎同时开始追问伦理、秩序与超越。铁器让战争更便宜，也让更多人有余力去争论什么才算好的生活。',
+      note: '观察笔记：钱币边缘被剪过，标准化的信任总在磨损中被侵蚀；制度也一样，需要不断维护。',
+      relicId: 'relic_coin',
+      propId: 'coinMarket',
+      propLabel: '查看市集档案',
+    },
+  ],
 };
 
 export function SceneCarousel({
@@ -111,6 +149,7 @@ export function SceneCarousel({
 }: Props) {
   const save = useGameStore((state) => state.save);
   const era = getEraById(save.eraId);
+  const nextEra = getNextEra(era.id);
   const chapters = CHAPTERS[era.id] ?? CHAPTERS[1];
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -221,7 +260,7 @@ export function SceneCarousel({
                     onClick={onAdvance}
                   >
                     <span>时代目标已达成</span>
-                    <strong>迈入青铜时代</strong>
+                    <strong>迈入{nextEra?.name ?? '下一时代'}</strong>
                     <span aria-hidden="true">→</span>
                   </button>
                 ) : null}

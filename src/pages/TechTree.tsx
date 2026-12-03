@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ERA1, getEraById } from '../content/eras';
+import { ERA1, getEraById, getNextEra } from '../content/eras';
 import { getAvailableNodes, getEraNodes, getLitNodes } from '../game/techTree';
 import { getNodeBonus, getProduction } from '../game/economy';
 import { RESOURCE_META, formatRate } from '../game/types';
@@ -22,6 +22,7 @@ export function TechTree() {
   const [message, setMessage] = useState('');
 
   const era = getEraById(save.eraId);
+  const nextEra = getNextEra(era.id);
   const nodes = getEraNodes(save.eraId);
   const available = getAvailableNodes(save);
   const bonus = getNodeBonus(save);
@@ -47,8 +48,10 @@ export function TechTree() {
             <p className="page__sub">
               {nodes.length > 0
                 ? era.id === 1
-                  ? `四条学科链收束到两个协同节点，点亮 ${era.nodeTarget} 个即可迈入青铜时代。`
-                  : `点亮 ${era.nodeTarget} 个青铜节点，完成文明编年的第二卷；完成后仍可继续经营。`
+                  ? `四条学科链收束到两个协同节点，点亮 ${era.nodeTarget} 个即可迈入${nextEra?.name ?? '下一时代'}。`
+                  : nextEra
+                    ? `点亮 ${era.nodeTarget} 个${era.name}节点，完成本时代并迈入${nextEra.name}；完成后仍可继续经营。`
+                    : `点亮 ${era.nodeTarget} 个${era.name}节点，为这部文明编年收束；完成后仍可继续经营。`
                 : era.intro}
             </p>
           </div>

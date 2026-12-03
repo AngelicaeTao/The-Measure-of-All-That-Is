@@ -108,6 +108,42 @@ export const OBJECTIVES: Objective[] = [
     target: 'tech',
     isComplete: (save) => getLitNodes(save, 2).length >= 6,
   },
+  {
+    id: 'era3_first_cards',
+    era: 3,
+    title: '收录 3 张铁器档案',
+    desc: '让铁、字母与城邦进入馆藏',
+    reward: 15,
+    target: 'gacha',
+    isComplete: (save) => ownedEraCards(save, 3) >= 3,
+  },
+  {
+    id: 'era3_adopt_four',
+    era: 3,
+    title: '采用 4 张铁器档案',
+    desc: '把新的知识放入四院观测台',
+    reward: 22,
+    target: 'civilization',
+    isComplete: (save) => adoptedEraCards(save, 3) >= 4,
+  },
+  {
+    id: 'era3_relics',
+    era: 3,
+    title: '调查 3 处铁器遗物',
+    desc: '在铁渣、石刻与钱币间寻找证据',
+    reward: 18,
+    target: 'chronicle',
+    isComplete: (save) => investigatedEra(save, 3) >= 3,
+  },
+  {
+    id: 'era3_six_lights',
+    era: 3,
+    title: '点亮 6 个铁器节点',
+    desc: '完成铁器时代目标，为这部编年收束',
+    reward: 40,
+    target: 'tech',
+    isComplete: (save) => getLitNodes(save, 3).length >= 6,
+  },
 ];
 
 export function getObjectives(eraId: number): Objective[] {

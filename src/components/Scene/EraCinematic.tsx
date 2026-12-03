@@ -60,7 +60,11 @@ export function EraCinematic({ from, to, onDone }: Props) {
         <p className="cinematic__subtitle">{to.subtitle}</p>
         <p className="cinematic__intro">{to.intro}</p>
         <span className="cinematic__date">
-          {to.id === 2 ? '约公元前 3300 年' : ''}
+          {to.id === 2
+            ? '约公元前 3300 年'
+            : to.id === 3
+              ? '约公元前 1200 年'
+              : ''}
         </span>
         <span className="cinematic__from">
           {from.name}的星火，将在此延续

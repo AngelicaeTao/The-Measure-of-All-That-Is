@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { ALL_CARDS } from '../content/cards';
+import { getEraById } from '../content/eras';
 import { RELICS } from '../content/relics';
 import { ERA_CHOICES } from '../content/choices';
 import type { SaveV1 } from '../game/types';
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function EraCompletionModal({ save, onContinue, onChronicle }: Props) {
+  const era = getEraById(save.eraId);
   const litNodes = Object.values(save.litNodesByEra).reduce(
     (total, nodes) => total + nodes.length,
     0,
@@ -21,15 +23,15 @@ export function EraCompletionModal({ save, onContinue, onChronicle }: Props) {
   const adopted = Object.values(save.cards).filter((card) => card.adopted).length;
 
   return createPortal(
-    <div className="ending" role="dialog" aria-modal="true" aria-label="青铜编年完成">
+    <div className="ending" role="dialog" aria-modal="true" aria-label={`${era.name}编年完成`}> 
       <div className="ending__aura" aria-hidden="true" />
       <div className="ending__frame">
         <span className="ending__kicker">THE MEASURE OF ALL THAT IS · 编年告成</span>
         <div className="ending__seal" aria-hidden="true">成</div>
-        <h2 className="ending__title">青铜编年，已成书</h2>
-        <p className="ending__subtitle">从第一堆篝火，到第一块刻着法典的石碑</p>
+        <h2 className="ending__title">{era.name.replace('时代', '')}编年，已成书</h2>
+        <p className="ending__subtitle">从第一堆篝火，到铁、字母与城邦的尺度</p>
         <p className="ending__body">
-          火让人围坐，轮子缩短道路，文字保存承诺。你点亮的不只是十六枚节点，也是人类把经验交给未来的方法。这一卷已经写毕，但档案馆仍会生长。
+          火让人围坐，铁让道路延伸，字母与钱币让陌生人也能合作。你点亮的不只是节点，也是人类把经验交给未来的方法。这一卷已经写毕，但档案馆仍会生长。
         </p>
 
         <div className="ending__stats">

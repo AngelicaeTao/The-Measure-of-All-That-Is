@@ -99,7 +99,7 @@ export function SceneViewport({ onSelectCard }: Props) {
             已采用 {score.adoptedCount} / {ALL_CARDS.length} ·{' '}
             {era.nodeTarget > 0
               ? `已点亮 ${Math.min(score.litNodes, era.nodeTarget)} / ${era.nodeTarget}`
-              : '青铜阶段已开启'}
+              : `${era.name}阶段已开启`}
             {' · '}
             {nextEra ? `下一时代：${nextEra.name}` : '当前阶段已完成'}
             {' · '}+{formatAmount(production.total.k)} 知识/秒

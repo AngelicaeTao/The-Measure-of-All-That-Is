@@ -102,6 +102,51 @@ export const ERA_CHOICES: EraChoice[] = [
       },
     ],
   },
+  {
+    id: 'choice_iron_path',
+    era: 3,
+    title: '铁与文法',
+    prompt:
+      '铁炉需要更多炭与匠人，字母学校却连一块像样的石板都没有。铁匠说没有器具就没有城邦，教师说没有文字就没有公民。你要先把资源投向哪一边？',
+    options: [
+      {
+        id: 'forge',
+        title: '先铸铁',
+        desc: '让农具与武器先行，材料产出更加丰厚。',
+        result: '铁砧声整夜不停，新的犁头与刃口堆满了工棚。',
+        effect: {
+          tickets: 12,
+          shards: 140,
+          resources: { m: 260 },
+          bonus: { resource: 'm', pct: 0.06 },
+        },
+      },
+      {
+        id: 'letters',
+        title: '先立文法',
+        desc: '让书写与制度先行，影响力更容易扩散。',
+        result: '字母被刻上石墙，城邦开始用同一套文字发布公告。',
+        effect: {
+          tickets: 14,
+          shards: 180,
+          resources: { i: 120 },
+          bonus: { resource: 'i', pct: 0.06 },
+        },
+      },
+      {
+        id: 'both',
+        title: '铁与文法并行',
+        desc: '把资源分摊给两边，换取更均衡的长期收益。',
+        result: '铁炉与学校各自得到一半，进度都不快，却没有一边被放弃。',
+        effect: {
+          tickets: 10,
+          shards: 160,
+          resources: { k: 150, m: 120, i: 80 },
+          bonus: { resource: 'k', pct: 0.035 },
+        },
+      },
+    ],
+  },
 ];
 
 export const ERA_CHOICE_MAP = new Map(

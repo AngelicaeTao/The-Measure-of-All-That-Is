@@ -434,7 +434,7 @@ export function Home() {
                   className="affairs__advance"
                   onClick={() => setEndingOpen(true)}
                 >
-                  <span>两卷文明已经写就</span>
+                  <span>文明编年已经写就</span>
                   <strong>查看时代终章</strong>
                   <span aria-hidden="true">→</span>
                 </button>
@@ -442,7 +442,7 @@ export function Home() {
                 <p className="affairs__hint">
                   {nextEra
                     ? `点亮 ${era.nodeTarget} 个${era.name}节点后，可迈入${nextEra.name}。`
-                    : `点亮 ${era.nodeTarget} 个青铜节点，即可完成这部文明编年。`}
+                    : `点亮 ${era.nodeTarget} 个${era.name}节点，即可完成这部文明编年。`}
                 </p>
               )}
             </div>

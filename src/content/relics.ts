@@ -166,6 +166,78 @@ export const RELICS: Relic[] = [
       },
     ],
   },
+  {
+    id: 'relic_iron',
+    era: 3,
+    name: '铁渣与风箱',
+    summary: '炉膛边堆着层层铁渣，风箱的皮囊已经干裂。',
+    propId: 'ironForge',
+    stages: [
+      {
+        title: '清理炉渣',
+        text: '渣层里夹着未完全还原的矿石，厚薄不均。这里的人已经学会反复加热、折叠与锻打。',
+        reward: { shards: 45, tickets: 4 },
+      },
+      {
+        title: '复原风箱',
+        text: '风箱的接口被磨得发亮，说明它曾被长时间反复推拉。稳定的高温，是铁取代青铜的前提。',
+        reward: { shards: 70, resources: { m: 160 } },
+      },
+      {
+        title: '辨认刃口',
+        text: '一枚残刃的边缘经过淬火，硬度明显高于刃身。热与冷的顺序，被写进了金属里。',
+        reward: { tickets: 8, shards: 120 },
+      },
+    ],
+  },
+  {
+    id: 'relic_letters',
+    era: 3,
+    name: '字母石刻',
+    summary: '断墙下压着一块刻着少量符号的石板。',
+    propId: 'alphabetStone',
+    stages: [
+      {
+        title: '拓下符号',
+        text: '符号不到三十个，反复组合成不同的词。与成百上千的楔形符号相比，这套系统轻得惊人。',
+        reward: { shards: 45, tickets: 4 },
+      },
+      {
+        title: '对照读音',
+        text: '同一符号在相邻城邦的铭文里对应相近的辅音。书写随着商路移动，也随着商路变形。',
+        reward: { shards: 70, resources: { i: 90 } },
+      },
+      {
+        title: '追溯使用者',
+        text: '石板边缘留有练习刻写的重复痕迹。写字的人未必是祭司，可能只是一个学徒或账房。',
+        reward: { tickets: 8, shards: 120 },
+      },
+    ],
+  },
+  {
+    id: 'relic_coin',
+    era: 3,
+    name: '市集钱币',
+    summary: '市集地面的缝隙里，卡着一枚磨损严重的金属圆片。',
+    propId: 'coinMarket',
+    stages: [
+      {
+        title: '清理钱币',
+        text: '圆片一面压着图案，一面有浅浅的刻痕。边缘被剪过，有人试图从重量里再抠出一点价值。',
+        reward: { shards: 45, tickets: 4 },
+      },
+      {
+        title: '称量重量',
+        text: '它与城里其他钱币的重量接近，但不完全相同。标准化的承诺，总在磨损与剪边中被侵蚀。',
+        reward: { shards: 70, resources: { k: 200 } },
+      },
+      {
+        title: '读取印记',
+        text: '图案属于某个城邦。钱币流通到哪里，那个城邦的信用与军队就延伸到哪里。',
+        reward: { tickets: 8, shards: 120 },
+      },
+    ],
+  },
 ];
 
 export const RELIC_MAP = new Map(RELICS.map((relic) => [relic.id, relic]));

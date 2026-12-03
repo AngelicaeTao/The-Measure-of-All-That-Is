@@ -69,7 +69,7 @@ describe('economy', () => {
     save.litNodesByEra['1'] = ['n1_01', 'n1_03', 'n1_05', 'n1_07', 'n1_09', 'n1_10'];
     const score = getCivilizationScore(save);
     expect(score.adoptedCount).toBe(ALL_CARDS.length);
-    expect(score.score).toBeCloseTo(66, 5);
+    expect(score.score).toBeCloseTo(78, 5);
     expect(score.percent).toBeCloseTo(100, 5);
   });
 

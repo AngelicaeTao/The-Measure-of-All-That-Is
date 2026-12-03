@@ -38,6 +38,20 @@ export const NOTABLES: Notable[] = [
     ],
     reward: { tickets: 20, shards: 300 },
   },
+  {
+    id: 'notable_smith',
+    era: 3,
+    name: '游方铁匠',
+    title: '带着风箱的匠人',
+    years: '铁器时代',
+    intro: '他背着一只风箱走遍城邦，袖口全是烧焦的洞。他相信铁会改变一切，也担心铁只会让战争更便宜。',
+    lines: [
+      '青铜要等两样石头碰在一起，铁只要有一炉好火和足够的耐心。',
+      '我打的每一把犁，都可能被回炉成一把刀。手艺不管用途，人得管。',
+      '字母把话留给后人，铁把力气留给当下。两样都好，也都危险。',
+    ],
+    reward: { tickets: 25, shards: 600 },
+  },
 ];
 
 export const NOTABLE_MAP = new Map(

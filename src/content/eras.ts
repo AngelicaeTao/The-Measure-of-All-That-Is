@@ -30,7 +30,23 @@ export const ERA2: Era = {
   nodeTarget: 6,
 };
 
-export const ERAS: Era[] = [ERA1, ERA2];
+export const ERA3: Era = {
+  id: 3,
+  name: '铁器时代',
+  subtitle: '铁、字母、钱币与轴心',
+  intro:
+    '铁从炉渣里被反复锻打出来，字母把声音拆成符号，钱币让陌生人也能够交易。城邦与学园之间，人开始追问自己应当怎样活。',
+  palette: {
+    skyTop: '#1a1714',
+    skyBottom: '#49504f',
+    ground: '#302b26',
+    accent: '#cc7a45',
+  },
+  baseProduction: { k: 5, m: 3.5, i: 1.5 },
+  nodeTarget: 6,
+};
+
+export const ERAS: Era[] = [ERA1, ERA2, ERA3];
 
 export function getEraById(id: number): Era {
   return ERAS.find((era) => era.id === id) ?? ERA1;

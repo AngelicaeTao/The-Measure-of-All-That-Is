@@ -229,11 +229,20 @@ function scoreAdoption(save: SaveV1, adopted: Set<string>): number {
 }
 
 export function getOptimalAdoption(save: SaveV1): Set<string> {
-  const optionsByCategory: string[][][] = CATEGORIES.map((category) => {
+  const combosByCategory = CATEGORIES.map((category) => {
     const owned = ALL_CARDS.filter(
       (card) => card.category === category && save.cards[card.id],
     ).map((card) => card.id);
-    return combinations(owned, getHallSlots(save, category));
+    const options = combinations(owned, getHallSlots(save, category));
+    // 卡池扩大后全量组合会指数膨胀；先按单门类收益裁剪，再跨门类比较。
+    return options
+      .map((option) => ({
+        option,
+        value: scoreAdoption(save, new Set(option)),
+      }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 12)
+      .map((entry) => entry.option);
   });
 
   let best = new Set<string>();
@@ -252,7 +261,7 @@ export function getOptimalAdoption(save: SaveV1): Set<string> {
       }
       return;
     }
-    for (const option of optionsByCategory[index]) {
+    for (const option of combosByCategory[index]) {
       walk(index + 1, chosen.concat(option));
     }
   };
