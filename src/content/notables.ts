@@ -52,6 +52,20 @@ export const NOTABLES: Notable[] = [
     ],
     reward: { tickets: 25, shards: 600 },
   },
+  {
+    id: 'notable_translator',
+    era: 4,
+    name: '丝路译僧',
+    title: '往返于商路与寺院的译者',
+    years: '帝国时代',
+    intro: '他一生在几种语言之间搬动句子，既替商队写契，也替寺院译经。他见过帝国最繁华的关市，也见过边墙下被遗弃的行李。',
+    lines: [
+      '翻译不是把词换掉，是替另一种生活找一个能落脚的说法。',
+      '纸便宜了，争论也变多了。以前只有王能说话，现在一个县衙都能贴出告示。',
+      '商队带来远方的神，也带来远方的病。路从来不只运好东西。',
+    ],
+    reward: { tickets: 30, shards: 1000 },
+  },
 ];
 
 export const NOTABLE_MAP = new Map(

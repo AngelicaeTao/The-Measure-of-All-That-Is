@@ -241,7 +241,7 @@ export function getOptimalAdoption(save: SaveV1): Set<string> {
         value: scoreAdoption(save, new Set(option)),
       }))
       .sort((a, b) => b.value - a.value)
-      .slice(0, 12)
+      .slice(0, 16)
       .map((entry) => entry.option);
   });
 

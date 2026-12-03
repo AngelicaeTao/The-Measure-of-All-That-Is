@@ -239,8 +239,8 @@ describe('store', () => {
 
   it('acknowledges the final era ending once', () => {
     const save = createNewSave(1_000);
-    save.eraId = 3;
-    save.litNodesByEra['3'] = ['n3_01', 'n3_02', 'n3_03', 'n3_04', 'n3_05', 'n3_06'];
+    save.eraId = 4;
+    save.litNodesByEra['4'] = ['n4_01', 'n4_02', 'n4_03', 'n4_04', 'n4_05', 'n4_06'];
     setSave(save);
     useGameStore.getState().acknowledgeEnding();
     const completedAt = useGameStore.getState().save.completedAt;

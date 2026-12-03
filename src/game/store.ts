@@ -380,7 +380,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         makeEntry(
           'era',
           `${era.name}编年 · 已成书`,
-          '从第一堆篝火到铁、字母与城邦的尺度，你已为这段文明写下完整的一卷。馆藏仍可继续扩充，生产与研究不会停止。',
+          `从第一堆篝火，到${era.subtitle}，你已为这段文明写下完整的一卷。馆藏仍可继续扩充，生产与研究不会停止。`,
         ),
       );
     }

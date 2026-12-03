@@ -30,7 +30,7 @@ export function validateContent(): string[] {
     }
   }
 
-  for (const eraId of [1, 2, 3]) {
+  for (const eraId of [1, 2, 3, 4]) {
     const expected = eraId === 1 ? 4 : 3;
     for (const category of CATEGORIES) {
       const count = ALL_CARDS.filter(

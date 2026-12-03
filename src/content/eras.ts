@@ -46,7 +46,23 @@ export const ERA3: Era = {
   nodeTarget: 6,
 };
 
-export const ERAS: Era[] = [ERA1, ERA2, ERA3];
+export const ERA4: Era = {
+  id: 4,
+  name: '帝国时代',
+  subtitle: '丝路、纸、法与天',
+  intro:
+    '道路把帝国缝在一起，纸把文书送进每一个县衙。驼队穿过沙漠，把丝绸、宗教与算术一起带到远方；天下第一次被想象成一个可以被治理的整体。',
+  palette: {
+    skyTop: '#1c1512',
+    skyBottom: '#5a4632',
+    ground: '#3a2d20',
+    accent: '#d8a24a',
+  },
+  baseProduction: { k: 8, m: 5, i: 3 },
+  nodeTarget: 6,
+};
+
+export const ERAS: Era[] = [ERA1, ERA2, ERA3, ERA4];
 
 export function getEraById(id: number): Era {
   return ERAS.find((era) => era.id === id) ?? ERA1;

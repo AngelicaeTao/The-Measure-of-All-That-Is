@@ -147,6 +147,51 @@ export const ERA_CHOICES: EraChoice[] = [
       },
     ],
   },
+  {
+    id: 'choice_empire_way',
+    era: 4,
+    title: '纸与路',
+    prompt:
+      '纸坊要扩建，驿道要维护，边墙的烽燧又在催要补给。三份文书同时摆在案上，而国库只能先批一份。你要让帝国先长出哪一种能力？',
+    options: [
+      {
+        id: 'paper',
+        title: '先扩纸坊',
+        desc: '让文书与教育先行，知识与影响力增长更快。',
+        result: '纸坊的帘子一张接一张晾起，抄写员开始在各县出现。',
+        effect: {
+          tickets: 16,
+          shards: 240,
+          resources: { k: 400 },
+          bonus: { resource: 'k', pct: 0.06 },
+        },
+      },
+      {
+        id: 'road',
+        title: '先修驿道',
+        desc: '让道路与驿站先行，材料与调度更加顺畅。',
+        result: '新的里程碑沿着旧路立起，驿马可以在更短的时间里换乘。',
+        effect: {
+          tickets: 14,
+          shards: 220,
+          resources: { m: 350 },
+          bonus: { resource: 'm', pct: 0.06 },
+        },
+      },
+      {
+        id: 'both',
+        title: '纸路并进',
+        desc: '把资源分给文书与道路，换取更均衡的长期收益。',
+        result: '纸坊与驿道各得一半，帝国没有哪一边特别快，却都能继续运转。',
+        effect: {
+          tickets: 12,
+          shards: 260,
+          resources: { k: 260, m: 220, i: 120 },
+          bonus: { resource: 'i', pct: 0.04 },
+        },
+      },
+    ],
+  },
 ];
 
 export const ERA_CHOICE_MAP = new Map(

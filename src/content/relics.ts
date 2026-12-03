@@ -238,6 +238,78 @@ export const RELICS: Relic[] = [
       },
     ],
   },
+  {
+    id: 'relic_paper',
+    era: 4,
+    name: '纸坊残帘',
+    summary: '水池边晾着半张未干的纸，帘子上还粘着纤维。',
+    propId: 'paperMill',
+    stages: [
+      {
+        title: '揭下湿纸',
+        text: '纸面薄而均匀，边缘留着手工抄纸的毛边。与简牍相比，它轻得几乎不像能保存文字的东西。',
+        reward: { shards: 60, tickets: 5 },
+      },
+      {
+        title: '辨认纤维',
+        text: '纤维来自树皮、麻头与破布。原料越普通，纸就越便宜，也越可能进入寻常人家的书桌。',
+        reward: { shards: 90, resources: { k: 320 } },
+      },
+      {
+        title: '查看字迹',
+        text: '纸上是一份抄写的账目与半页经文。书写成本下降之后，帝国与信仰都找到了新的传播方式。',
+        reward: { tickets: 10, shards: 160 },
+      },
+    ],
+  },
+  {
+    id: 'relic_silk',
+    era: 4,
+    name: '关市过所',
+    summary: '关隘遗址里出土了一枚写着人名与货物的木简。',
+    propId: 'caravanGate',
+    stages: [
+      {
+        title: '释读人名',
+        text: '简上记着商人的姓名、随行人数与货物种类。跨地域的移动，需要被写成可以被检查的文字。',
+        reward: { shards: 60, tickets: 5 },
+      },
+      {
+        title: '清点货物',
+        text: '丝绸、香料与马匹被分别登记。商路运送的不只是奢侈品，也有军需、粮食与日常用品。',
+        reward: { shards: 90, resources: { m: 300 } },
+      },
+      {
+        title: '追溯路线',
+        text: '过所上的关名指向数千里之外的另一个市场。货物与观念沿着同一套关卡与驿站缓慢移动。',
+        reward: { tickets: 10, shards: 160 },
+      },
+    ],
+  },
+  {
+    id: 'relic_wall',
+    era: 4,
+    name: '烽燧炭痕',
+    summary: '烽燧台基上留着一层被火烧硬的黄土。',
+    propId: 'wall',
+    stages: [
+      {
+        title: '清理台基',
+        text: '台基四周散着柴灰与碎陶。这里不是孤立的墙体，而是一套需要长期驻守与补给的设施。',
+        reward: { shards: 60, tickets: 5 },
+      },
+      {
+        title: '辨认信号',
+        text: '不同位置的炭痕深浅不一，可能对应不同的烽火等级。消息被压缩成可以在夜里辨认的光。',
+        reward: { shards: 90, resources: { i: 140 } },
+      },
+      {
+        title: '重读边墙',
+        text: '墙体多次加高又修补，说明边境并非一条固定的线。防御、贸易与迁徙在同一条墙下反复交织。',
+        reward: { tickets: 10, shards: 160 },
+      },
+    ],
+  },
 ];
 
 export const RELIC_MAP = new Map(RELICS.map((relic) => [relic.id, relic]));

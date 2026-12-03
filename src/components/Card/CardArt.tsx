@@ -479,6 +479,158 @@ function CitizenArt(): ReactElement {
   );
 }
 
+function PaperArt(): ReactElement {
+  return (
+    <g {...line}>
+      <rect x="22" y="18" width="56" height="68" rx="3" transform="rotate(-4 50 52)" fill="currentColor" fillOpacity="0.1" />
+      <path d="M36 34 H64 M34 44 H60 M38 54 H66 M36 64 H58" strokeWidth="1.8" opacity="0.6" />
+      <path d="M22 18 L30 12 M78 18 L70 12" opacity="0.5" />
+      <path d="M18 78 C30 74 40 80 52 76" opacity="0.35" />
+      <path d="M66 12 C74 8 82 12 84 20" opacity="0.4" />
+    </g>
+  );
+}
+
+function AstroArt(): ReactElement {
+  return (
+    <g {...line}>
+      <circle cx="50" cy="52" r="28" />
+      <ellipse cx="50" cy="52" rx="40" ry="12" transform="rotate(-20 50 52)" opacity="0.6" />
+      <path d="M50 24 V80 M22 52 H78" opacity="0.35" />
+      <circle cx="72" cy="34" r="3" fill="currentColor" fillOpacity="0.3" />
+      <circle cx="30" cy="66" r="2" fill="currentColor" stroke="none" opacity="0.5" />
+      <path d="M50 16 V10 M50 94 V88" opacity="0.4" />
+    </g>
+  );
+}
+
+function MathArt(): ReactElement {
+  return (
+    <g {...line}>
+      <circle cx="50" cy="52" r="30" fill="currentColor" fillOpacity="0.08" />
+      <path d="M50 22 L50 52 L72 66" opacity="0.7" />
+      <path d="M20 52 H80 M50 22 V82" opacity="0.3" />
+      <path d="M22 80 L40 62 L58 80 Z" opacity="0.45" />
+      <text x="58" y="34" fontSize="14" fill="currentColor" stroke="none" opacity="0.6">π</text>
+    </g>
+  );
+}
+
+function RoadArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M10 86 L38 22 M90 86 L62 22" />
+      <path d="M38 22 H62" />
+      <path d="M50 34 V46 M50 58 V70" strokeDasharray="4 5" opacity="0.7" />
+      <path d="M18 74 H30 M70 74 H82" opacity="0.4" />
+      <path d="M20 18 H36 M64 18 H80" opacity="0.5" />
+      <circle cx="50" cy="16" r="3" fill="currentColor" stroke="none" opacity="0.4" />
+    </g>
+  );
+}
+
+function WallArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M12 82 H88" />
+      <path d="M18 82 V48 H28 V40 H38 V48 H48 V40 H58 V48 H68 V40 H78 V48 H88" fill="currentColor" fillOpacity="0.08" />
+      <path d="M12 48 H88" opacity="0.5" />
+      <path d="M34 82 V64 H44 V82 M60 82 V64 H70 V82" fill="currentColor" fillOpacity="0.15" />
+      <path d="M84 40 V20" opacity="0.6" />
+      <circle cx="84" cy="16" r="3" fill="currentColor" stroke="none" opacity="0.4" />
+      <path d="M14 20 C20 14 26 22 32 16" opacity="0.35" />
+    </g>
+  );
+}
+
+function PortArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M10 84 C24 78 36 86 50 80 C64 74 76 82 90 76" opacity="0.5" />
+      <path d="M46 78 L50 20 L54 78" />
+      <path d="M50 24 L28 58 H50 Z" fill="currentColor" fillOpacity="0.1" />
+      <path d="M50 28 L70 56 H50 Z" fill="currentColor" fillOpacity="0.06" />
+      <path d="M26 64 H74" opacity="0.5" />
+      <path d="M50 64 V72" opacity="0.6" />
+      <path d="M16 30 C22 24 28 32 34 26" opacity="0.3" />
+    </g>
+  );
+}
+
+function SilkArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M14 30 C32 22 46 38 66 30 C76 26 82 30 86 34" />
+      <path d="M14 46 C32 38 46 54 66 46 C76 42 82 46 86 50" opacity="0.75" />
+      <path d="M14 62 C32 54 46 70 66 62 C76 58 82 62 86 66" opacity="0.55" />
+      <path d="M14 76 C32 68 46 84 66 76" opacity="0.35" />
+      <path d="M70 16 C78 20 82 28 80 38" opacity="0.4" />
+    </g>
+  );
+}
+
+function LotusArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M50 78 C46 64 46 48 50 34 C54 48 54 64 50 78 Z" fill="currentColor" fillOpacity="0.15" />
+      <path d="M50 76 C36 70 26 56 24 40 C38 44 48 58 50 76 Z" fill="currentColor" fillOpacity="0.1" />
+      <path d="M50 76 C64 70 74 56 76 40 C62 44 52 58 50 76 Z" fill="currentColor" fillOpacity="0.1" />
+      <path d="M50 78 C40 78 28 82 18 88 M50 78 C60 78 72 82 82 88" opacity="0.4" />
+      <circle cx="50" cy="88" r="2" fill="currentColor" stroke="none" opacity="0.5" />
+    </g>
+  );
+}
+
+function BambooArt(): ReactElement {
+  return (
+    <g {...line}>
+      <path d="M30 14 V86 M44 14 V86 M58 14 V86 M72 14 V86" opacity="0.7" />
+      <path d="M30 34 H44 M44 52 H58 M58 70 H72" opacity="0.5" />
+      <path d="M30 24 H44 M44 42 H58 M58 60 H72 M30 76 H44" opacity="0.3" />
+      <path d="M18 86 H82" opacity="0.4" />
+      <path d="M70 18 L80 10" opacity="0.4" />
+    </g>
+  );
+}
+
+function MandateArt(): ReactElement {
+  return (
+    <g {...line}>
+      <rect x="34" y="24" width="32" height="54" rx="3" fill="currentColor" fillOpacity="0.1" />
+      <path d="M50 16 V8 M42 20 L36 12 M58 20 L64 12" opacity="0.55" />
+      <path d="M42 38 H58 M42 48 H58 M42 58 H52" strokeWidth="1.8" opacity="0.6" />
+      <path d="M28 84 H72" opacity="0.45" />
+      <path d="M26 34 C18 40 18 52 26 60" opacity="0.4" />
+      <path d="M74 34 C82 40 82 52 74 60" opacity="0.4" />
+    </g>
+  );
+}
+
+function BureauArt(): ReactElement {
+  return (
+    <g {...line}>
+      <rect x="22" y="26" width="56" height="48" rx="2" fill="currentColor" fillOpacity="0.08" />
+      <path d="M22 40 H78 M38 26 V74 M62 26 V74" opacity="0.6" />
+      <path d="M28 48 H34 M28 56 H34 M44 48 H56 M44 56 H52 M66 48 H72 M66 56 H72" strokeWidth="1.6" opacity="0.55" />
+      <path d="M36 74 V82 H64 V74" opacity="0.5" />
+      <path d="M50 18 V10" opacity="0.4" />
+    </g>
+  );
+}
+
+function GlobeArt(): ReactElement {
+  return (
+    <g {...line}>
+      <circle cx="50" cy="52" r="30" />
+      <ellipse cx="50" cy="52" rx="13" ry="30" opacity="0.6" />
+      <ellipse cx="50" cy="52" rx="30" ry="11" opacity="0.5" />
+      <path d="M20 52 H80" opacity="0.4" />
+      <path d="M50 22 V82" opacity="0.3" />
+      <path d="M42 84 L50 94 L58 84" opacity="0.45" />
+    </g>
+  );
+}
+
 const ART: Record<string, () => ReactElement> = {
   flame: FlameArt,
   tally: TallyArt,
@@ -515,6 +667,18 @@ const ART: Record<string, () => ReactElement> = {
   axial: AxialArt,
   logic: LogicArt,
   citizen: CitizenArt,
+  paper: PaperArt,
+  astro: AstroArt,
+  math: MathArt,
+  road: RoadArt,
+  wall: WallArt,
+  port: PortArt,
+  silk: SilkArt,
+  lotus: LotusArt,
+  bamboo: BambooArt,
+  mandate: MandateArt,
+  bureau: BureauArt,
+  globe: GlobeArt,
 };
 
 export function CardArt({ art }: Props) {

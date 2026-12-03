@@ -139,6 +139,44 @@ const CHAPTERS: Record<number, Chapter[]> = {
       propLabel: '查看市集档案',
     },
   ],
+  4: [
+    {
+      id: 'paper',
+      kicker: '第一幕 · 纸与文书',
+      title: '知识有了便宜的载体',
+      subtitle: '纸、算学与天文',
+      body:
+        '树皮、麻头与破布被捣成浆，抄成一张张薄纸。与笨重的简牍和昂贵的帛相比，纸让抄写、存档与教学第一次变得便宜。县衙的公文、寺院的经卷与学童的字帖，开始共享同一种材质。',
+      note: '观察笔记：纸面薄而均匀，边缘留着抄纸帘的毛边；原料越普通，知识越容易走进寻常人家。',
+      relicId: 'relic_paper',
+      propId: 'paperMill',
+      propLabel: '查看纸坊档案',
+    },
+    {
+      id: 'silk',
+      kicker: '第二幕 · 丝路与季风',
+      title: '驼队把世界拉近',
+      subtitle: '丝绸、宗教与港口',
+      body:
+        '关市登记货物，驿站更换马匹，驼队穿过沙漠，季风把船队送往另一片海岸。丝绸、香料、玻璃与马匹被交换，宗教、技术、艺术与疾病也沿着同一条路移动。陌生世界第一次有了持续的接触。',
+      note: '观察笔记：过所上记着人名、随行人数与货物；移动需要被写成文字，才能被检查与放行。',
+      relicId: 'relic_silk',
+      propId: 'caravanGate',
+      propLabel: '查看关市档案',
+    },
+    {
+      id: 'empire',
+      kicker: '第三幕 · 帝国与天下',
+      title: '让文书决定谁该做什么',
+      subtitle: '官僚、律令与普世',
+      body:
+        '统一的度量衡与文字让辽阔疆域可以被同一套文书丈量。官僚、考核与成文律令把命令送到边境，也把地方的诉求带回都城。与此同时，商路与宗教催生出关于“天下”和“普遍人性”的想象。',
+      note: '观察笔记：烽燧的炭痕深浅不一，防御、贸易与迁徙在同一条边墙下反复交织。',
+      relicId: 'relic_wall',
+      propId: 'palace',
+      propLabel: '查看宫城档案',
+    },
+  ],
 };
 
 export function SceneCarousel({

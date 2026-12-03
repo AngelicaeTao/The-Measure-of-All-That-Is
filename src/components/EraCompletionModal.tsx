@@ -29,9 +29,9 @@ export function EraCompletionModal({ save, onContinue, onChronicle }: Props) {
         <span className="ending__kicker">THE MEASURE OF ALL THAT IS · 编年告成</span>
         <div className="ending__seal" aria-hidden="true">成</div>
         <h2 className="ending__title">{era.name.replace('时代', '')}编年，已成书</h2>
-        <p className="ending__subtitle">从第一堆篝火，到铁、字母与城邦的尺度</p>
+        <p className="ending__subtitle">从第一堆篝火，到{era.subtitle}</p>
         <p className="ending__body">
-          火让人围坐，铁让道路延伸，字母与钱币让陌生人也能合作。你点亮的不只是节点，也是人类把经验交给未来的方法。这一卷已经写毕，但档案馆仍会生长。
+          火让人围坐，道路让帝国相连，纸与文书把经验交给更远的未来。你点亮的不只是节点，也是人类把经验交给未来的方法。这一卷已经写毕，但档案馆仍会生长。
         </p>
 
         <div className="ending__stats">

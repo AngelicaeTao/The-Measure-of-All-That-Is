@@ -60,7 +60,12 @@ describe('save', () => {
     const loaded = deserializeSave(serializeSave(save), 2_000);
     expect(loaded.tickets).toBe(7);
     expect(loaded.eraId).toBe(2);
-    expect(loaded.litNodesByEra).toEqual({ '1': ['n1_01'], '2': [], '3': [] });
+    expect(loaded.litNodesByEra).toEqual({
+      '1': ['n1_01'],
+      '2': [],
+      '3': [],
+      '4': [],
+    });
     expect(loaded.claimedObjectives).toEqual(['era1_first_light']);
     expect(loaded.cards.sci_fire).toEqual({
       count: 2,

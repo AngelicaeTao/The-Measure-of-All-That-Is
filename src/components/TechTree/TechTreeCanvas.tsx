@@ -46,8 +46,18 @@ const ERA3_POS: Record<string, { x: number; y: number }> = {
   n3_06: { x: 980, y: 210 },
 };
 
+const ERA4_POS: Record<string, { x: number; y: number }> = {
+  n4_01: { x: 280, y: 70 },
+  n4_02: { x: 430, y: 160 },
+  n4_03: { x: 640, y: 250 },
+  n4_04: { x: 430, y: 70 },
+  n4_05: { x: 640, y: 340 },
+  n4_06: { x: 980, y: 210 },
+};
+
 function nodePosition(node: TechNode): { x: number; y: number } {
-  const override = ERA2_POS[node.id] ?? ERA3_POS[node.id];
+  const override =
+    ERA2_POS[node.id] ?? ERA3_POS[node.id] ?? ERA4_POS[node.id];
   if (override) return override;
   const crossY = node.id === 'n1_09' ? 115 : 295;
   if (node.lane === 'cross') {

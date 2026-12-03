@@ -561,6 +561,162 @@ function Academy({ lit }: SceneArtProps): ReactElement {
   );
 }
 
+function PaperMill({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-64 10 L64 10" opacity="0.5" />
+      <path d="M-58 10 V-44 H-10 V10" fill={dark} fillOpacity="0.3" />
+      <path d="M-58 -44 L-34 -60 L-10 -44" fill={dark} fillOpacity="0.22" />
+      <path d="M10 10 V-30 H46 V10" fill={dark} fillOpacity="0.26" />
+      <path d="M10 -30 L28 -46 L46 -30" fill={dark} fillOpacity="0.18" />
+      <path d="M-38 -6 C-38 -18 -28 -28 -14 -28 C0 -28 10 -18 10 -6 Z" fill={paper} fillOpacity="0.28" />
+      <path d="M-32 -28 C-28 -38 -20 -42 -14 -40" opacity="0.5" />
+      <g fill={paper} fillOpacity="0.6">
+        <rect x="-2" y="-74" width="18" height="42" rx="2" transform="rotate(-4 7 -53)" />
+        <rect x="22" y="-70" width="16" height="40" rx="2" transform="rotate(3 30 -50)" />
+      </g>
+      <path d="M-58 -72 L-2 -72 M-58 -62 L-2 -62" opacity="0.35" />
+      {lit ? <circle cx="28" cy="-82" r="4" fill={goldLight} stroke="none" /> : null}
+    </g>
+  );
+}
+
+function Road({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-78 8 L-30 -58 M78 8 L30 -58" />
+      <path d="M-30 -58 H30" />
+      <path d="M0 -50 V-38 M0 -26 V-14 M0 -2 V10" strokeDasharray="4 6" opacity="0.65" />
+      <path d="M-58 8 H-38 M38 8 H58" opacity="0.45" />
+      <path d="M-24 -66 H-8 M8 -66 H24" opacity="0.4" />
+      {lit ? (
+        <>
+          <path d="M40 -58 V-78 M30 -68 H50" stroke={gold} />
+          <circle cx="40" cy="-80" r="3" fill={goldLight} stroke="none" />
+        </>
+      ) : null}
+    </g>
+  );
+}
+
+function CaravanGate({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-72 10 L72 10" opacity="0.5" />
+      <path d="M-66 10 V-48 H-42 V10 M42 10 V-48 H66 V10" fill={dark} fillOpacity="0.36" />
+      <path d="M-66 -48 L-54 -62 L-42 -48 M42 -48 L54 -62 L66 -48" fill={dark} fillOpacity="0.24" />
+      <path d="M-18 -30 C-18 -44 -8 -52 4 -52 C18 -52 28 -42 28 -28" opacity="0.9" />
+      <path d="M-18 -30 L-10 -10 M28 -28 L20 -10" opacity="0.7" />
+      <path d="M-12 -14 H26" strokeWidth="3" opacity="0.6" />
+      <path d="M-4 -52 C-2 -64 8 -68 14 -62" opacity="0.5" />
+      <rect x="-26" y="-8" width="12" height="10" rx="2" fill={gold} fillOpacity={lit ? 0.55 : 0.3} />
+      <rect x="18" y="-8" width="12" height="10" rx="2" fill={gold} fillOpacity={lit ? 0.45 : 0.24} />
+      <path d="M-54 -44 L-54 -8 M54 -44 L54 -8" strokeWidth="2" opacity="0.4" />
+    </g>
+  );
+}
+
+function Observatory({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-58 10 L58 10" opacity="0.5" />
+      <path d="M-44 10 V-24 H44 V10" fill={dark} fillOpacity="0.3" />
+      <path d="M-34 10 V-14 H34 V10" fill={dark} fillOpacity="0.18" />
+      <path d="M0 -24 V-54" />
+      <circle cx="0" cy="-58" r="22" fill={dark} fillOpacity="0.2" />
+      <circle cx="0" cy="-58" r="22" />
+      <ellipse cx="0" cy="-58" rx="32" ry="9" transform="rotate(-18 0 -58)" opacity="0.55" />
+      <path d="M0 -80 V-92" opacity="0.5" />
+      {lit ? (
+        <>
+          <circle cx="-14" cy="-70" r="2.2" fill={goldLight} stroke="none" />
+          <circle cx="18" cy="-62" r="1.8" fill={goldLight} stroke="none" />
+          <circle cx="6" cy="-86" r="1.4" fill={goldLight} stroke="none" />
+        </>
+      ) : null}
+    </g>
+  );
+}
+
+function ArchiveHall({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-66 10 L66 10" opacity="0.5" />
+      <path d="M-58 10 V-52 H58 V10" fill={dark} fillOpacity="0.32" />
+      <path d="M-58 -52 L0 -72 L58 -52" />
+      <path d="M-70 -52 H70" opacity="0.6" />
+      <g fill={paper} fillOpacity="0.4">
+        <rect x="-48" y="-40" width="10" height="34" rx="2" />
+        <rect x="-34" y="-40" width="10" height="34" rx="2" />
+        <rect x="-20" y="-40" width="10" height="34" rx="2" />
+        <rect x="20" y="-40" width="10" height="34" rx="2" />
+        <rect x="34" y="-40" width="10" height="34" rx="2" />
+      </g>
+      <rect x="-10" y="-18" width="20" height="28" rx="2" fill={dark} fillOpacity="0.3" />
+      <path d="M-4 -18 V10 M4 -18 V10" opacity="0.4" />
+      {lit ? <circle cx="0" cy="-78" r="4" fill={goldLight} stroke="none" /> : null}
+    </g>
+  );
+}
+
+function Palace({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-78 10 L78 10" opacity="0.5" />
+      <path d="M-68 10 V-36 H-46 V10 M-38 10 V-36 H-16 V10 M-8 10 V-36 H14 V10 M22 10 V-36 H44 V10 M52 10 V-36 H74 V10" fill={dark} fillOpacity="0.34" />
+      <path d="M-80 -36 H80" />
+      <path d="M-68 -36 L0 -70 L68 -36 Z" fill={dark} fillOpacity="0.38" />
+      <path d="M-80 -36 L-92 -28 M80 -36 L92 -28" opacity="0.5" />
+      <path d="M-30 -70 V-82 M0 -70 V-90 M30 -70 V-82" strokeWidth="2" opacity="0.55" />
+      <path d="M-16 10 V-16 H16 V10" fill={dark} fillOpacity="0.2" />
+      {lit ? (
+        <>
+          <circle cx="0" cy="-94" r="5" fill={goldLight} stroke="none" />
+          <path d="M-44 -44 L-36 -44 M36 -44 L44 -44" stroke={gold} opacity="0.6" />
+        </>
+      ) : null}
+    </g>
+  );
+}
+
+function Wall({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-90 12 L90 12" opacity="0.45" />
+      <path d="M-88 12 V-30 H-70 V-44 H-52 V-30 H-34 V-44 H-16 V-30 H2 V-44 H20 V-30 H38 V-44 H56 V-30 H74 V-44 H90" fill={dark} fillOpacity="0.3" />
+      <path d="M-88 -30 H90" opacity="0.5" />
+      <path d="M-62 12 V-10 H-46 V12 M-6 12 V-10 H10 V12 M50 12 V-10 H66 V12" fill={dark} fillOpacity="0.22" />
+      <path d="M70 -44 V-66" opacity="0.6" />
+      <path d="M62 -66 H78 L74 -80 H66 Z" fill={dark} fillOpacity="0.25" />
+      {lit ? (
+        <>
+          <path d="M70 -70 C66 -76 70 -82 70 -86 C74 -80 76 -76 72 -70 Z" fill={gold} fillOpacity="0.7" />
+          <circle cx="70" cy="-90" r="2" fill={goldLight} stroke="none" className="spark" />
+        </>
+      ) : null}
+      <path d="M-90 12 C-60 4 -30 16 0 8 C30 0 60 12 90 4" opacity="0.25" />
+    </g>
+  );
+}
+
+function Port({ lit }: SceneArtProps): ReactElement {
+  return (
+    <g {...base}>
+      <path d="M-88 16 C-68 8 -48 20 -28 12 C-8 4 12 16 32 8 C52 0 72 12 92 4" opacity="0.55" />
+      <path d="M-10 8 L-6 -58 L-2 8" />
+      <path d="M-6 -54 L-38 -18 H-6 Z" fill={dark} fillOpacity="0.28" />
+      <path d="M-4 -50 L24 -12 H-4 Z" fill={dark} fillOpacity="0.18" />
+      <path d="M-24 -18 H18" strokeWidth="3" opacity="0.65" />
+      <path d="M-6 -18 V-4" opacity="0.55" />
+      <path d="M36 12 V-6 H78 V12" fill={dark} fillOpacity="0.25" />
+      <path d="M44 12 V0 H70 V12" fill={dark} fillOpacity="0.18" />
+      <path d="M82 -8 V-40" strokeWidth="2" opacity="0.4" />
+      {lit ? <circle cx="-6" cy="-62" r="4" fill={goldLight} stroke="none" /> : null}
+      <path d="M-72 4 C-60 -2 -48 4 -36 -2" opacity="0.3" />
+    </g>
+  );
+}
+
 export const SCENE_ART: Record<
   string,
   (props: SceneArtProps) => ReactElement
@@ -596,4 +752,12 @@ export const SCENE_ART: Record<
   coinMarket: CoinMarket,
   library: Library,
   academy: Academy,
+  paperMill: PaperMill,
+  road: Road,
+  caravanGate: CaravanGate,
+  observatory: Observatory,
+  archiveHall: ArchiveHall,
+  palace: Palace,
+  wall: Wall,
+  port: Port,
 };

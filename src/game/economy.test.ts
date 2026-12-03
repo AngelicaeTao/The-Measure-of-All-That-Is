@@ -69,7 +69,7 @@ describe('economy', () => {
     save.litNodesByEra['1'] = ['n1_01', 'n1_03', 'n1_05', 'n1_07', 'n1_09', 'n1_10'];
     const score = getCivilizationScore(save);
     expect(score.adoptedCount).toBe(ALL_CARDS.length);
-    expect(score.score).toBeCloseTo(78, 5);
+    expect(score.score).toBeCloseTo(90, 5);
     expect(score.percent).toBeCloseTo(100, 5);
   });
 
@@ -80,8 +80,8 @@ describe('economy', () => {
     }
     const optimal = getOptimalAdoption(save);
     expect(optimal.size).toBe(12);
-    expect(optimal.has('sci_fire')).toBe(true);
-    expect(optimal.has('hum_language')).toBe(true);
+    expect(optimal.has('sci_paper')).toBe(true);
+    expect(optimal.has('hum_silk')).toBe(true);
     for (const category of ['science', 'engineering', 'humanities', 'philosophy'] as const) {
       const count = [...optimal].filter(
         (id) => ALL_CARDS.find((card) => card.id === id)?.category === category,
