@@ -4513,6 +4513,105 @@ a {
   }
 }
 
+/* ==========================================================================
+   移动端体验打磨
+   ========================================================================== */
+
+button,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn--small {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .modal__close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bottom-nav__item {
+    padding-top: 10px;
+    padding-bottom: 9px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell--home {
+    overscroll-behavior: none;
+  }
+
+  .tech__canvas-wrap {
+    display: none;
+  }
+
+  .tech-mobile__node {
+    min-height: 44px;
+  }
+
+  .tech-mobile__name {
+    flex: 1;
+    min-width: 0;
+    color: var(--text);
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .tech-mobile__status {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .tech-mobile__status.is-lit {
+    color: var(--seal);
+  }
+
+  .tech-mobile__status.is-available {
+    color: var(--gold);
+  }
+
+  .tech-mobile__effect {
+    flex-shrink: 0;
+    color: var(--text-soft);
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  .modal-backdrop {
+    padding: max(10px, env(safe-area-inset-top, 0px)) 10px
+      max(10px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal {
+    max-height: calc(
+      100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 20px
+    );
+  }
+
+  .gacha-action {
+    height: 44px;
+  }
+
+  .gacha-sound {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .tech-status__action {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

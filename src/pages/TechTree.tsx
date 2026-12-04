@@ -126,7 +126,7 @@ export function TechTree() {
                   </span>
                 ),
               )}
-              <span className="tech-legend__hint">移动端可横向滑动查看完整树</span>
+              <span className="tech-legend__hint">窄屏自动切换为分科列表</span>
             </div>
 
             <p className="hint-text">

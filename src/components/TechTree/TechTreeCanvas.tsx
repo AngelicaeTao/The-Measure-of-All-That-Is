@@ -101,8 +101,23 @@ export function TechTreeCanvas({
     (node.requires.nodes ?? []).map((fromId) => ({ from: fromId, to: node.id })),
   );
 
+  const lanes: Category[] = ['science', 'engineering', 'humanities', 'philosophy'];
+  const mobileGroups = [
+    ...lanes.map((lane) => ({
+      key: lane,
+      label: CATEGORY_META[lane].name,
+      items: nodes.filter((node) => node.lane === lane),
+    })),
+    {
+      key: 'cross' as const,
+      label: '协同',
+      items: nodes.filter((node) => node.lane === 'cross'),
+    },
+  ].filter((group) => group.items.length > 0);
+
   return (
-    <div className="tech__canvas-wrap">
+    <>
+      <div className="tech__canvas-wrap">
       <svg
         className="tech__canvas"
         viewBox="0 0 1200 390"
@@ -203,6 +218,47 @@ export function TechTreeCanvas({
           );
         })}
       </svg>
-    </div>
+      </div>
+
+      <div className="tech-mobile">
+        {mobileGroups.map((group) => {
+          const groupLit = group.items.filter((node) => lit.has(node.id)).length;
+          return (
+            <section className="tech-mobile__lane" key={group.key}>
+              <div className="tech-mobile__head">
+                <span>{group.label}</span>
+                <span className="mono">
+                  {groupLit} / {group.items.length}
+                </span>
+              </div>
+              {group.items.map((node) => {
+                const status = getNodeStatus(node, save).status;
+                return (
+                  <button
+                    type="button"
+                    className="tech-mobile__node"
+                    key={node.id}
+                    onClick={() => onSelectNode(node.id)}
+                  >
+                    <span
+                      className={`tech-mobile__dot is-${status}`}
+                      aria-hidden="true"
+                    />
+                    <span className="tech-mobile__name">{node.name}</span>
+                    <span className={`tech-mobile__status is-${status}`}>
+                      {STATUS_TEXT[status]}
+                    </span>
+                    <span className="tech-mobile__effect">
+                      {EFFECT_LABEL[node.effect.resource]}+
+                      {Math.round(node.effect.pct * 100)}%
+                    </span>
+                  </button>
+                );
+              })}
+            </section>
+          );
+        })}
+      </div>
+    </>
   );
 }
