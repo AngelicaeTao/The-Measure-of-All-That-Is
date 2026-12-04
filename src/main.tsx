@@ -4,7 +4,6 @@ import App from './App';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/ui.css';
-import './styles/map.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

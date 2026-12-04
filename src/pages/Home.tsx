@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ALL_CARDS, CARD_MAP } from '../content/cards';
 import { getEraById, getNextEra } from '../content/eras';
-import { getPropById } from '../content/sceneProps';
 import { getEraNotables } from '../content/notables';
 import { getEraRelics } from '../content/relics';
 import { getEraChoices, getPendingChoice } from '../content/choices';
@@ -9,7 +8,7 @@ import { canAdvanceEra, getObjectives, isFinalEraComplete } from '../game/progre
 import { SUPPLY_COOLDOWN_MS, formatAmount, type Era } from '../game/types';
 import { useGameStore } from '../game/store';
 import { navigate } from '../hooks/useHashRoute';
-import { EraMap } from '../components/Map/EraMap';
+import { SceneViewport } from '../components/Scene/SceneViewport';
 import { EraCinematic } from '../components/Scene/EraCinematic';
 import { EraChoiceModal } from '../components/Choice/EraChoiceModal';
 import { EraCompletionModal } from '../components/EraCompletionModal';
@@ -32,7 +31,6 @@ export function Home() {
   const claimObjective = useGameStore((state) => state.claimObjective);
   const advanceEra = useGameStore((state) => state.advanceEra);
   const claimSupply = useGameStore((state) => state.claimSupply);
-  const investigateRelic = useGameStore((state) => state.investigateRelic);
   const meetNotable = useGameStore((state) => state.meetNotable);
   const resolveChoice = useGameStore((state) => state.resolveChoice);
   const acknowledgeEnding = useGameStore((state) => state.acknowledgeEnding);
@@ -122,27 +120,6 @@ export function Home() {
     }
   };
 
-  const handleInvestigate = (relicId: string) => {
-    const outcome = investigateRelic(relicId);
-    if (!outcome) {
-      showToast('这处遗物已经被记录完毕，纪事里留有它的全文。');
-      return;
-    }
-    const gains = [
-      outcome.tickets > 0 ? `${outcome.tickets} 张求知券` : '',
-      outcome.shards > 0 ? `${outcome.shards} 枚碎片` : '',
-    ].filter(Boolean);
-    showToast(
-      `调查推进到第 ${outcome.stage} 阶段${gains.length > 0 ? ` · 获得${gains.join('、')}` : ''}`,
-    );
-  };
-
-  const handleSelectProp = (propId: string) => {
-    const prop = getPropById(propId);
-    const cardId = prop?.sourceCards[0];
-    if (cardId) setSelectedCard(cardId);
-  };
-
   const handleSupply = () => {
     const granted = claimSupply();
     if (granted > 0) {
@@ -170,12 +147,7 @@ export function Home() {
   return (
     <div className="home">
       <div className="home__scene">
-        <EraMap
-          canAdvance={canAdvance}
-          onAdvance={handleAdvance}
-          onSelectProp={handleSelectProp}
-          onInvestigate={handleInvestigate}
-        />
+        <SceneViewport onSelectCard={setSelectedCard} />
       </div>
 
       <div className="home__plaque">
