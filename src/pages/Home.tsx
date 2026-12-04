@@ -9,6 +9,7 @@ import { SUPPLY_COOLDOWN_MS, formatAmount, type Era } from '../game/types';
 import { useGameStore } from '../game/store';
 import { navigate } from '../hooks/useHashRoute';
 import { SceneViewport } from '../components/Scene/SceneViewport';
+import { EraMap } from '../components/Map/EraMap';
 import { EraCinematic } from '../components/Scene/EraCinematic';
 import { EraChoiceModal } from '../components/Choice/EraChoiceModal';
 import { EraCompletionModal } from '../components/EraCompletionModal';
@@ -36,6 +37,7 @@ export function Home() {
   const acknowledgeEnding = useGameStore((state) => state.acknowledgeEnding);
 
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [homeView, setHomeView] = useState<'scene' | 'map'>('scene');
   const [showLibrary, setShowLibrary] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [choiceOpen, setChoiceOpen] = useState(false);
@@ -147,7 +149,30 @@ export function Home() {
   return (
     <div className="home">
       <div className="home__scene">
-        <SceneViewport onSelectCard={setSelectedCard} />
+        {homeView === 'scene' ? (
+          <SceneViewport onSelectCard={setSelectedCard} />
+        ) : (
+          <EraMap canAdvance={canAdvance} onAdvance={handleAdvance} />
+        )}
+      </div>
+
+      <div className="home__view-switch" role="group" aria-label="首页视图">
+        <button
+          type="button"
+          className={homeView === 'scene' ? 'is-active' : ''}
+          aria-pressed={homeView === 'scene'}
+          onClick={() => setHomeView('scene')}
+        >
+          文明场景
+        </button>
+        <button
+          type="button"
+          className={homeView === 'map' ? 'is-active' : ''}
+          aria-pressed={homeView === 'map'}
+          onClick={() => setHomeView('map')}
+        >
+          时代地图
+        </button>
       </div>
 
       <div className="home__plaque">

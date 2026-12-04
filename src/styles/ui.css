@@ -643,6 +643,54 @@ html {
   letter-spacing: 0.12em;
 }
 
+.home__view-switch {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  right: clamp(18px, 4vw, 48px);
+  z-index: 45;
+  display: flex;
+  padding: 3px;
+  border: 1px solid rgba(214, 194, 154, 0.22);
+  background: rgba(12, 10, 8, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.home__view-switch button {
+  padding: 8px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.home__view-switch button:hover {
+  color: var(--gold-light);
+}
+
+.home__view-switch button.is-active {
+  background: rgba(199, 154, 82, 0.18);
+  color: var(--gold-light);
+}
+
+@media (max-width: 780px) {
+  .home__view-switch {
+    top: calc(var(--hud-h) + 54px + env(safe-area-inset-top));
+    right: 14px;
+  }
+
+  .home__view-switch button {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+
+  .home__plaque-sub {
+    display: none;
+  }
+}
+
 .home__toast {
   position: fixed;
   bottom: calc(88px + env(safe-area-inset-bottom));
