@@ -9,7 +9,7 @@ import { canAdvanceEra, getObjectives, isFinalEraComplete } from '../game/progre
 import { SUPPLY_COOLDOWN_MS, formatAmount, type Era } from '../game/types';
 import { useGameStore } from '../game/store';
 import { navigate } from '../hooks/useHashRoute';
-import { SceneCarousel } from '../components/Scene/SceneCarousel';
+import { EraMap } from '../components/Map/EraMap';
 import { EraCinematic } from '../components/Scene/EraCinematic';
 import { EraChoiceModal } from '../components/Choice/EraChoiceModal';
 import { EraCompletionModal } from '../components/EraCompletionModal';
@@ -170,7 +170,7 @@ export function Home() {
   return (
     <div className="home">
       <div className="home__scene">
-        <SceneCarousel
+        <EraMap
           canAdvance={canAdvance}
           onAdvance={handleAdvance}
           onSelectProp={handleSelectProp}
